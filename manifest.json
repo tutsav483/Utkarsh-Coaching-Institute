@@ -1,0 +1,12 @@
+{
+  "name": "UTKARSH Coaching Institute",
+  "short_name": "UTKARSH",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f5f9",
+  "theme_color": "#12365a",
+  "lang": "en-IN",
+  "description": "Students, attendance, fees, timetable, tests and results for UTKARSH Coaching Institute."
+}

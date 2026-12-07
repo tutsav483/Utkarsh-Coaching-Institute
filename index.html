@@ -1,0 +1,2281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12365a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="UTKARSH Coaching Institute — students, attendance, fees, timetable, tests and results.">
+<title>UTKARSH Coaching Institute</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+--navy:#12365a;--navy2:#1e527d;--gold:#d6a843;--bg:#f2f5f9;--ink:#172334;--muted:#66758a;
+--line:#e2e9f1;--ok:#17784a;--warn:#a86400;--bad:#a32828;--white:#fff;--r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+h1,h2,h3,h4{margin:0}
+.hidden{display:none!important}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+.b{font-weight:700}
+.grow{flex:1;min-width:0}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:10px}
+.mt{margin-top:12px}.mb{margin-bottom:12px}
+hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
+
+/* ---------- top bar ---------- */
+header.top{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,#0d2948,#1e527d);color:#fff;
+display:flex;align-items:center;gap:10px;padding:10px 14px;box-shadow:0 2px 10px #0a1e3333}
+header.top .logo{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:19px;flex:0 0 auto}
+header.top .ttl{font-size:14px;font-weight:800;letter-spacing:.3px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .sub{font-size:10.5px;color:#c6d9ec;letter-spacing:.5px}
+.icobtn{background:#ffffff22;border:0;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.icobtn:active{background:#ffffff33}
+
+/* ---------- layout ---------- */
+main{max-width:820px;margin:0 auto;padding:12px 12px 84px}
+.card{background:#fff;border-radius:var(--r);padding:14px;margin:10px 0;box-shadow:0 3px 14px #1b35500d}
+.card.tight{padding:10px}
+.card h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 4px}
+.sectionhead h2{font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#eaf1f8;border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:21px;color:var(--navy);line-height:1.15}
+.stat span{font-size:11.5px;color:var(--muted);display:block}
+.stat.gold{background:#fdf3dd}.stat.gold b{color:#8a6310}
+.stat.red{background:#fbeaea}.stat.red b{color:var(--bad)}
+.stat.green{background:#e7f5ee}.stat.green b{color:var(--ok)}
+
+/* ---------- forms ---------- */
+label.f{display:block;font-size:12.5px;font-weight:650;color:#3b4a5e;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d3dee9;border-radius:10px;background:#fff;color:var(--ink);font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid #9dc0e4;outline-offset:1px;border-color:#9dc0e4}
+textarea{min-height:74px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);color:#22190a}
+.btn.ghost{background:#e9eff6;color:var(--navy)}
+.btn.danger{background:#fbeaea;color:var(--bad)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.wide{width:100%}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.25}
+.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
+.btn[disabled]{opacity:.45}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.err{color:var(--bad);font-size:12.5px;min-height:16px;margin:6px 0}
+.note{color:var(--ok);font-size:12.5px;min-height:16px;margin:6px 0}
+
+/* ---------- lists / rows ---------- */
+.item{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;background:#fff}
+.item .av{width:36px;height:36px;border-radius:10px;background:#e9eff6;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto}
+.item .body{min-width:0}
+.item .body b{display:block;font-size:14px}
+.item .body .meta{font-size:12px;color:var(--muted);word-break:break-word}
+.item .act{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+.empty{color:var(--muted);font-size:13px;padding:14px 4px;text-align:center}
+
+/* pills */
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#eef3f8;color:#42536b;white-space:nowrap}
+.pill.ok{background:#e2f4ea;color:var(--ok)}
+.pill.warn{background:#fdf0d8;color:var(--warn)}
+.pill.bad{background:#fbe6e6;color:var(--bad)}
+.pill.gold{background:#fbf0d3;color:#7d5a0d}
+.pill.navy{background:#e4edf6;color:var(--navy)}
+
+/* ---------- bottom nav ---------- */
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);
+display:flex;justify-content:space-around;padding:5px 2px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #1b355012}
+nav.tabbar button{background:none;border:0;color:#7d8b9d;font-size:10.5px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px;border-radius:10px;cursor:pointer;flex:1;max-width:96px}
+nav.tabbar button .ic{display:flex;align-items:center;justify-content:center;height:20px}
+nav.tabbar button.active{color:var(--navy);background:#eef3f9}
+
+/* ---------- modal ---------- */
+#modalWrap{position:fixed;inset:0;z-index:80;background:#0b1a2b88;display:flex;align-items:flex-end;justify-content:center;padding:0}
+#modalWrap .sheet{background:#fff;width:min(100%,560px);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:620px){#modalWrap{align-items:center;padding:20px}#modalWrap .sheet{border-radius:16px}}
+#modalWrap .sheet h3{font-size:16px;margin-bottom:6px}
+#modalWrap .x{background:#eef3f8;border:0;color:var(--navy);border-radius:9px;padding:7px 11px;font-weight:700;cursor:pointer}
+
+/* ---------- misc ---------- */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:99;background:#12283f;color:#fff;
+padding:10px 16px;border-radius:22px;font-size:13px;box-shadow:0 6px 18px #0004;max-width:90vw;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#eef3f8;border:1px solid #dbe6f1;border-radius:20px;padding:5px 10px;font-size:12px;cursor:pointer;margin:0 5px 5px 0;user-select:none}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.att-mark{display:flex;gap:6px}
+.att-mark button{border:1px solid #d3dee9;background:#fff;color:#43536a;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;min-width:38px}
+.att-mark button.on[data-v="P"]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.att-mark button.on[data-v="A"]{background:var(--bad);color:#fff;border-color:var(--bad)}
+.att-mark button.on[data-v="L"]{background:var(--warn);color:#fff;border-color:var(--warn)}
+.bar{height:8px;border-radius:6px;background:#e6edf4;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2a7ab9,#12365a)}
+.bar.g i{background:linear-gradient(90deg,#2f9e6a,#17784a)}
+.bar.r i{background:linear-gradient(90deg,#d4694a,#a32828)}
+.qbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #e2e9f1;border-radius:10px;padding:10px 12px;margin:7px 0;cursor:pointer;background:#fff}
+.opt.sel{border-color:var(--navy);background:#eef3f9}
+.opt.right{border-color:var(--ok);background:#e9f7ef}
+.opt.wrong{border-color:var(--bad);background:#fdeeee}
+.opt .k{font-weight:800;color:var(--navy);flex:0 0 16px;text-align:center}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.tbl{border-collapse:collapse;width:100%;font-size:13px}
+table.tbl th,table.tbl td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+.login-hero{background:linear-gradient(135deg,#0d2948,#1e527d);color:#fff;padding:26px 18px 22px;border-radius:0 0 22px 22px}
+.login-hero .logo{width:54px;height:54px;border-radius:16px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:30px;font-weight:900}
+.seg{display:flex;background:#e9eff6;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:8px;font-size:13px;font-weight:700;color:#54657c;cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px #1b35501f}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{text-align:right;font-weight:650}
+footer.ver{text-align:center;color:#8b98a8;font-size:11px;padding:14px 0 4px}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<div id="modalWrap" class="hidden">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <h3 id="modalTitle"></h3>
+      <button class="x" id="modalClose">&#10005;</button>
+    </div>
+    <div id="modalBody"></div>
+    <p class="err" id="modalErr"></p>
+    <button class="btn wide" id="modalSave">Save</button>
+  </div>
+</div>
+
+<script>
+/* ===== qrcode-generator (MIT, Kazuhiko Arase) ===== */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+
+/* ===== i18n.js ===== */
+/* ---------- i18n: English + Hindi ---------- */
+const I18N = {
+en:{
+appName:"UTKARSH",appSub:"COACHING INSTITUTE",tagline:"Learn · Practice · Succeed",
+setupTitle:"Create institute administrator",setupInfo:"First-time setup: create your Admin login. You will have full authority over the institute.",
+loginTitle:"Sign in to UTKARSH",loginInfo:"Sign in with the account given by your institute.",
+fullName:"Full name",username:"Username",password:"Password",role:"Role",
+createAdmin:"Create Admin account",login:"Sign in",logout:"Log out",
+errFields:"Please fill every field. Password must be at least 6 characters.",errCreds:"Incorrect username or password.",errUserTaken:"That username is already taken.",errPassShort:"Password must be at least 6 characters.",
+home:"Home",students:"Students",attendance:"Attendance",fees:"Fees",timetable:"Timetable",tests:"Tests",notices:"Notices",materials:"Study material",more:"More",settings:"Settings",accounts:"Accounts",dashboard:"Dashboard",
+save:"Save",cancel:"Cancel",delete:"Delete",edit:"Edit",add:"Add",close:"Close",search:"Search",all:"All",none:"None",
+name:"Name",cls:"Class",subject:"Subject",date:"Date",amount:"Amount",status:"Status",notes:"Notes",phone:"Phone",actions:"Actions",yes:"Yes",no:"No",
+saved:"Saved",deleted:"Deleted",confirmDelete:"Delete this permanently?",required:"Required",total:"Total",view:"View",mark:"Mark",send:"Send",clear:"Clear",ok:"OK",loading:"Loading…",error:"Something went wrong",copy:"Copy",
+roleAdmin:"Admin",roleTeacher:"Teacher",roleStudent:"Student",
+dashHello:"Welcome",dashSub:"Here is what is happening at the institute today.",
+statStudents:"Students",statTeachers:"Teachers",statClasses:"Classes",statDueFees:"Fee dues",statTests:"Tests",statAttendance:"Present today",
+quickActions:"Quick actions",todayOverview:"Today",feeCollected:"Collected this month",feeOutstanding:"Outstanding",viewAll:"View all",recentNotices:"Latest notices",noNotices:"No notices yet.",upcomingTests:"Tests",attendanceToday:"Today's attendance",notMarkedToday:"Attendance not marked today",markedToday:"Attendance marked today",
+addStudent:"Add student",editStudent:"Edit student",studentList:"Students",roll:"Roll no.",batch:"Batch",guardian:"Parent / guardian",guardianPhone:"Parent WhatsApp number",joined:"Joined",feePlan:"Fee plan",active:"Active",inactive:"Inactive",noStudents:"No students yet. Tap “Add student” to begin.",searchStudent:"Search by name, roll no. or phone",studentProfile:"Student profile",deactivate:"Deactivate",activate:"Activate",attendancePct:"Attendance",dues:"Dues",myProfile:"My profile",admissionNo:"Admission no.",
+attendanceTitle:"Mark attendance",pickClassDate:"Class and date",present:"Present",absent:"Absent",late:"Late",saveAttendance:"Save attendance",attendanceSaved:"Attendance saved",markedBy:"Marked by",noAttendance:"No attendance records yet.",myAttendance:"My attendance",monthlyAttendance:"This month",daysMarked:"Days marked",classAttendance:"Class attendance",summary:"Summary",dateRequired:"Choose a class and date.",
+feePlans:"Fee plans",addPlan:"Add fee plan",planName:"Plan name",planAmount:"Amount (₹)",period:"Period",monthly:"Monthly",quarterly:"Quarterly",yearly:"Yearly",oneTime:"One time",
+invoices:"Fee records",addInvoice:"Add fee record",invoiceTitle:"Fee title",dueDate:"Due date",paid:"Paid",partial:"Partial",due:"Due",recordPayment:"Record payment",paymentMode:"Payment mode",cash:"Cash",upi:"UPI",bank:"Bank transfer",card:"Card",payNow:"Pay now",paymentLink:"Payment link",upiId:"Institute UPI ID",upiName:"UPI payee name",reminder:"Send reminder",reminderSent:"Reminder opened",reminderMessage:"Reminder message",feeDefaulters:"Fee defaulters",duesTotal:"Total dues",noDues:"No dues pending.",noInvoices:"No fee records yet.",receipt:"Receipt",paidOn:"Paid on",amountPaid:"Amount paid",balance:"Balance",payFull:"Pay full amount",feeReminderMsg:"Dear {guardian}, fee of ₹{amount} for {student} ({title}) is pending at UTKARSH COACHING INSTITUTE. Kindly pay by {due}. Pay online: {link} — Thank you.",
+timetableTitle:"Timetable",addPeriod:"Add period",day:"Day",periodNo:"Period",startTime:"Start",endTime:"End",teacher:"Teacher",myTimetable:"My timetable",noTimetable:"No periods added for this class.",monday:"Monday",tuesday:"Tuesday",wednesday:"Wednesday",thursday:"Thursday",friday:"Friday",saturday:"Saturday",sunday:"Sunday",
+testTitle:"Test series",createTest:"Create test",testName:"Test title",duration:"Duration (minutes)",minutes:"min",questions:"Questions",addQuestion:"Add question",question:"Question",optionA:"Option A",optionB:"Option B",optionC:"Option C",optionD:"Option D",correctAnswer:"Correct option",marksPerQ:"Marks per question",totalMarks:"Total marks",publish:"Publish",unpublish:"Unpublish",published:"Published",draft:"Draft",startTest:"Start test",submitTest:"Submit test",yourScore:"Your score",review:"Review answers",correct:"Correct",yourAnswer:"Your answer",timeLeft:"Time left",autoSubmit:"Time is up — your test was submitted.",attemptSaved:"Test submitted and scored.",noTests:"No tests yet.",takeTest:"Take test",alreadyAttempted:"Attempted",results:"Results",myResults:"My results",score:"Score",attemptedBy:"Attempts",noResults:"No results yet.",questionCount:"questions",testSubmitted:"Submitted",classResults:"Class results",avgScore:"Average",qMustHave:"Add at least one question with 4 options.",answerAll:"Answer all questions before submitting? Unanswered count as wrong.",
+noticesTitle:"Notices",addNotice:"Add notice",noticeTitle:"Notice title",message:"Message",audience:"Audience",everyone:"Everyone",publishNotice:"Publish notice",postedBy:"Posted by",newBadge:"New",
+materialsTitle:"Study material",addMaterial:"Add material",materialTitle:"Title",resourceLink:"Link (PDF, video, notes)",materialType:"Type",noMaterials:"No study material yet.",openLink:"Open",
+accountsTitle:"Accounts",addAccount:"Create account",linkStudent:"Link to student record",noAccounts:"No accounts.",changePassword:"Change password",currentPassword:"Current password",newPassword:"New password",passChanged:"Password changed.",
+instituteSettings:"Institute details",instituteName:"Institute name",institutePhone:"Institute phone",address:"Address",language:"Language",english:"English",hindi:"Hindi",
+cloudSync:"Cloud sync (online)",syncNow:"Sync now",syncStatus:"Sync status",lastSync:"Last sync",syncInfo:"Paste your Supabase project URL and anon key to keep data on the server so every phone sees the same records. Without it the app works offline on this device only.",supabaseUrl:"Supabase URL",supabaseKey:"Supabase anon key",instituteCode:"Institute code",connect:"Save and connect",connected:"Cloud sync is on",notConnected:"Offline mode — device only",syncDone:"Synced with cloud",syncFailed:"Cloud sync failed",syncOffline:"No internet connection",syncNever:"Never synced",conflictNote:"Cloud data was newer, so it was loaded.",
+dataTools:"Data",exportData:"Export backup (JSON)",importData:"Import backup",demoData:"Load demo data",resetData:"Erase all data",resetConfirm:"This erases every record on this device. Continue?",demoLoaded:"Demo data loaded.",
+privacyNote:"Prototype notice: data stays on this device unless cloud sync is configured. Do not store real student personal information until you have hosting, backups and consent in place.",
+version:"Version",about:"About",tryDemo:"Try it with demo data",demoCreds:"Demo logins: admin / admin123, teacher / teacher123, student / student123. Delete them before real use.",
+perms:"What each role can do",permAdmin:"Full control: accounts, fees, tests, settings, deletes.",permTeacher:"Mark attendance, add students, notices, material, tests, and see fees — no deletes, no settings.",permStudent:"See own attendance, fees, timetable, results; take tests; edit own phone and password.",
+myAccount:"My account",noData:"Nothing here yet.",storage:"Storage & files",attachments:"Documents",addDoc:"Add document",docTitle:"Document title",attachFile:"Attach a file (PDF or photo)",upload:"Upload",uploading:"Uploading…",uploadFailed:"Upload failed",fileTooBig:"File is too large (max 10 MB)",noFile:"Choose a file first",fileMissing:"This file is only on the phone that uploaded it. Turn on cloud storage to share files.",onDevice:"on this device",inCloud:"in cloud",files:"Files",size:"Size",storageInfo:"Files are saved in your Supabase Storage bucket when cloud sync is on, so every phone can open them. Without it, files stay on this device only.",storageNow:"Storage now",
+approvals:"Approvals",pendingApproval:"Waiting for approval",approve:"Approve",reject:"Reject",pendingAccounts:"Accounts waiting for your approval",accountPending:"This account is waiting for admin approval.",teacherNeedsApproval:"Teacher accounts need admin approval — the login works only after you approve it.",requestedBy:"Requested by",approved:"Approved",rejected:"Rejected",noPending:"Nothing waiting for approval.",pendingBadge:"to approve",
+share:"Share app",appLink:"App link",copyLink:"Copy link",scanQr:"Scan this QR code to open the app",shareWhatsApp:"Share on WhatsApp",linksPage:"Links & QR page",shareInfo:"Send this link to students and teachers. Everyone signs in on the same page and sees only what their role allows.",notPublished:"Open the app from its web address to share a working link.",backupDue:"No recent backup — export one from Settings.",lastBackup:"Last backup",backupNow:"Backup now",printPage:"Print",roleHint:"Sign in as",
+},
+hi:{
+appName:"उत्कर्ष",appSub:"कोचिंग इंस्टीट्यूट",tagline:"सीखें · अभ्यास करें · सफल हों",
+setupTitle:"संस्थान एडमिन बनाएं",setupInfo:"पहली बार सेटअप: अपना एडमिन लॉगिन बनाएं। संस्थान पर आपका पूरा अधिकार होगा।",
+loginTitle:"उत्कर्ष में साइन इन करें",loginInfo:"संस्थान द्वारा दिए गए खाते से साइन इन करें।",
+fullName:"पूरा नाम",username:"यूज़रनेम",password:"पासवर्ड",role:"भूमिका",
+createAdmin:"एडमिन खाता बनाएं",login:"साइन इन",logout:"लॉग आउट",
+errFields:"सभी जानकारी भरें। पासवर्ड कम से कम 6 अक्षर का हो।",errCreds:"यूज़रनेम या पासवर्ड गलत है।",errUserTaken:"यह यूज़रनेम पहले से मौजूद है।",errPassShort:"पासवर्ड कम से कम 6 अक्षर का हो।",
+home:"होम",students:"छात्र",attendance:"उपस्थिति",fees:"फीस",timetable:"समय-सारणी",tests:"टेस्ट",notices:"सूचनाएं",materials:"अध्ययन सामग्री",more:"अन्य",settings:"सेटिंग्स",accounts:"खाते",dashboard:"डैशबोर्ड",
+save:"सेव करें",cancel:"रद्द करें",delete:"हटाएं",edit:"बदलें",add:"जोड़ें",close:"बंद करें",search:"खोजें",all:"सभी",none:"कोई नहीं",
+name:"नाम",cls:"कक्षा",subject:"विषय",date:"दिनांक",amount:"राशि",status:"स्थिति",notes:"टिप्पणी",phone:"फ़ोन",actions:"कार्य",yes:"हाँ",no:"नहीं",
+saved:"सेव हो गया",deleted:"हटा दिया गया",confirmDelete:"इसे हमेशा के लिए हटाएं?",required:"आवश्यक",total:"कुल",view:"देखें",mark:"चिह्नित करें",send:"भेजें",clear:"साफ़ करें",ok:"ठीक",loading:"लोड हो रहा है…",error:"कुछ गड़बड़ हुई",copy:"कॉपी करें",
+roleAdmin:"एडमिन",roleTeacher:"शिक्षक",roleStudent:"छात्र",
+dashHello:"स्वागत है",dashSub:"आज संस्थान में यह हो रहा है।",
+statStudents:"छात्र",statTeachers:"शिक्षक",statClasses:"कक्षाएं",statDueFees:"बकाया फीस",statTests:"टेस्ट",statAttendance:"आज उपस्थित",
+quickActions:"तुरंत काम",todayOverview:"आज",feeCollected:"इस माह जमा",feeOutstanding:"बाकी",viewAll:"सभी देखें",recentNotices:"नई सूचनाएं",noNotices:"अभी कोई सूचना नहीं।",upcomingTests:"टेस्ट",attendanceToday:"आज की उपस्थिति",notMarkedToday:"आज उपस्थिति दर्ज नहीं हुई",markedToday:"आज उपस्थिति दर्ज हो गई",
+addStudent:"छात्र जोड़ें",editStudent:"छात्र की जानकारी बदलें",studentList:"छात्र सूची",roll:"रोल नं.",batch:"बैच",guardian:"अभिभावक",guardianPhone:"अभिभावक का व्हाट्सएप नंबर",joined:"प्रवेश तिथि",feePlan:"फीस योजना",active:"सक्रिय",inactive:"निष्क्रिय",noStudents:"अभी कोई छात्र नहीं। “छात्र जोड़ें” दबाएं।",searchStudent:"नाम, रोल नं. या फ़ोन से खोजें",studentProfile:"छात्र प्रोफ़ाइल",deactivate:"निष्क्रिय करें",activate:"सक्रिय करें",attendancePct:"उपस्थिति",dues:"बकाया",myProfile:"मेरी प्रोफ़ाइल",admissionNo:"प्रवेश संख्या",
+attendanceTitle:"उपस्थिति दर्ज करें",pickClassDate:"कक्षा और दिनांक",present:"उपस्थित",absent:"अनुपस्थित",late:"देर से",saveAttendance:"उपस्थिति सेव करें",attendanceSaved:"उपस्थिति सेव हो गई",markedBy:"दर्ज किया",noAttendance:"अभी कोई उपस्थिति दर्ज नहीं।",myAttendance:"मेरी उपस्थिति",monthlyAttendance:"इस माह",daysMarked:"दर्ज दिन",classAttendance:"कक्षा उपस्थिति",summary:"सारांश",dateRequired:"कक्षा और दिनांक चुनें।",
+feePlans:"फीस योजनाएं",addPlan:"फीस योजना जोड़ें",planName:"योजना का नाम",planAmount:"राशि (₹)",period:"अवधि",monthly:"मासिक",quarterly:"त्रैमासिक",yearly:"वार्षिक",oneTime:"एक बार",
+invoices:"फीस विवरण",addInvoice:"फीस प्रविष्टि जोड़ें",invoiceTitle:"फीस का शीर्षक",dueDate:"देय तिथि",paid:"जमा",partial:"आंशिक",due:"बाकी",recordPayment:"भुगतान दर्ज करें",paymentMode:"भुगतान माध्यम",cash:"नकद",upi:"यूपीआई",bank:"बैंक ट्रांसफर",card:"कार्ड",payNow:"अभी भुगतान करें",paymentLink:"भुगतान लिंक",upiId:"संस्थान यूपीआई आईडी",upiName:"यूपीआई प्राप्तकर्ता नाम",reminder:"रिमाइंडर भेजें",reminderSent:"रिमाइंडर खुल गया",reminderMessage:"रिमाइंडर संदेश",feeDefaulters:"फीस बकायेदार",duesTotal:"कुल बकाया",noDues:"कोई बकाया नहीं।",noInvoices:"अभी कोई फीस विवरण नहीं।",receipt:"रसीद",paidOn:"भुगतान तिथि",amountPaid:"जमा राशि",balance:"शेष",payFull:"पूरी राशि भरें",feeReminderMsg:"प्रिय {guardian}, {student} की {title} की ₹{amount} फीस उत्कर्ष कोचिंग इंस्टीट्यूट में बाकी है। कृपया {due} तक भुगतान करें। ऑनलाइन भुगतान: {link} — धन्यवाद।",
+timetableTitle:"समय-सारणी",addPeriod:"पीरियड जोड़ें",day:"दिन",periodNo:"पीरियड",startTime:"शुरू",endTime:"समाप्त",teacher:"शिक्षक",myTimetable:"मेरी समय-सारणी",noTimetable:"इस कक्षा के लिए कोई पीरियड नहीं।",monday:"सोमवार",tuesday:"मंगलवार",wednesday:"बुधवार",thursday:"गुरुवार",friday:"शुक्रवार",saturday:"शनिवार",sunday:"रविवार",
+testTitle:"टेस्ट सीरीज़",createTest:"टेस्ट बनाएं",testName:"टेस्ट का नाम",duration:"अवधि (मिनट)",minutes:"मिनट",questions:"प्रश्न",addQuestion:"प्रश्न जोड़ें",question:"प्रश्न",optionA:"विकल्प A",optionB:"विकल्प B",optionC:"विकल्प C",optionD:"विकल्प D",correctAnswer:"सही विकल्प",marksPerQ:"प्रति प्रश्न अंक",totalMarks:"कुल अंक",publish:"प्रकाशित करें",unpublish:"अप्रकाशित करें",published:"प्रकाशित",draft:"ड्राफ़्ट",startTest:"टेस्ट शुरू करें",submitTest:"टेस्ट जमा करें",yourScore:"आपका स्कोर",review:"उत्तर देखें",correct:"सही",yourAnswer:"आपका उत्तर",timeLeft:"शेष समय",autoSubmit:"समय समाप्त — आपका टेस्ट जमा हो गया।",attemptSaved:"टेस्ट जमा और स्कोर हो गया।",noTests:"अभी कोई टेस्ट नहीं।",takeTest:"टेस्ट दें",alreadyAttempted:"दिया जा चुका",results:"परिणाम",myResults:"मेरे परिणाम",score:"स्कोर",attemptedBy:"प्रयास",noResults:"अभी कोई परिणाम नहीं।",questionCount:"प्रश्न",testSubmitted:"जमा",classResults:"कक्षा परिणाम",avgScore:"औसत",qMustHave:"कम से कम एक प्रश्न 4 विकल्पों के साथ जोड़ें।",answerAll:"सभी प्रश्नों के उत्तर दें? बिना उत्तर वाले गलत माने जाएंगे।",
+noticesTitle:"सूचनाएं",addNotice:"सूचना जोड़ें",noticeTitle:"सूचना का शीर्षक",message:"संदेश",audience:"किसके लिए",everyone:"सभी",publishNotice:"सूचना प्रकाशित करें",postedBy:"भेजने वाले",newBadge:"नई",
+materialsTitle:"अध्ययन सामग्री",addMaterial:"सामग्री जोड़ें",materialTitle:"शीर्षक",resourceLink:"लिंक (PDF, वीडियो, नोट्स)",materialType:"प्रकार",noMaterials:"अभी कोई सामग्री नहीं।",openLink:"खोलें",
+accountsTitle:"खाते",addAccount:"खाता बनाएं",linkStudent:"छात्र रिकॉर्ड से जोड़ें",noAccounts:"कोई खाता नहीं।",changePassword:"पासवर्ड बदलें",currentPassword:"वर्तमान पासवर्ड",newPassword:"नया पासवर्ड",passChanged:"पासवर्ड बदल गया।",
+instituteSettings:"संस्थान की जानकारी",instituteName:"संस्थान का नाम",institutePhone:"संस्थान का फ़ोन",address:"पता",language:"भाषा",english:"English",hindi:"हिंदी",
+cloudSync:"क्लाउड सिंक (ऑनलाइन)",syncNow:"अभी सिंक करें",syncStatus:"सिंक स्थिति",lastSync:"अंतिम सिंक",syncInfo:"सभी फ़ोन पर एक जैसा डेटा रखने के लिए अपना Supabase प्रोजेक्ट URL और anon key डालें। इसके बिना ऐप सिर्फ़ इस डिवाइस पर ऑफ़लाइन चलेगा।",supabaseUrl:"Supabase URL",supabaseKey:"Supabase anon key",instituteCode:"संस्थान कोड",connect:"सेव कर जोड़ें",connected:"क्लाउड सिंक चालू है",notConnected:"ऑफ़लाइन मोड — सिर्फ़ यह डिवाइस",syncDone:"क्लाउड से सिंक हो गया",syncFailed:"क्लाउड सिंक नहीं हुआ",syncOffline:"इंटरनेट कनेक्शन नहीं",syncNever:"कभी सिंक नहीं हुआ",conflictNote:"क्लाउड में नया डेटा था, इसलिए वह लोड किया गया।",
+dataTools:"डेटा",exportData:"बैकअप डाउनलोड (JSON)",importData:"बैकअप लोड करें",demoData:"डेमो डेटा भरें",resetData:"सारा डेटा मिटाएं",resetConfirm:"इस डिवाइस का सारा डेटा मिट जाएगा। आगे बढ़ें?",demoLoaded:"डेमो डेटा लोड हो गया।",
+privacyNote:"प्रोटोटाइप सूचना: क्लाउड सिंक सेट न होने तक डेटा इसी डिवाइस में रहता है। होस्टिंग, बैकअप और सहमति तैयार होने तक असली छात्रों की निजी जानकारी न रखें।",
+version:"संस्करण",about:"परिचय",tryDemo:"डेमो डेटा के साथ देखें",demoCreds:"डेमो लॉगिन: admin / admin123, teacher / teacher123, student / student123. असली उपयोग से पहले इन्हें हटा दें।",
+perms:"हर भूमिका के अधिकार",permAdmin:"पूरा नियंत्रण: खाते, फीस, टेस्ट, सेटिंग्स, डिलीट।",permTeacher:"उपस्थिति, छात्र जोड़ना, सूचना, सामग्री, टेस्ट और फीस देख सकते हैं — डिलीट और सेटिंग्स नहीं।",permStudent:"अपनी उपस्थिति, फीस, समय-सारणी, परिणाम देखें; टेस्ट दें; अपना फ़ोन और पासवर्ड बदलें।",
+myAccount:"मेरा खाता",noData:"अभी कुछ नहीं।",storage:"स्टोरेज और फ़ाइलें",attachments:"दस्तावेज़",addDoc:"दस्तावेज़ जोड़ें",docTitle:"दस्तावेज़ का नाम",attachFile:"फ़ाइल जोड़ें (PDF या फ़ोटो)",upload:"अपलोड करें",uploading:"अपलोड हो रहा है…",uploadFailed:"अपलोड नहीं हुआ",fileTooBig:"फ़ाइल बहुत बड़ी है (अधिकतम 10 MB)",noFile:"पहले फ़ाइल चुनें",fileMissing:"यह फ़ाइल सिर्फ़ उसी फ़ोन में है जहाँ से अपलोड हुई। साझा करने के लिए क्लाउड स्टोरेज चालू करें।",onDevice:"इसी डिवाइस में",inCloud:"क्लाउड में",files:"फ़ाइलें",size:"आकार",storageInfo:"क्लाउड सिंक चालू होने पर फ़ाइलें आपके Supabase Storage में सेव होती हैं, जिससे हर फ़ोन खोल सकता है। इसके बिना फ़ाइलें सिर्फ़ इसी डिवाइस में रहती हैं।",storageNow:"अभी स्टोरेज",
+approvals:"स्वीकृति",pendingApproval:"स्वीकृति बाकी",approve:"स्वीकृत करें",reject:"अस्वीकार करें",pendingAccounts:"आपकी स्वीकृति के इंतज़ार में खाते",accountPending:"यह खाता एडमिन की स्वीकृति का इंतज़ार कर रहा है।",teacherNeedsApproval:"शिक्षक खाते के लिए एडमिन की स्वीकृति ज़रूरी है — स्वीकृति के बाद ही लॉगिन चलेगा।",requestedBy:"अनुरोध भेजने वाले",approved:"स्वीकृत",rejected:"अस्वीकृत",noPending:"स्वीकृति के लिए कुछ नहीं।",pendingBadge:"स्वीकृति बाकी",
+share:"ऐप साझा करें",appLink:"ऐप लिंक",copyLink:"लिंक कॉपी करें",scanQr:"ऐप खोलने के लिए यह QR कोड स्कैन करें",shareWhatsApp:"व्हाट्सएप पर भेजें",linksPage:"लिंक और QR पेज",shareInfo:"यह लिंक छात्रों और शिक्षकों को भेजें। सभी एक ही पेज पर साइन इन करते हैं और अपनी भूमिका के अनुसार ही जानकारी देखते हैं।",notPublished:"काम करने वाला लिंक साझा करने के लिए ऐप को उसके वेब पते से खोलें।",backupDue:"हाल में बैकअप नहीं लिया — सेटिंग्स से एक्सपोर्ट करें।",lastBackup:"अंतिम बैकअप",backupNow:"बैकअप लें",printPage:"प्रिंट",roleHint:"इस रूप में साइन इन करें",
+}};
+let LANG = (function(){try{return localStorage.getItem('utk_lang')||'en'}catch(e){return 'en'}})();
+function t(k, vars){
+  const d = I18N[LANG] || I18N.en;
+  let s = (d[k] !== undefined ? d[k] : (I18N.en[k] !== undefined ? I18N.en[k] : k));
+  if(vars) for(const v in vars) s = s.replace(new RegExp('\\{'+v+'\\}','g'), vars[v]);
+  return s;
+}
+function setLang(l){ LANG = (l==='hi'?'hi':'en'); try{localStorage.setItem('utk_lang',LANG)}catch(e){} }
+
+
+/* ===== store.js ===== */
+/* ---------- store: state, persistence, permissions, cloud sync ---------- */
+const KEY = 'utk_state_v3';
+const SESSION = 'utk_session';
+
+/* small synchronous SHA-256 (works on file:// too, no crypto.subtle needed) */
+function sha256(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  const mathPow=Math.pow, maxWord=mathPow(2,32);
+  let result='', words=[], asciiBitLength=ascii.length*8;
+  let hash=sha256.h=sha256.h||[], k=sha256.k=sha256.k||[], primeCounter=k.length;
+  const isComposite={};
+  for(let candidate=2; primeCounter<64; candidate++){
+    if(!isComposite[candidate]){
+      for(let i=0;i<313;i+=candidate) isComposite[i]=candidate;
+      hash[primeCounter]=(mathPow(candidate,.5)*maxWord)|0;
+      k[primeCounter++]=(mathPow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  ascii += '\x80';
+  while(ascii.length%64-56) ascii += '\x00';
+  for(let i=0;i<ascii.length;i++){
+    const j=ascii.charCodeAt(i);
+    if(j>>8) return '';
+    words[i>>2] |= j << ((3-i)%4)*8;
+  }
+  words[words.length] = ((asciiBitLength/maxWord)|0);
+  words[words.length] = (asciiBitLength);
+  for(let j=0;j<words.length;){
+    const w=words.slice(j,j+=16), oldHash=hash;
+    hash=hash.slice(0,8);
+    for(let i=0;i<64;i++){
+      const w15=w[i-15], w2=w[i-2];
+      const a=hash[0], e=hash[4];
+      const temp1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]
+        +(w[i]=(i<16?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0));
+      const temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(let i=0;i<8;i++) hash[i]=(hash[i]+oldHash[i])|0;
+  }
+  for(let i=0;i<8;i++) for(let j=3;j+1;j--){
+    const b=(hash[i]>>(j*8))&255;
+    result += ((b<16)?0:'')+b.toString(16);
+  }
+  return result;
+}
+const hashPass = p => sha256('utk::' + p);
+
+const uid = (pre='id') => pre + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const todayISO = () => new Date().toISOString().slice(0,10);
+const monthKey = d => (d||todayISO()).slice(0,7);
+const money = n => '₹' + Number(n||0).toLocaleString('en-IN');
+const fmtDate = iso => { if(!iso) return '—'; const [y,m,d]=String(iso).slice(0,10).split('-'); return (d&&m&&y)?`${d}/${m}/${y}`:iso; };
+const initials = s => String(s||'?').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').toLowerCase().trim();
+const digits = s => String(s||'').replace(/\D/g,'');
+
+function emptyState(){
+  return {
+    v: 3,
+    meta: { createdAt: new Date().toISOString(), updatedAt: Date.now() },
+    institute: {
+      name: 'UTKARSH COACHING INSTITUTE', tagline: 'Learn · Practice · Succeed',
+      phone: '', address: '', upiId: '', upiName: 'UTKARSH COACHING INSTITUTE'
+    },
+    settings: { classes: ['Class 9','Class 10','Class 11','Class 12'], lang: LANG },
+    sync: { url: '', key: '', code: 'utkarsh', lastSync: 0 },
+    users: [], students: [], attendance: [], feePlans: [], invoices: [],
+    timetable: [], notices: [], materials: [], tests: [], attempts: []
+  };
+}
+
+let state = emptyState();
+let currentUser = null;
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const p = JSON.parse(raw); state = Object.assign(emptyState(), p); }
+  }catch(e){ console.warn('load failed', e); }
+  return state;
+}
+function markBackup(){ state.meta.lastBackup = Date.now(); save(); }
+function persist(){
+  state.meta.updatedAt = Date.now();
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast('Storage full — export a backup and remove old records.'); }
+  if(currentUser) updateSession();
+}
+function save(){ persist(); }
+
+/* collections */
+const coll = k => state[k] || (state[k] = []);
+function insert(k, obj){ const o = Object.assign({id: uid(k.slice(0,3))}, obj); coll(k).unshift(o); save(); return o; }
+function patch(k, id, p){ const i = coll(k).findIndex(x=>x.id===id); if(i<0) return null; coll(k)[i] = Object.assign({}, coll(k)[i], p); save(); return coll(k)[i]; }
+function drop(k, id){ state[k] = coll(k).filter(x=>x.id!==id); save(); }
+function byId(k, id){ return coll(k).find(x=>x.id===id); }
+
+/* ---------- permissions ---------- */
+const PERMS = {
+  Admin:   { students:'vaed', attendance:'vm', fees:'vaedr', tests:'vcdt', accounts:'vaed', settings:'ve', notices:'vad', materials:'vad', timetable:'v', results:'vall', own:'ve' },
+  Teacher: { students:'vae',  attendance:'vm', fees:'vr',    tests:'vc',   accounts:'vae',  settings:'v',  notices:'va',  materials:'va',  timetable:'v', results:'vall', own:'ve' },
+  Student: { students:'',     attendance:'vo', fees:'vor',   tests:'vt',   accounts:'',     settings:'v',  notices:'v',   materials:'v',   timetable:'vo', results:'vo',  own:'ve' }
+};
+function can(area, action){
+  const role = currentUser ? currentUser.role : 'Student';
+  const p = (PERMS[role] || PERMS.Student)[area] || '';
+  return p.indexOf(action) >= 0;
+}
+const isAdmin = () => currentUser && currentUser.role === 'Admin';
+const isActiveUser = u => !!u && u.status !== 'pending';
+const pendingUsers = () => coll('users').filter(u=>u.status === 'pending');
+const canManageAccount = target => {
+  if(!currentUser || !target) return false;
+  if(currentUser.role === 'Admin') return target.role !== 'Admin' || target.id === currentUser.id;
+  if(currentUser.role === 'Teacher') return target.role === 'Student';   /* teachers only touch student logins */
+  return false;
+};
+const isTeacherUp = () => currentUser && (currentUser.role === 'Admin' || currentUser.role === 'Teacher');
+
+/* ---------- session ---------- */
+function updateSession(){
+  try{ localStorage.setItem(SESSION, JSON.stringify({ id: currentUser.id, at: Date.now() })); }catch(e){}
+}
+function restoreSession(){
+  try{
+    const s = JSON.parse(localStorage.getItem(SESSION) || 'null');
+    if(!s) return null;
+    const u = state.users.find(x=>x.id===s.id);
+    return u && u.active !== false && u.status !== 'pending' ? u : null;
+  }catch(e){ return null; }
+}
+function clearSession(){ try{ localStorage.removeItem(SESSION); }catch(e){} }
+
+/* ---------- derived ---------- */
+const activeStudents = () => coll('students').filter(s=>s.active !== false);
+const studentsOfClass = c => activeStudents().filter(s=>s.cls===c);
+const classesList = () => {
+  const set = new Set(state.settings.classes || []);
+  coll('students').forEach(s=>{ if(s.cls) set.add(s.cls); });
+  coll('timetable').forEach(p=>{ if(p.cls) set.add(p.cls); });
+  return [...set].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
+};
+const invoiceStatus = inv => {
+  const paid = Number(inv.paid||0), amt = Number(inv.amount||0);
+  if(paid >= amt && amt > 0) return 'paid';
+  if(paid > 0) return 'partial';
+  return 'due';
+};
+const invoiceBalance = inv => Math.max(0, Number(inv.amount||0) - Number(inv.paid||0));
+const studentDues = sid => coll('invoices').filter(i=>i.studentId===sid).reduce((s,i)=>s+invoiceBalance(i),0);
+const studentById = id => byId('students', id);
+const myStudent = () => currentUser && currentUser.studentId ? studentById(currentUser.studentId) : null;
+
+function attendancePct(studentId, fromDate){
+  const recs = coll('attendance').filter(a=>!fromDate || a.date>=fromDate);
+  let p=0, tot=0;
+  recs.forEach(a=>{
+    const v = a.records && a.records[studentId];
+    if(!v) return;
+    tot++;
+    if(v==='P') p++; else if(v==='L') p+=0.5;
+  });
+  return tot ? Math.round(p/tot*100) : null;
+}
+function classAttendancePct(cls){
+  const ids = studentsOfClass(cls).map(s=>s.id);
+  const recs = coll('attendance').filter(a=>a.cls===cls);
+  let p=0,tot=0;
+  recs.forEach(a=>ids.forEach(id=>{ const v=a.records&&a.records[id]; if(!v)return; tot++; if(v==='P')p++; else if(v==='L')p+=0.5; }));
+  return tot?Math.round(p/tot*100):null;
+}
+function monthCollected(mk){
+  return coll('invoices').reduce((sum,inv)=>{
+    (inv.payments||[]).forEach(p=>{ if(String(p.date||'').slice(0,7)===(mk||monthKey())) sum += Number(p.amount||0); });
+    return sum;
+  },0);
+}
+function totalOutstanding(){ return coll('invoices').reduce((s,i)=>s+invoiceBalance(i),0); }
+
+/* UPI payment link (works with GPay / PhonePe / Paytm on Android) */
+function upiLink(amount, note){
+  const vpa = (state.institute.upiId||'').trim();
+  if(!vpa) return '';
+  const p = new URLSearchParams({
+    pa: vpa, pn: state.institute.upiName || state.institute.name,
+    am: Number(amount||0).toFixed(2), cu: 'INR', tn: (note||'Institute fee').slice(0,48)
+  });
+  return 'upi://pay?' + p.toString();
+}
+function reminderMessage(inv){
+  const st = studentById(inv.studentId) || {};
+  const link = upiLink(invoiceBalance(inv), (inv.title||'Fee') + ' - ' + (st.name||''));
+  return t('feeReminderMsg', {
+    guardian: st.guardian || st.name || 'Parent',
+    student: st.name || 'student',
+    amount: Number(invoiceBalance(inv)).toLocaleString('en-IN'),
+    title: inv.title || 'Fee',
+    due: fmtDate(inv.dueDate),
+    link: link || (state.institute.phone ? ('Call ' + state.institute.phone) : 'Contact the institute')
+  });
+}
+function waLink(phone, text){
+  const d = digits(phone);
+  const num = d.length===10 ? '91'+d : d;
+  return 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+}
+
+/* ---------- cloud sync (Supabase REST, optional) ---------- */
+const syncOn = () => !!(state.sync && state.sync.url && state.sync.key);
+function syncEndpoint(){ return String(state.sync.url||'').replace(/\/+$/,'') + '/rest/v1/utkarsh_state'; }
+function syncHeaders(){
+  return { 'Content-Type':'application/json', 'apikey': state.sync.key, 'Authorization':'Bearer ' + state.sync.key };
+}
+async function cloudPull(){
+  if(!syncOn()) throw new Error('not-configured');
+  const url = syncEndpoint() + '?code=eq.' + encodeURIComponent(state.sync.code || 'utkarsh') + '&select=payload,updated_at';
+  const r = await fetch(url, { headers: syncHeaders() });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const rows = await r.json();
+  return rows && rows[0] ? rows[0] : null;
+}
+async function cloudPush(){
+  if(!syncOn()) throw new Error('not-configured');
+  const body = [{ code: state.sync.code || 'utkarsh', payload: state, updated_at: Date.now() }];
+  const r = await fetch(syncEndpoint() + '?on_conflict=code', {
+    method:'POST',
+    headers: Object.assign(syncHeaders(), { 'Prefer':'resolution=merge-duplicates,return=minimal' }),
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return true;
+}
+async function syncNow(silent){
+  if(!syncOn()) { if(!silent) toast(t('notConnected')); return { ok:false, reason:'off' }; }
+  try{
+    const remote = await cloudPull();
+    let action = 'push';
+    if(remote && remote.payload && Number(remote.updated_at) > Number(state.sync.lastSync||0) + 1000
+       && Number(remote.updated_at) > Number(state.meta.updatedAt||0)){
+      const keepUsers = state.users, keepSession = currentUser;
+      state = Object.assign(emptyState(), remote.payload);
+      state.users = state.users.length ? state.users : keepUsers;
+      if(currentUser){ const again = state.users.find(u=>u.id===currentUser.id); if(again) currentUser = again; }
+      action = 'pull';
+      persist();
+    }
+    if(action === 'push') await cloudPush();
+    state.sync.lastSync = Date.now(); save();
+    if(!silent) toast(action==='pull' ? t('conflictNote') : t('syncDone'));
+    return { ok:true, action };
+  }catch(e){
+    if(!silent) toast(t('syncFailed') + ' (' + e.message + ')');
+    return { ok:false, reason:e.message };
+  }
+}
+
+/* ---------- demo data ---------- */
+function loadDemo(){
+  const cls = ['Class 10','Class 11','Class 12'];
+  const names = [['Aarav Sharma','Sunil Sharma'],['Priya Verma','Rajesh Verma'],['Rohit Yadav','Mahesh Yadav'],
+    ['Ananya Singh','Deepak Singh'],['Kabir Khan','Imran Khan'],['Sneha Patel','Nilesh Patel'],['Vikram Joshi','Anil Joshi']];
+  names.forEach((n,i)=>{
+    insert('students', {
+      name:n[0], roll:String(101+i), cls:cls[i%3], batch:'Morning',
+      guardian:n[1], guardianPhone:'98' + (76543210 + i*1111).toString().slice(0,8),
+      joined:'2026-04-' + String(5+i).padStart(2,'0'), active:true, feePlan:'Monthly'
+    });
+  });
+  const plan = insert('feePlans', { name:'Monthly tuition', amount:1500, period:'Monthly' });
+  insert('feePlans', { name:'Test series', amount:600, period:'One time' });
+  const sts = coll('students');
+  sts.forEach((s,i)=>{
+    const inv = insert('invoices', { studentId:s.id, title:'Tuition fee — ' + monthKey(), amount:1500,
+      dueDate: todayISO().slice(0,8) + '10', paid:0, payments:[] });
+    if(i % 3 === 0){
+      patch('invoices', inv.id, { paid:1500, payments:[{ amount:1500, date: todayISO(), mode:'UPI' }] });
+    } else if(i % 3 === 1){
+      patch('invoices', inv.id, { paid:700, payments:[{ amount:700, date: todayISO(), mode:'Cash' }] });
+    }
+  });
+  /* attendance for last 6 days */
+  for(let d=0; d<6; d++){
+    const dt = new Date(Date.now() - d*86400000).toISOString().slice(0,10);
+    if([0].includes(new Date(dt).getDay())) continue;
+    cls.forEach(c=>{
+      const recs = {};
+      studentsOfClass(c).forEach((s,i)=>{ recs[s.id] = (i + d) % 7 === 0 ? 'A' : 'P'; });
+      insert('attendance', { date:dt, cls:c, batch:'Morning', records:recs, markedBy:'Demo' });
+    });
+  }
+  ['Mon','Tue','Wed','Thu','Fri','Sat'].forEach((day,di)=>{
+    [['Mathematics','Period 1','08:00','09:00'],['Physics','Period 2','09:00','10:00'],['Chemistry','Period 3','10:15','11:15']].forEach((p,pi)=>{
+      insert('timetable', { cls: cls[(di+pi)%3], day, period:p[1], subject:p[0], start:p[2], end:p[3], teacher:'' });
+    });
+  });
+  insert('notices', { title:'Half-yearly test schedule released', body:'Half-yearly tests begin from 15 December. Timetable is on the notice board and in the app. Bring your admit card.', audience:'all', by:'Admin', at:new Date().toISOString() });
+  insert('notices', { title:'Fee payment window', body:'Monthly fee is due by the 10th. Pay online from the Fees tab to avoid a late fine.', audience:'all', by:'Admin', at:new Date().toISOString() });
+  insert('materials', { title:'Class 10 Maths — Chapter 5 notes', cls:'Class 10', subject:'Mathematics', type:'PDF', url:'', note:'Handwritten notes shared in class.', by:'Admin', at:new Date().toISOString() });
+  const test = insert('tests', { title:'Physics — Motion & Force (MCQ)', cls:'Class 10', subject:'Physics', duration:10, published:true,
+    createdBy:'Admin', at:new Date().toISOString(),
+    questions:[
+      { q:'What is the SI unit of force?', options:['Joule','Newton','Watt','Pascal'], correct:1, marks:1 },
+      { q:'A body at rest stays at rest unless acted upon by a force. This is:', options:["Newton's first law","Newton's second law","Newton's third law",'Law of gravitation'], correct:0, marks:1 },
+      { q:'Acceleration due to gravity on Earth is about:', options:['4.9 m/s²','9.8 m/s²','19.6 m/s²','1.6 m/s²'], correct:1, marks:1 }
+    ]
+  });
+  insert('attempts', { testId:test.id, studentId:coll('students')[0].id, answers:{0:1,1:0,2:1}, score:3, total:3, at:new Date().toISOString() });
+  /* demo accounts */
+  const aarav = coll('students').find(x=>x.name==='Aarav Sharma') || coll('students')[0];
+  const demoUsers = [
+    { name:'Aarav Sharma', username:'student', pass:'student123', role:'Student', studentId: aarav.id },
+    { name:'Meera Ma’am', username:'teacher', pass:'teacher123', role:'Teacher' }
+  ];
+  demoUsers.forEach(u=>{
+    if(!coll('users').some(x=>norm(x.username)===u.username)){
+      insert('users', { name:u.name, username:u.username, hash:hashPass(u.pass), role:u.role, studentId:u.studentId||'', phone:'', active:true, createdAt:new Date().toISOString() });
+    }
+  });
+  save();
+}
+
+
+/* ===== storage.js ===== */
+/* ---------- file storage: Supabase Storage when online, IndexedDB on the device ---------- */
+const IDB_NAME = 'utkarsh_files', IDB_STORE = 'files', MAX_FILE = 10 * 1024 * 1024;
+const BUCKET = 'utkarsh-files';
+let idbPromise = null;
+
+function idbOpen(){
+  if(idbPromise) return idbPromise;
+  idbPromise = new Promise((res, rej)=>{
+    let r;
+    try{ r = indexedDB.open(IDB_NAME, 1); }catch(e){ rej(e); return; }
+    r.onupgradeneeded = ()=>{ if(!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE); };
+    r.onsuccess = ()=>res(r.result);
+    r.onerror = ()=>rej(r.error);
+  });
+  return idbPromise;
+}
+async function idbPut(key, blob){
+  const db = await idbOpen();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(blob, key);
+    tx.oncomplete = ()=>res(key); tx.onerror = ()=>rej(tx.error);
+  });
+}
+async function idbGet(key){
+  const db = await idbOpen();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const q = tx.objectStore(IDB_STORE).get(key);
+    q.onsuccess = ()=>res(q.result || null); q.onerror = ()=>rej(q.error);
+  });
+}
+async function idbDel(key){
+  const db = await idbOpen();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete = ()=>res(true); tx.onerror = ()=>rej(tx.error);
+  });
+}
+async function idbAllKeys(){
+  try{
+    const db = await idbOpen();
+    return await new Promise((res, rej)=>{
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const q = tx.objectStore(IDB_STORE).getAllKeys();
+      q.onsuccess = ()=>res(q.result || []); q.onerror = ()=>rej(q.error);
+    });
+  }catch(e){ return []; }
+}
+
+const fmtSize = n => {
+  n = Number(n||0);
+  if(n < 1024) return n + ' B';
+  if(n < 1024*1024) return (n/1024).toFixed(0) + ' KB';
+  return (n/1024/1024).toFixed(1) + ' MB';
+};
+const safeExt = name => {
+  const m = String(name||'').match(/\.([a-z0-9]{1,8})$/i);
+  return m ? m[1].toLowerCase() : 'bin';
+};
+
+/* Upload one file. Returns an attachment record kept inside the app state. */
+async function uploadFile(file, folder){
+  if(!file) throw new Error(t('noFile'));
+  if(file.size > MAX_FILE) throw new Error(t('fileTooBig'));
+  const key = (folder||'files') + '/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7) + '.' + safeExt(file.name);
+  const rec = { name:file.name, size:file.size, type:file.type || '', key, url:'', remote:false };
+  if(syncOn()){
+    const base = String(state.sync.url).replace(/\/+$/,'');
+    const up = await fetch(base + '/storage/v1/object/' + BUCKET + '/' + key, {
+      method:'POST',
+      headers: {
+        'apikey': state.sync.key,
+        'Authorization': 'Bearer ' + state.sync.key,
+        'x-upsert': 'true',
+        'Content-Type': file.type || 'application/octet-stream'
+      },
+      body: file
+    });
+    if(!up.ok){
+      const msg = await up.text().catch(()=>'');
+      throw new Error('Storage HTTP ' + up.status + (msg ? ' — ' + msg.slice(0,120) : ''));
+    }
+    rec.remote = true;
+    rec.url = base + '/storage/v1/object/public/' + BUCKET + '/' + key;
+    return rec;
+  }
+  await idbPut(key, file);
+  return rec;
+}
+
+async function openAttachment(att){
+  if(!att) return;
+  if(att.remote && att.url){ window.open(att.url, '_blank'); return; }
+  const blob = await idbGet(att.key);
+  if(!blob){ toast(t('fileMissing')); return; }
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url, '_blank');
+  if(!w){
+    const a = document.createElement('a');
+    a.href = url; a.download = att.name || 'file';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  setTimeout(()=>URL.revokeObjectURL(url), 120000);
+}
+
+async function deleteAttachment(att){
+  if(!att) return;
+  if(att.remote && att.url && syncOn()){
+    const base = String(state.sync.url).replace(/\/+$/,'');
+    try{
+      await fetch(base + '/storage/v1/object/' + BUCKET + '/' + att.key, {
+        method:'DELETE', headers:{ 'apikey': state.sync.key, 'Authorization':'Bearer ' + state.sync.key }
+      });
+    }catch(e){}
+  } else if(att.key){
+    try{ await idbDel(att.key); }catch(e){}
+  }
+}
+
+async function storageUsage(){
+  const keys = await idbAllKeys();
+  let total = 0, count = 0;
+  for(const k of keys){
+    const b = await idbGet(k).catch(()=>null);
+    if(b && b.size !== undefined){ total += b.size; count++; }
+  }
+  return { count, total };
+}
+
+function attRow(att, canDelete){
+  const label = att.title || att.name || 'file';
+  const sub = (att.title && att.name ? esc(att.name) + ' · ' : '') + fmtSize(att.size) + ' · ' + (att.remote ? t('inCloud') : t('onDevice'));
+  return `<div class="item"><div class="av">${icon('doc',16)}</div>
+    <div class="body"><b>${esc(label)}</b>
+      <div class="meta">${sub}</div></div>
+    <div class="act">
+      <button class="btn sm gold" data-act="open-file" data-key="${esc(att.key)}">${t('openLink')}</button>
+      ${canDelete ? `<button class="btn sm danger" data-act="del-file" data-key="${esc(att.key)}">${t('delete')}</button>` : ''}
+    </div></div>`;
+}
+
+/* resolve an attachment by key from anywhere in the state (materials, students, receipts) */
+function findAttachment(key){
+  for(const m of coll('materials')) if(m.file && m.file.key === key) return m.file;
+  for(const s of coll('students')) for(const d of (s.docs||[])) if(d.key === key) return d;
+  return null;
+}
+
+
+/* ===== views.js ===== */
+
+/* ---------- inline icons (no emoji: render the same on every device) ---------- */
+const ICONS = {
+  home:'<path d="M3 10.6 12 3l9 7.6V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/>',
+  users:'<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-5.8 6.5-5.8s6.5 2.2 6.5 5.8z"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.1M17.4 14.6c2.4.6 4.1 2.4 4.1 5.4h-3.4"/>',
+  check:'<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m7.6 12.2 3 3.1 6-6.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+  rupee:'<path d="M7 4h10M7 8h10M15.5 4c0 4-3 6-6.5 6h-2l9 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  dots:'<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>',
+  doc:'<path d="M6 3h8l4.2 4.2V21H6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.4 12h6M9.4 16h6M13.6 3v4.4h4.6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  book:'<path d="M5 4.6A1.6 1.6 0 0 1 6.6 3H19v15.4H6.6A1.6 1.6 0 0 0 5 20z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M5 20a1.6 1.6 0 0 1 1.6-1.6H19V21H6.6A1.6 1.6 0 0 1 5 20z" fill="none" stroke="currentColor" stroke-width="1.9"/>',
+  pin:'<path d="M12 3.2a5.4 5.4 0 0 0-5.4 5.4c0 4.2 5.4 12.2 5.4 12.2s5.4-8 5.4-12.2A5.4 5.4 0 0 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="8.6" r="1.9"/>',
+  gear:'<circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.4v2.8M12 18.8v2.8M2.4 12h2.8M18.8 12h2.8M5.2 5.2l2 2M16.8 16.8l2 2M18.8 5.2l-2 2M7.2 16.8l-2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  user:'<circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.8 21c0-3.9 3.2-6.4 7.2-6.4s7.2 2.5 7.2 6.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  link:'<path d="M10.5 13.5a4.6 4.6 0 0 0 6.5 0l2-2a4.6 4.6 0 0 0-6.5-6.5l-1 1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M13.5 10.5a4.6 4.6 0 0 0-6.5 0l-2 2a4.6 4.6 0 0 0 6.5 6.5l1-1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  cal:'<rect x="3.4" y="5" width="17.2" height="15.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.4 10h17.2M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'
+};
+function icon(n, size){
+  size = size || 18;
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="currentColor" aria-hidden="true" style="display:block">'+(ICONS[n]||'')+'</svg>';
+}
+
+/* ---------- shared UI helpers ---------- */
+const $ = id => document.getElementById(id);
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const dayKey = d => ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][d];
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+const H = {
+  card:(inner,cls='')=>`<div class="card ${cls}">${inner}</div>`,
+  stat:(v,label,cls='')=>`<div class="stat ${cls}"><b>${v}</b><span>${label}</span></div>`,
+  empty:(k)=>`<div class="empty">${t(k)}</div>`,
+  item:(avatar,title,meta,actions='')=>`<div class="item">
+      <div class="av">${avatar}</div>
+      <div class="body"><b>${title}</b><div class="meta">${meta}</div></div>
+      ${actions?`<div class="act">${actions}</div>`:''}
+    </div>`,
+  pill:(txt,cls='')=>`<span class="pill ${cls}">${esc(txt)}</span>`,
+  kv:(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`
+};
+function statusPill(st){
+  if(st==='paid') return H.pill(t('paid'),'ok');
+  if(st==='partial') return H.pill(t('partial'),'warn');
+  return H.pill(t('due'),'bad');
+}
+function attPill(v){
+  if(v==='P') return H.pill(t('present'),'ok');
+  if(v==='A') return H.pill(t('absent'),'bad');
+  if(v==='L') return H.pill(t('late'),'warn');
+  return H.pill('—');
+}
+function periodLabel(p){
+  return p==='Monthly'?t('monthly'):p==='Quarterly'?t('quarterly'):p==='Yearly'?t('yearly'):t('oneTime');
+}
+function sectionHead(title, actionHtml=''){
+  return `<div class="sectionhead"><h2>${title}</h2>${actionHtml}</div>`;
+}
+function classOptions(sel){
+  return classesList().map(c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
+}
+function studentOptions(sel){
+  return activeStudents().map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name)}${s.roll?' · '+esc(s.roll):''}</option>`).join('');
+}
+function copyText(txt){
+  const done = ()=>toast(t('ok'));
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast(txt.slice(0,60)); }
+  ta.remove();
+}
+
+/* ---------- HOME ---------- */
+function viewHome(){
+  if(currentUser.role === 'Student') return viewHomeStudent();
+  const stu = activeStudents();
+  const tch = coll('users').filter(u=>u.role==='Teacher').length;
+  const today = todayISO();
+  const marked = coll('attendance').filter(a=>a.date===today);
+  const markedClasses = new Set(marked.map(a=>a.cls));
+  const pendingClasses = classesList().filter(c=>studentsOfClass(c).length && !markedClasses.has(c));
+  const dues = totalOutstanding();
+  const collected = monthCollected();
+  const presentToday = marked.reduce((n,a)=>n+Object.values(a.records||{}).filter(v=>v==='P').length,0);
+
+  let attBlock;
+  if(!activeStudents().length){
+    attBlock = `<div class="small muted">${t('noStudents')}</div>
+      ${can('students','a')?`<button class="btn sm mt" data-act="add-student">+ ${t('addStudent')}</button>`:''}`;
+  } else if(!pendingClasses.length){
+    attBlock = `<div class="row"><span class="pill ok">✓ ${t('markedToday')}</span></div>`;
+  } else {
+    attBlock = `<div class="small muted mb">${t('notMarkedToday')}</div>` +
+      pendingClasses.map(c=>`<div class="row" style="margin:6px 0">
+        <span class="grow">${esc(c)} <span class="small muted">· ${studentsOfClass(c).length} ${t('students').toLowerCase()}</span></span>
+        <button class="btn sm" data-act="go-attendance" data-cls="${esc(c)}">${t('mark')}</button>
+      </div>`).join('');
+  }
+
+  const notices = coll('notices').slice(0,2).map(n=>H.item(icon('pin',16), esc(n.title), esc((n.body||'').slice(0,90)))).join('');
+  const tests = coll('tests').filter(x=>x.published).slice(0,3);
+
+  return `
+  ${H.card(`<div class="row"><div class="av" style="width:44px;height:44px;font-size:16px">${esc(initials(currentUser.name))}</div>
+    <div class="grow"><b style="font-size:16px">${t('dashHello')}, ${esc(currentUser.name.split(' ')[0])}</b>
+    <div class="small muted">${t('dashSub')}</div></div>
+    <span class="pill navy">${t(currentUser.role==='Admin'?'roleAdmin':'roleTeacher')}</span></div>`)}
+  <div class="grid2">
+    ${H.stat(stu.length, t('statStudents'))}
+    ${H.stat(dues ? money(dues) : '0', t('statDueFees'), dues?'red':'green')}
+    ${H.stat(money(collected), t('feeCollected'), 'gold')}
+    ${H.stat(tch, t('statTeachers'))}
+  </div>
+  ${(isAdmin() && pendingUsers().length) ? H.card(`<div class="row"><span class="pill warn">${pendingUsers().length} ${t('pendingBadge')}</span>
+      <span class="grow small">${t('pendingAccounts')}</span>
+      <button class="btn sm" data-act="go" data-route="accounts">${t('approvals')}</button></div>`) : ''}
+  ${H.card(`<h3>${t('attendanceToday')}</h3>${attBlock}`)}
+  ${H.card(`<h3>${t('quickActions')}</h3><div class="btnrow">
+      ${can('students','a')?`<button class="btn sm" data-act="add-student">+ ${t('addStudent')}</button>`:''}
+      ${can('notices','a')?`<button class="btn sm ghost" data-act="add-notice">+ ${t('addNotice')}</button>`:''}
+      ${can('fees','a')?`<button class="btn sm ghost" data-act="add-invoice">+ ${t('addInvoice')}</button>`:''}
+      ${can('tests','c')?`<button class="btn sm ghost" data-act="add-test">+ ${t('createTest')}</button>`:''}
+      ${can('attendance','m')?`<button class="btn sm ghost" data-act="go-attendance">${t('attendance')}</button>`:''}
+    </div>`)}
+  ${tests.length?H.card(`<h3>${t('upcomingTests')}</h3>` + tests.map(x=>H.item(icon('doc',16), esc(x.title),
+      `${esc(x.cls)} · ${esc(x.subject)} · ${(x.questions||[]).length} ${t('questionCount')}`)).join('')):''}
+  ${(!state.meta.lastBackup || (Date.now() - Number(state.meta.lastBackup)) > 7*86400000) && can('settings','e')
+    ? H.card(`<div class="row"><span class="grow small">${t('backupDue')}</span>
+        <button class="btn sm ghost" data-act="export">${t('backupNow')}</button></div>`) : ''}
+  ${notices?H.card(`<h3>${t('recentNotices')}</h3>${notices}
+      <button class="btn sm ghost wide mt" data-act="go" data-route="notices">${t('viewAll')}</button>`):''}
+  `;
+}
+
+function viewHomeStudent(){
+  const st = myStudent();
+  const pct = st ? attendancePct(st.id) : null;
+  const dues = st ? studentDues(st.id) : 0;
+  const mine = coll('attempts').filter(a=>a.studentId===(st&&st.id));
+  const todayName = DAYS[(new Date().getDay()+6)%7];
+  const periods = coll('timetable').filter(p=>st && p.cls===st.cls && p.day===todayName)
+    .sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  const notices = coll('notices').filter(n=>n.audience==='all'||n.audience===st?.cls).slice(0,2);
+  const openTests = coll('tests').filter(x=>x.published && (!st || x.cls===st.cls) && !mine.some(a=>a.testId===x.id));
+
+  return `
+  ${H.card(`<div class="row"><div class="av" style="width:44px;height:44px;font-size:16px">${esc(initials(currentUser.name))}</div>
+    <div class="grow"><b style="font-size:16px">${t('dashHello')}, ${esc(currentUser.name.split(' ')[0])}</b>
+    <div class="small muted">${st?esc(st.cls)+' · '+t('roll')+' '+esc(st.roll||'-'):t('roleStudent')}</div></div></div>`)}
+  <div class="grid3">
+    ${H.stat(pct===null?'—':pct+'%', t('attendancePct'), pct===null?'':(pct>=75?'green':'red'))}
+    ${H.stat(dues?money(dues):'0', t('dues'), dues?'red':'green')}
+    ${H.stat(mine.length, t('tests'))}
+  </div>
+  ${openTests.length?H.card(`<h3>${t('takeTest')}</h3>` + openTests.map(x=>H.item(icon('doc',16), esc(x.title),
+      `${esc(x.subject)} · ${(x.questions||[]).length} ${t('questionCount')} · ${x.duration||10} ${t('minutes')}`,
+      `<button class="btn sm gold" data-act="start-test" data-id="${x.id}">${t('startTest')}</button>`)).join('')):''}
+  ${H.card(`<h3>${t('myTimetable')} · ${t(dayKey(new Date().getDay()))}</h3>` + (periods.length?periods.map(p=>
+      `<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span class="grow"><b>${esc(p.subject)}</b>
+      <div class="small muted">${esc(p.period||'')} ${p.teacher?'· '+esc(p.teacher):''}</div></span>
+      <span class="small muted">${esc(p.start||'')}${p.end?'–'+esc(p.end):''}</span></div>`).join(''):`<div class="empty">${t('noTimetable')}</div>`))}
+  ${notices.length?H.card(`<h3>${t('recentNotices')}</h3>`+notices.map(n=>H.item(icon('pin',16),esc(n.title),esc((n.body||'').slice(0,90)))).join('')):''}
+  `;
+}
+
+/* ---------- STUDENTS ---------- */
+function viewStudents(){
+  if(!can('students','v')) return H.card(H.empty('noData'));
+  const q = norm(window.__studentQuery||'');
+  let list = coll('students');
+  if(q) list = list.filter(s=>norm(s.name).includes(q)||norm(s.roll).includes(q)||digits(s.guardianPhone).includes(q));
+  list = list.slice().sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
+
+  return `
+  ${sectionHead(t('studentList'), can('students','a')?`<button class="btn sm" data-act="add-student">+ ${t('addStudent')}</button>`:'')}
+  <div class="card tight"><input id="studentSearch" placeholder="${t('searchStudent')}" value="${esc(window.__studentQuery||'')}" data-act="student-search"></div>
+  ${list.length ? list.map(s=>{
+    const dues = studentDues(s.id), pct = attendancePct(s.id);
+    return H.item(initials(s.name),
+      `${esc(s.name)} ${s.active===false?H.pill(t('inactive'),'bad'):''}`,
+      `${esc(s.cls||'')} · ${t('roll')} ${esc(s.roll||'-')}${s.guardian?' · '+esc(s.guardian):''}
+       ${dues?`<br><span class="pill bad">${t('dues')} ${money(dues)}</span>`:''}
+       ${pct!==null?` <span class="pill">${t('attendancePct')} ${pct}%</span>`:''}`,
+      `<button class="btn sm ghost" data-act="open-student" data-id="${s.id}">${t('view')}</button>`);
+  }).join('') : H.empty(coll('students').length?'noData':'noStudents')}
+  `;
+}
+
+function viewStudentProfile(id){
+  const s = byId('students', id);
+  if(!s) return H.card(H.empty('noData'));
+  const pct = attendancePct(s.id);
+  const dues = studentDues(s.id);
+  const invs = coll('invoices').filter(i=>i.studentId===s.id);
+  const atts = coll('attendance').filter(a=>a.records && a.records[s.id]).slice(0,8);
+  const atts2 = coll('attempts').filter(a=>a.studentId===s.id);
+  const userAcc = coll('users').find(u=>u.studentId===s.id);
+  return `
+  ${H.card(`<div class="row"><div class="av" style="width:48px;height:48px;font-size:18px">${esc(initials(s.name))}</div>
+    <div class="grow"><b style="font-size:17px">${esc(s.name)}</b><div class="small muted">${esc(s.cls||'')} · ${t('roll')} ${esc(s.roll||'-')}</div></div>
+    <button class="btn sm ghost" data-act="go" data-route="students">✕</button></div>
+    <div class="grid3 mt">
+      ${H.stat(pct===null?'—':pct+'%', t('attendancePct'), pct!==null&&pct<75?'red':'')}
+      ${H.stat(dues?money(dues):'0', t('dues'), dues?'red':'green')}
+      ${H.stat(atts2.length, t('tests'))}
+    </div>`)}
+  ${H.card(`<h3>${t('studentProfile')}</h3>
+    ${H.kv(t('name'), esc(s.name))}
+    ${H.kv(t('roll'), esc(s.roll||'—'))}
+    ${H.kv(t('cls'), esc(s.cls||'—'))}
+    ${H.kv(t('batch'), esc(s.batch||'—'))}
+    ${H.kv(t('guardian'), esc(s.guardian||'—'))}
+    ${H.kv(t('guardianPhone'), s.guardianPhone?`<a href="tel:${esc(s.guardianPhone)}">${esc(s.guardianPhone)}</a>`:'—')}
+    ${H.kv(t('joined'), fmtDate(s.joined))}
+    ${H.kv(t('feePlan'), esc(s.feePlan||'—'))}
+    ${H.kv(t('accounts'), userAcc?esc(userAcc.username):'—')}
+    <div class="btnrow mt">
+      ${can('students','e')?`<button class="btn sm" data-act="edit-student" data-id="${s.id}">${t('edit')}</button>`:''}
+      ${can('students','e')?`<button class="btn sm ghost" data-act="toggle-student" data-id="${s.id}">${s.active===false?t('activate'):t('deactivate')}</button>`:''}
+      ${can('students','d')?`<button class="btn sm danger" data-act="del-student" data-id="${s.id}">${t('delete')}</button>`:''}
+    </div>`)}
+  ${H.card(`<h3>${t('attachments')}</h3>` +
+    ((s.docs||[]).length ? (s.docs||[]).map(d=>attRow(d, isTeacherUp())).join('') : `<div class="empty">${t('noData')}</div>`) +
+    (isTeacherUp()?`<button class="btn sm mt" data-act="add-doc" data-id="${s.id}">+ ${t('addDoc')}</button>`:''))}
+  ${H.card(`<h3>${t('invoices')}</h3>` + (invs.length?invs.map(i=>H.item('₹', esc(i.title),
+      `${money(i.amount)} · ${t('dueDate')} ${fmtDate(i.dueDate)} · ${t('balance')} ${money(invoiceBalance(i))}`,
+      statusPill(invoiceStatus(i)))).join(''):H.empty('noInvoices')))}
+  ${H.card(`<h3>${t('attendance')}</h3>` + (atts.length?atts.map(a=>`<div class="kv"><span>${fmtDate(a.date)} · ${esc(a.cls)}</span><b>${attPill(a.records[s.id])}</b></div>`).join(''):H.empty('noAttendance')))}
+  ${H.card(`<h3>${t('results')}</h3>` + (atts2.length?atts2.map(a=>{
+      const tt = byId('tests', a.testId);
+      return H.item(icon('doc',16), esc(tt?tt.title:'—'), `${a.score}/${a.total} · ${fmtDate(a.at.slice(0,10))}`);
+    }).join(''):H.empty('noResults')))}
+  `;
+}
+
+/* ---------- ATTENDANCE ---------- */
+function viewAttendance(){
+  if(currentUser.role === 'Student') return viewMyAttendance();
+  const cls = window.__attCls || classesList()[0] || '';
+  const date = window.__attDate || todayISO();
+  const existing = coll('attendance').find(a=>a.cls===cls && a.date===date);
+  const recs = existing ? Object.assign({}, existing.records) : {};
+  window.__attRecs = existing ? Object.assign({}, existing.records) : {};
+  const list = studentsOfClass(cls);
+
+  const recent = coll('attendance').slice(0,8);
+
+  return `
+  ${sectionHead(t('attendanceTitle'))}
+  ${H.card(`<div class="grid2">
+      <div><label class="f">${t('cls')}</label><select data-act="att-class">${classOptions(cls)}</select></div>
+      <div><label class="f">${t('date')}</label><input type="date" value="${date}" data-act="att-date"></div>
+    </div>
+    ${existing?`<div class="small muted mt">${t('markedBy')}: ${esc(existing.markedBy||'—')}</div>`:''}
+    <hr class="sep">
+    ${list.length?list.map(s=>`<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line)">
+        <span class="grow"><b style="font-size:14px">${esc(s.name)}</b>
+          <div class="tiny muted">${t('roll')} ${esc(s.roll||'-')}</div></span>
+        <div class="att-mark" data-sid="${s.id}">
+          <button data-v="P" class="${recs[s.id]==='P'?'on':''}">P</button>
+          <button data-v="A" class="${recs[s.id]==='A'?'on':''}">A</button>
+          <button data-v="L" class="${recs[s.id]==='L'?'on':''}">L</button>
+        </div>
+      </div>`).join(''):H.empty('noStudents')}
+    <div class="btnrow mt">
+      <button class="btn ghost sm" data-act="att-all" data-v="P">${t('present')} · ${t('all')}</button>
+      <button class="btn sm" data-act="save-att" ${list.length?'':'disabled'}>${t('saveAttendance')}</button>
+    </div>`)}
+  ${H.card(`<h3>${t('summary')}</h3>` + (recent.length?recent.map(a=>{
+      const p=Object.values(a.records||{}).filter(v=>v==='P').length;
+      const tot=Object.keys(a.records||{}).length;
+      return `<div class="kv"><span>${fmtDate(a.date)} · ${esc(a.cls)}</span><b>${p}/${tot}</b></div>`;
+    }).join(''):H.empty('noAttendance')))}
+  `;
+}
+
+function viewMyAttendance(){
+  const st = myStudent();
+  if(!st) return H.card(`<div class="empty">${t('noData')}<br><span class="small">${t('linkStudent')}</span></div>`);
+  const pct = attendancePct(st.id);
+  const mk = monthKey();
+  const mPct = attendancePct(st.id, mk + '-01');
+  const recs = coll('attendance').filter(a=>a.records && a.records[st.id]).sort((a,b)=>a.date<b.date?1:-1).slice(0,20);
+  return `
+  ${H.card(`<h3>${t('myAttendance')}</h3>
+    <div class="grid2">${H.stat(pct===null?'—':pct+'%', t('attendancePct'), pct!==null&&pct<75?'red':'green')}
+    ${H.stat(mPct===null?'—':mPct+'%', t('monthlyAttendance'))}</div>
+    ${pct!==null?`<div class="bar ${pct>=75?'g':'r'} mt"><i style="width:${pct}%"></i></div>`:''}
+    <div class="small muted mt">${t('daysMarked')}: ${recs.length}</div>`)}
+  ${H.card(recs.length?recs.map(a=>`<div class="kv"><span>${fmtDate(a.date)} · ${esc(a.cls)}</span><b>${attPill(a.records[st.id])}</b></div>`).join(''):H.empty('noAttendance'))}
+  `;
+}
+
+/* ---------- FEES ---------- */
+function viewFees(){
+  if(currentUser.role === 'Student') return viewMyFees();
+  const tab = window.__feeTab || 'records';
+  const invs = coll('invoices').slice().sort((a,b)=>String(a.dueDate||'').localeCompare(String(b.dueDate||'')));
+  const collected = monthCollected(), out = totalOutstanding();
+
+  const tabsHtml = `<div class="seg mb">
+    <button class="${tab==='records'?'on':''}" data-act="fee-tab" data-tab="records">${t('invoices')}</button>
+    <button class="${tab==='defaulters'?'on':''}" data-act="fee-tab" data-tab="defaulters">${t('feeDefaulters')}</button>
+    <button class="${tab==='plans'?'on':''}" data-act="fee-tab" data-tab="plans">${t('feePlans')}</button>
+  </div>`;
+
+  const stats = `<div class="grid2 mb">${H.stat(money(collected), t('feeCollected'), 'gold')}${H.stat(money(out), t('feeOutstanding'), out?'red':'green')}</div>`;
+
+  if(tab === 'plans'){
+    return `${stats}${tabsHtml}${sectionHead(t('feePlans'), can('fees','a')?`<button class="btn sm" data-act="add-plan">+ ${t('addPlan')}</button>`:'')}
+      ${coll('feePlans').length?coll('feePlans').map(p=>H.item('₹', esc(p.name), `${money(p.amount)} · ${periodLabel(p.period)}`,
+        can('fees','d')?`<button class="btn sm danger" data-act="del-plan" data-id="${p.id}">${t('delete')}</button>`:'')).join(''):H.empty('noData')}`;
+  }
+
+  if(tab === 'defaulters'){
+    const rows = activeStudents().map(s=>({s, due:studentDues(s.id)})).filter(r=>r.due>0).sort((a,b)=>b.due-a.due);
+    return `${stats}${tabsHtml}${sectionHead(t('feeDefaulters'), `<span class="pill bad">${rows.length}</span>`)}
+      ${rows.length?rows.map(r=>H.item(initials(r.s.name), esc(r.s.name),
+        `${esc(r.s.cls)} · ${t('guardianPhone')}: ${esc(r.s.guardianPhone||'—')}<br><span class="pill bad">${money(r.due)}</span>`,
+        `<button class="btn sm ghost" data-act="remind-student" data-id="${r.s.id}">${t('reminder')}</button>`)).join(''):H.empty('noDues')}`;
+  }
+
+  return `${stats}${tabsHtml}${sectionHead(t('invoices'), can('fees','a')?`<button class="btn sm" data-act="add-invoice">+ ${t('addInvoice')}</button>`:'')}
+    ${invs.length?invs.map(i=>{
+      const st = studentById(i.studentId);
+      const bal = invoiceBalance(i);
+      const acts = [
+        can('fees','e') && bal>0 ? `<button class="btn sm ok" data-act="pay-invoice" data-id="${i.id}">${t('recordPayment')}</button>`:'',
+        bal>0 ? `<button class="btn sm ghost" data-act="remind" data-id="${i.id}">${t('reminder')}</button>`:'',
+        bal>0 && upiLink(bal) ? `<button class="btn sm ghost" data-act="copy-link" data-id="${i.id}">${t('paymentLink')}</button>`:'',
+        can('fees','d') ? `<button class="btn sm danger" data-act="del-invoice" data-id="${i.id}">${t('delete')}</button>`:''
+      ].filter(Boolean).join('');
+      return H.item('₹', `${esc(st?st.name:'—')} ${statusPill(invoiceStatus(i))}`,
+        `${esc(i.title)}<br>${money(i.amount)} · ${t('balance')} ${money(bal)} · ${t('dueDate')} ${fmtDate(i.dueDate)}`, acts);
+    }).join(''):H.empty('noInvoices')}`;
+}
+
+function viewMyFees(){
+  const st = myStudent();
+  if(!st) return H.card(H.empty('noData'));
+  const invs = coll('invoices').filter(i=>i.studentId===st.id);
+  const dues = studentDues(st.id);
+  return `
+  ${H.card(`<div class="grid2">${H.stat(dues?money(dues):'0', t('duesTotal'), dues?'red':'green')}
+    ${H.stat(money(invs.reduce((s,i)=>s+Number(i.paid||0),0)), t('paid'), 'green')}</div>`)}
+  ${H.card(`<h3>${t('invoices')}</h3>` + (invs.length?invs.map(i=>{
+      const bal = invoiceBalance(i);
+      const link = bal>0?upiLink(bal, i.title):'';
+      return `<div class="item"><div class="av">₹</div><div class="body">
+        <b>${esc(i.title)} ${statusPill(invoiceStatus(i))}</b>
+        <div class="meta">${money(i.amount)} · ${t('dueDate')} ${fmtDate(i.dueDate)} · ${t('balance')} ${money(bal)}</div>
+        <div class="act mt">${link?`<a class="btn sm gold" href="${esc(link)}">${t('payNow')}</a>`:''}
+        ${bal>0?`<button class="btn sm ghost" data-act="remind-me" data-id="${i.id}">${t('reminder')}</button>`:''}</div>
+      </div></div>`;
+    }).join(''):H.empty('noInvoices')))}
+  ${state.institute.upiId?`<div class="small muted center mt">UPI: ${esc(state.institute.upiId)}</div>`:''}
+  `;
+}
+
+
+/* ===== views2.js ===== */
+/* ---------- TIMETABLE ---------- */
+function viewTimetable(){
+  const st = myStudent();
+  const cls = window.__ttCls || (st ? st.cls : (classesList()[0]||''));
+  const rows = coll('timetable').filter(p=>p.cls===cls)
+    .sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||String(a.start||'').localeCompare(String(b.start||'')));
+  const byDay = {};
+  DAYS.forEach(d=>byDay[d]=[]);
+  rows.forEach(r=>{ (byDay[r.day] = byDay[r.day]||[]).push(r); });
+
+  return `
+  ${sectionHead(t('timetableTitle'), isTeacherUp()?`<button class="btn sm" data-act="add-period" data-cls="${esc(cls)}">+ ${t('addPeriod')}</button>`:'')}
+  ${H.card(`<label class="f">${t('cls')}</label><select data-act="tt-class">${classOptions(cls)}</select>`)}
+  ${DAYS.map(d=>byDay[d]&&byDay[d].length?H.card(`<h3>${t(dayKey(DAYS.indexOf(d)))}</h3>` +
+      byDay[d].map(p=>`<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line)">
+        <span class="grow"><b style="font-size:14px">${esc(p.subject)}</b>
+        <div class="tiny muted">${esc(p.period||'')}${p.teacher?' · '+esc(p.teacher):''}</div></span>
+        <span class="small muted">${esc(p.start||'')}${p.end?'–'+esc(p.end):''}</span>
+        ${isTeacherUp()?`<button class="btn sm danger" data-act="del-period" data-id="${p.id}">${t('delete')}</button>`:''}
+      </div>`).join('')):'').join('')}
+  ${rows.length?'':H.card(H.empty('noTimetable'))}
+  `;
+}
+
+/* ---------- TESTS ---------- */
+function viewTests(){
+  const isStudent = currentUser.role === 'Student';
+  const st = myStudent();
+  const list = coll('tests').filter(x=>{
+    if(isStudent) return x.published && (!st || x.cls===st.cls || !x.cls);
+    return true;
+  });
+  const mine = coll('attempts').filter(a=>a.studentId===(st&&st.id));
+
+  return `
+  ${sectionHead(t('testTitle'), can('tests','c')?`<button class="btn sm" data-act="add-test">+ ${t('createTest')}</button>`:'')}
+  ${list.length?list.map(x=>{
+    const qs = x.questions||[];
+    const total = qs.reduce((s,q)=>s+Number(q.marks||1),0);
+    const att = coll('attempts').filter(a=>a.testId===x.id);
+    const myAtt = mine.find(a=>a.testId===x.id);
+    let acts = '';
+    if(isStudent){
+      acts = myAtt
+        ? `<button class="btn sm ghost" data-act="go" data-route="result:${myAtt.id}">${t('yourScore')}: ${myAtt.score}/${myAtt.total}</button>`
+        : `<button class="btn sm gold" data-act="start-test" data-id="${x.id}">${t('startTest')}</button>`;
+    } else {
+      acts = [
+        `<button class="btn sm ghost" data-act="test-results" data-id="${x.id}">${att.length} ${t('attemptedBy')}</button>`,
+        can('tests','c')?`<button class="btn sm ghost" data-act="toggle-test" data-id="${x.id}">${x.published?t('unpublish'):t('publish')}</button>`:'',
+        can('tests','d')?`<button class="btn sm danger" data-act="del-test" data-id="${x.id}">${t('delete')}</button>`:''
+      ].filter(Boolean).join('');
+    }
+    return H.item(icon('doc',16), `${esc(x.title)} ${isStudent?'':(x.published?H.pill(t('published'),'ok'):H.pill(t('draft'),'warn'))}`,
+      `${esc(x.cls||'')} · ${esc(x.subject||'')} · ${qs.length} ${t('questionCount')} · ${total} ${t('totalMarks')} · ${x.duration||10} ${t('minutes')}`, acts);
+  }).join(''):H.empty('noTests')}
+  `;
+}
+
+function viewTestRun(testId){
+  const x = byId('tests', testId);
+  if(!x) return H.card(H.empty('noData'));
+  let rs = window.__run;
+  if(!rs || rs.testId !== testId){
+    window.__run = rs = { testId, answers:{}, startedAt: Date.now(), endsAt: Date.now() + (x.duration||10)*60000 };
+  }
+  const left = Math.max(0, Math.round((rs.endsAt - Date.now())/1000));
+  const qs = x.questions||[];
+  return `
+  ${H.card(`<div class="row"><div class="grow"><b style="font-size:15px">${esc(x.title)}</b>
+      <div class="small muted">${esc(x.cls)} · ${esc(x.subject)}</div></div>
+      <div class="center"><div class="tiny muted">${t('timeLeft')}</div>
+      <b id="timer" style="font-size:17px;color:${left<60?'var(--bad)':'var(--navy)'}">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div></div>`)}
+  <div id="qwrap">
+  ${qs.map((q,i)=>`<div class="card"><div class="row" style="align-items:flex-start">
+      <b style="color:var(--navy)">Q${i+1}.</b>
+      <div class="grow"><div style="font-weight:600">${esc(q.q)}</div>
+      </div></div>
+      <div class="mt">${(q.options||[]).map((o,oi)=>`
+        <div class="opt ${rs.answers[i]===oi?'sel':''}" data-act="pick-opt" data-q="${i}" data-o="${oi}">
+          <span class="k">${'ABCD'[oi]}</span><span>${esc(o)}</span></div>`).join('')}</div>
+    </div>`).join('')}
+  </div>
+  <div class="btnrow">
+    <button class="btn wide" data-act="submit-test" data-id="${x.id}">${t('submitTest')}</button>
+    <button class="btn ghost wide" data-act="abort-test">${t('cancel')}</button>
+  </div>`;
+}
+
+function viewResult(attemptId){
+  const a = byId('attempts', attemptId);
+  if(!a) return H.card(H.empty('noResults'));
+  const x = byId('tests', a.testId);
+  const qs = (x&&x.questions)||[];
+  const pct = a.total ? Math.round(a.score/a.total*100) : 0;
+  return `
+  ${H.card(`<div class="center">
+      <div class="tiny muted">${t('yourScore')}</div>
+      <div style="font-size:38px;font-weight:800;color:${pct>=40?'var(--ok)':'var(--bad)'}">${a.score}/${a.total}</div>
+      <div class="small muted">${esc(x?x.title:'')} · ${pct}%</div>
+      <div class="bar ${pct>=40?'g':'r'} mt"><i style="width:${pct}%"></i></div>
+    </div>`)}
+  ${H.card(`<h3>${t('review')}</h3>` + qs.map((q,i)=>{
+    const my = a.answers[i];
+    const ok = Number(my) === Number(q.correct);
+    return `<div class="qbox">
+      <div class="row" style="align-items:flex-start"><b style="color:var(--navy)">Q${i+1}.</b>
+        <div class="grow" style="font-weight:600">${esc(q.q)}</div>
+        <span class="pill ${ok?'ok':'bad'}">${ok?'✓':'✕'}</span></div>
+      ${(q.options||[]).map((o,oi)=>`<div class="opt ${Number(q.correct)===oi?'right':(Number(my)===oi?'wrong':'')}">
+        <span class="k">${'ABCD'[oi]}</span><span>${esc(o)}${Number(q.correct)===oi?' · '+t('correct'):''}</span></div>`).join('')}
+      ${my===undefined?`<div class="tiny muted mt">${t('yourAnswer')}: —</div>`:''}
+    </div>`;
+  }).join(''))}
+  <button class="btn wide ghost" data-act="go" data-route="tests">${t('tests')}</button>`;
+}
+
+/* ---------- NOTICES ---------- */
+function viewNotices(){
+  const st = myStudent();
+  const list = coll('notices').filter(n=>!st || n.audience==='all' || n.audience===st.cls);
+  return `
+  ${sectionHead(t('noticesTitle'), can('notices','a')?`<button class="btn sm" data-act="add-notice">+ ${t('addNotice')}</button>`:'')}
+  ${list.length?list.map(n=>`<div class="card"><div class="row"><b class="grow" style="font-size:15px">${esc(n.title)}</b>
+      ${can('notices','d')?`<button class="btn sm danger" data-act="del-notice" data-id="${n.id}">${t('delete')}</button>`:''}</div>
+      <div class="small mt" style="white-space:pre-wrap">${esc(n.body)}</div>
+      <div class="tiny muted mt">${esc(n.by||'')} · ${fmtDate((n.at||'').slice(0,10))}${n.audience&&n.audience!=='all'?' · '+esc(n.audience):''}</div>
+    </div>`).join(''):H.card(H.empty('noNotices'))}
+  `;
+}
+
+/* ---------- MATERIALS ---------- */
+function viewMaterials(){
+  const st = myStudent();
+  const list = coll('materials').filter(m=>!st || !m.cls || m.cls===st.cls);
+  return `
+  ${sectionHead(t('materialsTitle'), can('materials','a')?`<button class="btn sm" data-act="add-material">+ ${t('addMaterial')}</button>`:'')}
+  ${list.length?list.map(m=>{
+      const file = m.file;
+      return H.item(icon('book',16), esc(m.title),
+      `${esc(m.cls||t('all'))} · ${esc(m.subject||'')}${file?' · '+esc(file.name)+' ('+fmtSize(file.size)+')':''}${m.note?'<br>'+esc(m.note):''}`,
+      `${m.url?`<a class="btn sm gold" href="${esc(m.url)}" target="_blank" rel="noopener">${t('openLink')}</a>`:''}
+       ${file?`<button class="btn sm gold" data-act="open-file" data-key="${esc(file.key)}">${t('openLink')}</button>`:''}
+       ${can('materials','d')?`<button class="btn sm danger" data-act="del-material" data-id="${m.id}">${t('delete')}</button>`:''}`);
+    }).join(''):H.card(H.empty('noMaterials'))}
+  `;
+}
+
+/* ---------- ACCOUNTS ---------- */
+function viewAccounts(){
+  if(!can('accounts','v')) return H.card(H.empty('noData'));
+  const pending = pendingUsers();
+  const users = coll('users').filter(u=>u.status !== 'pending' && (isAdmin() || u.role === 'Student'));
+  const pendCard = pending.length ? H.card(`<h3>${t('pendingAccounts')} <span class="pill warn">${pending.length}</span></h3>` +
+    pending.map(u=>H.item(initials(u.name), `${esc(u.name)} ${H.pill(u.role==='Teacher'?t('roleTeacher'):t('roleAdmin'),'warn')}`,
+      `${esc(u.username)} · ${t('requestedBy')}: ${esc(u.requestedBy||'—')}`,
+      `<button class="btn sm ok" data-act="approve-user" data-id="${u.id}">${t('approve')}</button>
+       <button class="btn sm danger" data-act="reject-user" data-id="${u.id}">${t('reject')}</button>`)).join('')) : '';
+
+  return `
+  ${sectionHead(t('accountsTitle'), can('accounts','a')?`<button class="btn sm" data-act="add-account">+ ${t('addAccount')}</button>`:'')}
+  ${pendCard}
+  ${users.length?users.map(u=>{
+    const st = u.studentId ? studentById(u.studentId) : null;
+    const rolePill = u.role==='Admin'?H.pill(t('roleAdmin'),'navy'):u.role==='Teacher'?H.pill(t('roleTeacher'),'gold'):H.pill(t('roleStudent'),'');
+    const stPill = u.status==='pending'?H.pill(t('pendingApproval'),'warn'):(u.active===false?H.pill(t('inactive'),'bad'):'');
+    const acts = [
+      canManageAccount(u) && u.id !== currentUser.id ? `<button class="btn sm ghost" data-act="reset-pass" data-id="${u.id}">${t('changePassword')}</button>` : '',
+      canManageAccount(u) && u.id !== currentUser.id && isAdmin() ? `<button class="btn sm danger" data-act="del-user" data-id="${u.id}">${t('delete')}</button>` : ''
+    ].filter(Boolean).join('');
+    return H.item(initials(u.name), `${esc(u.name)} ${rolePill}${stPill}`,
+      `${esc(u.username)}${st?' · '+esc(st.name):''}${u.phone?' · '+esc(u.phone):''}`, acts);
+  }).join(''):H.card(H.empty('noAccounts'))}
+  ${H.card(`<h3>${t('perms')}</h3>
+    <div class="small">${H.kv(t('roleAdmin'), `<span class="small">${t('permAdmin')}</span>`)}
+    ${H.kv(t('roleTeacher'), `<span class="small">${t('permTeacher')}</span>`)}
+    ${H.kv(t('roleStudent'), `<span class="small">${t('permStudent')}</span>`)}</div>
+    <p class="small muted mt">${t('teacherNeedsApproval')}</p>`)}
+  `;
+}
+
+/* ---------- SHARE (link + QR) ---------- */
+function appUrl(){
+  if(location.protocol === 'file:') return '';
+  return location.origin + location.pathname.replace(/index\.html$/,'');
+}
+function viewShare(){
+  const url = appUrl();
+  if(!url){
+    return `${sectionHead(t('share'))}
+      ${H.card(`<p class="small muted">${t('notPublished')}</p>
+        <p class="small muted mt">${t('shareInfo')}</p>`)}`;
+  }
+  const roles = [['student', t('roleStudent'), 'user'], ['teacher', t('roleTeacher'), 'users'], ['admin', t('roleAdmin'), 'gear']];
+  return `${sectionHead(t('share'))}
+  ${H.card(`<div class="center">
+      <div id="qrBox" class="center" style="display:flex;justify-content:center;padding:6px 0"></div>
+      <div class="small muted mt">${t('scanQr')}</div>
+      <div class="b mt" style="word-break:break-all">${esc(url)}</div>
+      <div class="btnrow mt" style="justify-content:center">
+        <button class="btn sm" data-act="copy-app-link">${t('copyLink')}</button>
+        <a class="btn sm ok" href="${esc('https://wa.me/?text=' + encodeURIComponent(t('appName') + ' — ' + url))}" target="_blank" rel="noopener">${t('shareWhatsApp')}</a>
+      </div>
+    </div>`)}
+  ${H.card(`<h3>${t('shareInfo')}</h3>` + roles.map(([r,label,ic])=>`
+      <div class="item"><div class="av">${icon(ic,16)}</div>
+        <div class="body"><b>${label}</b>
+          <div class="meta">${t('roleHint')} ${label} · ${esc(url + '?role=' + r)}</div></div>
+        <div class="act"><button class="btn sm ghost" data-act="copy-text" data-text="${esc(url + '?role=' + r)}">${t('copyLink')}</button></div>
+      </div>`).join(''))}
+  <a class="btn wide ghost" href="links.html" target="_blank" rel="noopener">${t('linksPage')}</a>`;
+}
+
+/* ---------- PROFILE ---------- */
+function viewProfile(){
+  const u = currentUser;
+  const st = u.studentId ? studentById(u.studentId) : null;
+  return `
+  ${H.card(`<div class="row"><div class="av" style="width:48px;height:48px;font-size:18px">${esc(initials(u.name))}</div>
+    <div class="grow"><b style="font-size:17px">${esc(u.name)}</b>
+    <div class="small muted">${esc(u.username)} · ${t(u.role==='Admin'?'roleAdmin':u.role==='Teacher'?'roleTeacher':'roleStudent')}</div></div></div>
+    ${st?`<div class="grid3 mt">${H.stat(st.cls||'—', t('cls'))}${H.stat(st.roll||'—', t('roll'))}
+      ${H.stat(attendancePct(st.id)===null?'—':attendancePct(st.id)+'%', t('attendancePct'))}</div>`:''}`)}
+  ${H.card(`<h3>${t('myAccount')}</h3>
+    <label class="f">${t('phone')}</label><input id="pfPhone" value="${esc(u.phone||'')}" placeholder="98765 43210">
+    <button class="btn sm mt" data-act="save-phone">${t('save')}</button>`)}
+  ${H.card(`<h3>${t('changePassword')}</h3>
+    <label class="f">${t('currentPassword')}</label><input id="cpOld" type="password" autocomplete="current-password">
+    <label class="f">${t('newPassword')}</label><input id="cpNew" type="password" autocomplete="new-password">
+    <p class="err" id="cpErr"></p>
+    <button class="btn sm" data-act="change-pass">${t('changePassword')}</button>`)}
+  ${H.card(`<h3>${t('language')}</h3>
+    <div class="seg"><button class="${LANG==='en'?'on':''}" data-act="set-lang" data-lang="en">English</button>
+    <button class="${LANG==='hi'?'on':''}" data-act="set-lang" data-lang="hi">हिंदी</button></div>`)}
+  <button class="btn wide ghost" data-act="logout">${t('logout')}</button>
+  <footer class="ver">${t('appName')} · ${t('version')} ${APP_VERSION}</footer>
+  `;
+}
+
+/* ---------- SETTINGS ---------- */
+function viewSettings(){
+  const s = state.institute, sy = state.sync;
+  const synced = sy.lastSync ? new Date(sy.lastSync).toLocaleString('en-IN') : t('syncNever');
+  return `
+  ${sectionHead(t('settings'))}
+  ${H.card(`<h3>${t('language')}</h3><div class="seg">
+      <button class="${LANG==='en'?'on':''}" data-act="set-lang" data-lang="en">English</button>
+      <button class="${LANG==='hi'?'on':''}" data-act="set-lang" data-lang="hi">हिंदी</button></div>`)}
+  ${can('settings','e')?H.card(`<h3>${t('instituteSettings')}</h3>
+      <label class="f">${t('instituteName')}</label><input id="stName" value="${esc(s.name)}">
+      <label class="f">${t('institutePhone')}</label><input id="stPhone" value="${esc(s.phone||'')}" placeholder="+91 98765 43210">
+      <label class="f">${t('address')}</label><textarea id="stAddr">${esc(s.address||'')}</textarea>
+      <label class="f">${t('upiId')}</label><input id="stUpi" value="${esc(s.upiId||'')}" placeholder="institute@upi">
+      <label class="f">${t('upiName')}</label><input id="stUpiName" value="${esc(s.upiName||'')}">
+      <label class="f">${t('cls')} (comma separated)</label><input id="stClasses" value="${esc((state.settings.classes||[]).join(', '))}">
+      <button class="btn wide mt" data-act="save-settings">${t('save')}</button>`):''}
+  ${H.card(`<h3>${t('cloudSync')}</h3>
+    <div class="row mb"><span class="pill ${syncOn()?'ok':''}">${syncOn()?t('connected'):t('notConnected')}</span>
+      <span class="small muted">${t('lastSync')}: ${esc(synced)}</span></div>
+    <p class="small muted">${t('syncInfo')}</p>
+    ${can('settings','e')?`
+      <label class="f">${t('supabaseUrl')}</label><input id="syUrl" value="${esc(sy.url||'')}" placeholder="https://xxxx.supabase.co" inputmode="url">
+      <label class="f">${t('supabaseKey')}</label><input id="syKey" value="${esc(sy.key||'')}" placeholder="eyJhbGciOi...">
+      <label class="f">${t('instituteCode')}</label><input id="syCode" value="${esc(sy.code||'utkarsh')}">
+      <div class="btnrow mt"><button class="btn sm" data-act="save-sync">${t('connect')}</button>
+      <button class="btn sm ghost" data-act="sync-now">${t('syncNow')}</button></div>`:
+      `<button class="btn sm ghost" data-act="sync-now">${t('syncNow')}</button>`}`)}
+  ${H.card(`<h3>${t('storage')}</h3>
+    <div class="row mb"><span class="pill ${syncOn()?'ok':''}">${syncOn()?t('inCloud'):t('onDevice')}</span>
+      <span class="small muted" id="storeUsage">${t('storageNow')}: …</span></div>
+    <p class="small muted">${t('storageInfo')}</p>
+    <button class="btn sm ghost" data-act="go" data-route="share">${t('share')}</button>`)}
+  ${H.card(`<h3>${t('dataTools')}</h3><div class="btnrow">
+      <button class="btn sm ghost" data-act="export">${t('exportData')}</button>
+      <label class="btn sm ghost" style="display:inline-block">${t('importData')}
+        <input type="file" accept="application/json" id="importFile" class="hidden"></label>
+      ${can('settings','e')?`<button class="btn sm ghost" data-act="demo">${t('demoData')}</button>`:''}
+      ${can('settings','e')?`<button class="btn sm danger" data-act="reset">${t('resetData')}</button>`:''}
+    </div>
+    <div class="small muted mt">${t('lastBackup')}: ${state.meta.lastBackup?fmtDate(new Date(state.meta.lastBackup).toISOString().slice(0,10)):'—'}</div></div>`)}
+  ${H.card(`<h3>${t('about')}</h3>
+    <p class="small muted">${t('privacyNote')}</p>
+    <div class="small muted mt">${t('appName')} · ${t('version')} ${APP_VERSION}</div>`)}
+  `;
+}
+
+/* ---------- MORE ---------- */
+function viewMore(){
+  const items = [
+    ['timetable','cal'],['tests','doc'],['notices','pin'],['materials','book'],
+    ['share','link'],
+    ...(can('accounts','v')?[['accounts','users']]:[]),['settings','gear'],
+    ['profile','user']
+  ];
+  return `${sectionHead(t('more'))}
+  ${H.card(items.map(([r,ic])=>`<div class="row" style="padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer" data-act="go" data-route="${r}">
+      <span style="color:var(--navy)">${icon(ic,19)}</span><span class="grow">${t(r==='profile'?'myAccount':r)}</span><span class="muted">›</span></div>`).join(''))}
+  <footer class="ver">${t('appName')} · ${t('version')} ${APP_VERSION}</footer>`;
+}
+
+
+/* ===== forms.js ===== */
+/* ---------- modal forms ---------- */
+function openModal(title, html, onSave, wide){
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modalErr').textContent = '';
+  $('modalSave').textContent = t('save');
+  $('modalSave').disabled = false;
+  window.__modalSave = onSave;
+  $('modalWrap').classList.remove('hidden');
+  const first = $('modalBody').querySelector('input,select,textarea');
+  if(first && !('ontouchstart' in window)) setTimeout(()=>first.focus(), 60);
+}
+function closeModal(){
+  $('modalSave').disabled = false;
+  $('modalSave').textContent = t('save');
+  $('modalWrap').classList.add('hidden');
+  $('modalBody').innerHTML = '';
+  window.__modalSave = null;
+}
+function mErr(msg){ $('modalErr').textContent = msg || ''; }
+function val(id){ const el = $(id); return el ? el.value.trim() : ''; }
+
+/* ---- student ---- */
+function formStudent(id){
+  const s = id ? byId('students', id) : {};
+  const html = `
+    <label class="f">${t('name')}</label><input id="f_name" value="${esc(s.name||'')}">
+    <div class="grid2">
+      <div><label class="f">${t('roll')}</label><input id="f_roll" value="${esc(s.roll||'')}" inputmode="numeric"></div>
+      <div><label class="f">${t('cls')}</label><select id="f_cls">${classOptions(s.cls||classesList()[0])}</select></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f">${t('batch')}</label><input id="f_batch" value="${esc(s.batch||'')}" placeholder="Morning / Evening"></div>
+      <div><label class="f">${t('joined')}</label><input id="f_joined" type="date" value="${esc(s.joined||todayISO())}"></div>
+    </div>
+    <label class="f">${t('guardian')}</label><input id="f_guardian" value="${esc(s.guardian||'')}">
+    <label class="f">${t('guardianPhone')}</label><input id="f_gphone" value="${esc(s.guardianPhone||'')}" inputmode="tel" placeholder="98765 43210">
+    <label class="f">${t('feePlan')}</label><select id="f_plan">
+      <option value="">—</option>
+      ${coll('feePlans').map(p=>`<option value="${esc(p.name)}" ${p.name===s.feePlan?'selected':''}>${esc(p.name)} (${money(p.amount)})</option>`).join('')}
+    </select>`;
+  openModal(id?t('editStudent'):t('addStudent'), html, () => {
+    const name = val('f_name');
+    if(!name){ mErr(t('errFields')); return false; }
+    const data = {
+      name, roll: val('f_roll'), cls: val('f_cls'), batch: val('f_batch'),
+      joined: val('f_joined'), guardian: val('f_guardian'),
+      guardianPhone: val('f_gphone'), feePlan: val('f_plan')
+    };
+    if(id) patch('students', id, data);
+    else insert('students', Object.assign({ active:true }, data));
+    toast(t('saved')); render();
+  });
+}
+
+/* ---- fee record ---- */
+function formInvoice(){
+  const html = `
+    <label class="f">${t('students')}</label><select id="f_student">${studentOptions()}</select>
+    <label class="f">${t('invoiceTitle')}</label><input id="f_title" value="Tuition fee — ${monthKey()}">
+    <div class="grid2">
+      <div><label class="f">${t('amount')} (₹)</label><input id="f_amount" inputmode="numeric" value="1500"></div>
+      <div><label class="f">${t('dueDate')}</label><input id="f_due" type="date" value="${todayISO().slice(0,8)}10"></div>
+    </div>`;
+  openModal(t('addInvoice'), html, () => {
+    const sid = val('f_student'), title = val('f_title'), amount = Number(val('f_amount'));
+    if(!sid || !title || !(amount>0)){ mErr(t('errFields')); return false; }
+    insert('invoices', { studentId:sid, title, amount, dueDate: val('f_due'), paid:0, payments:[] });
+    toast(t('saved')); render();
+  });
+}
+
+/* ---- payment ---- */
+function formPayment(id){
+  const inv = byId('invoices', id); if(!inv) return;
+  const bal = invoiceBalance(inv);
+  const st = studentById(inv.studentId);
+  const html = `
+    <div class="small muted mb">${esc(st?st.name:'')} · ${esc(inv.title)} · ${t('balance')} <b>${money(bal)}</b></div>
+    <label class="f">${t('amountPaid')} (₹)</label><input id="f_amt" inputmode="numeric" value="${bal}">
+    <div class="grid2">
+      <div><label class="f">${t('paymentMode')}</label><select id="f_mode">
+        <option>${t('cash')}</option><option>${t('upi')}</option><option>${t('bank')}</option><option>${t('card')}</option></select></div>
+      <div><label class="f">${t('paidOn')}</label><input id="f_date" type="date" value="${todayISO()}"></div>
+    </div>
+    <label class="f">${t('notes')}</label><input id="f_note">`;
+  openModal(t('recordPayment'), html, () => {
+    const amt = Number(val('f_amt'));
+    if(!(amt>0)){ mErr(t('errFields')); return false; }
+    const payments = (inv.payments||[]).concat([{ amount:amt, date: val('f_date'), mode: val('f_mode'), note: val('f_note') }]);
+    const paid = payments.reduce((s,p)=>s+Number(p.amount||0),0);
+    patch('invoices', id, { payments, paid });
+    toast(t('saved')); render();
+  });
+}
+
+/* ---- fee plan ---- */
+function formPlan(){
+  const html = `
+    <label class="f">${t('planName')}</label><input id="f_pname" placeholder="Monthly tuition">
+    <div class="grid2">
+      <div><label class="f">${t('planAmount')}</label><input id="f_pamt" inputmode="numeric" value="1500"></div>
+      <div><label class="f">${t('period')}</label><select id="f_pper">
+        <option value="Monthly">${t('monthly')}</option><option value="Quarterly">${t('quarterly')}</option>
+        <option value="Yearly">${t('yearly')}</option><option value="One time">${t('oneTime')}</option></select></div>
+    </div>`;
+  openModal(t('addPlan'), html, () => {
+    const name = val('f_pname'), amount = Number(val('f_pamt'));
+    if(!name || !(amount>0)){ mErr(t('errFields')); return false; }
+    insert('feePlans', { name, amount, period: val('f_pper') });
+    toast(t('saved')); render();
+  });
+}
+
+/* ---- timetable period ---- */
+function formPeriod(cls){
+  const html = `
+    <div class="grid2">
+      <div><label class="f">${t('cls')}</label><select id="f_cls">${classOptions(cls)}</select></div>
+      <div><label class="f">${t('day')}</label><select id="f_day">
+        ${DAYS.map((d,i)=>`<option value="${d}">${t(dayKey(i))}</option>`).join('')}</select></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f">${t('periodNo')}</label><input id="f_period" placeholder="Period 1"></div>
+      <div><label class="f">${t('subject')}</label><input id="f_sub" placeholder="Mathematics"></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f">${t('startTime')}</label><input id="f_start" type="time" value="08:00"></div>
+      <div><label class="f">${t('endTime')}</label><input id="f_end" type="time" value="09:00"></div>
+    </div>
+    <label class="f">${t('teacher')}</label><input id="f_teacher">`;
+  openModal(t('addPeriod'), html, () => {
+    const subject = val('f_sub');
+    if(!subject){ mErr(t('errFields')); return false; }
+    insert('timetable', { cls: val('f_cls'), day: val('f_day'), period: val('f_period'),
+      subject, start: val('f_start'), end: val('f_end'), teacher: val('f_teacher') });
+    toast(t('saved')); render();
+  });
+}
+
+/* ---- notice ---- */
+function formNotice(){
+  const html = `
+    <label class="f">${t('noticeTitle')}</label><input id="f_ntitle">
+    <label class="f">${t('message')}</label><textarea id="f_nbody"></textarea>
+    <label class="f">${t('audience')}</label><select id="f_naud">
+      <option value="all">${t('everyone')}</option>
+      ${classesList().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>`;
+  openModal(t('publishNotice'), html, () => {
+    const title = val('f_ntitle'), body = val('f_nbody');
+    if(!title || !body){ mErr(t('errFields')); return false; }
+    insert('notices', { title, body, audience: val('f_naud'), by: currentUser.name, at: new Date().toISOString() });
+    toast(t('saved')); render();
+  });
+}
+
+/* ---- material ---- */
+function formMaterial(){
+  const html = `
+    <label class="f">${t('materialTitle')}</label><input id="f_mtitle">
+    <div class="grid2">
+      <div><label class="f">${t('cls')}</label><select id="f_mcls">
+        <option value="">${t('everyone')}</option>${classOptions()}</select></div>
+      <div><label class="f">${t('subject')}</label><input id="f_msub"></div>
+    </div>
+    <label class="f">${t('materialType')}</label><select id="f_mtype">
+      <option>PDF</option><option>Video</option><option>Notes</option><option>Link</option></select>
+    <label class="f">${t('resourceLink')}</label><input id="f_murl" inputmode="url" placeholder="https://drive.google.com/...">
+    <label class="f">${t('attachFile')}</label><input id="f_mfile" type="file" accept="image/*,application/pdf,video/*">
+    <label class="f">${t('notes')}</label><input id="f_mnote">`;
+  openModal(t('addMaterial'), html, async () => {
+    const title = val('f_mtitle');
+    if(!title){ mErr(t('errFields')); return false; }
+    const f = $('f_mfile').files[0];
+    let file = null;
+    if(f){
+      const btn = $('modalSave');
+      btn.disabled = true; btn.textContent = t('uploading');
+      try{ file = await uploadFile(f, 'materials'); }
+      catch(e){
+        btn.disabled = false; btn.textContent = t('save');
+        mErr(t('uploadFailed') + ': ' + e.message);
+        return false;
+      }
+    }
+    insert('materials', { title, cls: val('f_mcls'), subject: val('f_msub'), type: val('f_mtype'),
+      url: val('f_murl'), file, note: val('f_mnote'), by: currentUser.name, at: new Date().toISOString() });
+    toast(t('saved')); render();
+  });
+}
+
+/* ---- account ---- */
+function formAccount(){
+  const roles = isAdmin()
+    ? [['Student',t('roleStudent')],['Teacher',t('roleTeacher')],['Admin',t('roleAdmin')]]
+    : [['Student',t('roleStudent')],['Teacher',t('roleTeacher')]];
+  const html = `
+    <label class="f">${t('fullName')}</label><input id="f_aname">
+    <label class="f">${t('username')}</label><input id="f_auser" autocapitalize="none" autocomplete="off">
+    <label class="f">${t('password')}</label><input id="f_apass" type="password" autocomplete="new-password">
+    <label class="f">${t('role')}</label><select id="f_arole">
+      ${roles.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+    <label class="f">${t('linkStudent')}</label><select id="f_astu">
+      <option value="">—</option>${studentOptions()}</select>
+    <p class="small muted mt">${isAdmin() ? t('teacherNeedsApproval') : t('teacherNeedsApproval')}</p>`;
+  openModal(t('addAccount'), html, () => {
+    const name = val('f_aname'), username = val('f_auser'), pass = $('f_apass').value, role = val('f_arole');
+    if(!name || !username || pass.length<6){ mErr(t('errFields')); return false; }
+    if(coll('users').some(u=>norm(u.username)===norm(username))){ mErr(t('errUserTaken')); return false; }
+    /* students are created straight away; teacher/admin logins wait for the admin */
+    const needsApproval = !isAdmin() && role !== 'Student';
+    insert('users', {
+      name, username, hash: hashPass(pass), role, studentId: val('f_astu'),
+      phone:'', active:true, status: needsApproval ? 'pending' : 'active',
+      requestedBy: needsApproval ? currentUser.name : '',
+      createdAt: new Date().toISOString()
+    });
+    toast(needsApproval ? t('pendingApproval') : t('saved'));
+    render();
+  });
+}
+
+/* ---- student document / receipt ---- */
+function formDoc(studentId){
+  const st = studentById(studentId);
+  const html = `
+    <div class="small muted mb">${esc(st?st.name:'')}</div>
+    <label class="f">${t('docTitle')}</label><input id="f_dtitle" placeholder="Aadhaar / Photo / Fee receipt">
+    <label class="f">${t('attachFile')}</label><input id="f_dfile" type="file" accept="image/*,application/pdf">
+    <p class="small muted mt">${syncOn()?t('inCloud'):t('onDevice')} · max 10 MB</p>`;
+  openModal(t('addDoc'), html, async () => {
+    const f = $('f_dfile').files[0];
+    if(!f){ mErr(t('noFile')); return false; }
+    const title = val('f_dtitle') || f.name;
+    const btn = $('modalSave');
+    btn.disabled = true; btn.textContent = t('uploading');
+    try{
+      const att = await uploadFile(f, 'students/' + studentId);
+      att.title = title;
+      att.id = uid('doc');
+      att.addedBy = currentUser.name;
+      att.addedAt = new Date().toISOString();
+      const cur = byId('students', studentId);
+      patch('students', studentId, { docs: (cur.docs||[]).concat([att]) });
+      toast(t('saved')); render();
+    }catch(e){
+      btn.disabled = false; btn.textContent = t('save');
+      mErr(t('uploadFailed') + ': ' + e.message);
+      return false;
+    }
+  });
+}
+
+/* ---- admin resets a password ---- */
+function formResetPass(id){
+  const u = byId('users', id); if(!u) return;
+  openModal(t('changePassword') + ' · ' + u.name, `
+    <label class="f">${t('newPassword')}</label><input id="f_np" type="password" autocomplete="new-password">`,
+    () => {
+      const p = $('f_np').value;
+      if(p.length<6){ mErr(t('errPassShort')); return false; }
+      patch('users', id, { hash: hashPass(p) });
+      toast(t('passChanged'));
+    });
+}
+
+/* ---- test builder ---- */
+function formTest(){
+  window.__builder = [{ q:'', options:['','','',''], correct:0, marks:1 }];
+  const head = `
+    <label class="f">${t('testName')}</label><input id="f_ttitle" placeholder="Physics — Motion & Force">
+    <div class="grid2">
+      <div><label class="f">${t('cls')}</label><select id="f_tcls">${classOptions()}</select></div>
+      <div><label class="f">${t('subject')}</label><input id="f_tsub"></div>
+    </div>
+    <label class="f">${t('duration')}</label><input id="f_tdur" inputmode="numeric" value="15">
+    <hr class="sep"><div class="row mb"><b class="grow">${t('questions')}</b>
+      <button class="btn sm ghost" id="addQ">+ ${t('addQuestion')}</button></div>
+    <div id="builderQs"></div>`;
+  openModal(t('createTest'), head, () => {
+    collectBuilder();
+    const title = val('f_ttitle');
+    const qs = window.__builder.filter(q=>q.q.trim() && q.options.filter(o=>o.trim()).length>=2);
+    if(!title){ mErr(t('errFields')); return false; }
+    if(!qs.length){ mErr(t('qMustHave')); return false; }
+    insert('tests', { title, cls: val('f_tcls'), subject: val('f_tsub'),
+      duration: Number(val('f_tdur'))||10, questions: qs, published: true,
+      createdBy: currentUser.name, at: new Date().toISOString() });
+    toast(t('saved')); render();
+  });
+  renderBuilder();
+}
+function renderBuilder(){
+  const wrap = $('builderQs'); if(!wrap) return;
+  wrap.innerHTML = window.__builder.map((q,i)=>`
+    <div class="qbox" data-i="${i}">
+      <div class="row"><b class="grow small">Q${i+1}</b>
+        ${window.__builder.length>1?`<button class="btn sm danger" data-act="rm-q" data-i="${i}">✕</button>`:''}</div>
+      <input class="bq" placeholder="${t('question')}" value="${esc(q.q)}">
+      <div class="grid2">
+        ${[0,1,2,3].map(k=>`<input class="bo" data-o="${k}" placeholder="${t('optionA').slice(0,-1)} ${'ABCD'[k]}" value="${esc(q.options[k]||'')}">`).join('')}
+      </div>
+      <div class="row mt">
+        <span class="small muted grow">${t('correctAnswer')}</span>
+        <select class="bc">${[0,1,2,3].map(k=>`<option value="${k}" ${q.correct===k?'selected':''}>${'ABCD'[k]}</option>`).join('')}</select>
+        <input class="bm" inputmode="numeric" value="${q.marks}" style="width:70px">
+      </div>
+    </div>`).join('');
+}
+function collectBuilder(){
+  const blocks = $('builderQs') ? [...$('builderQs').querySelectorAll('.qbox')] : [];
+  window.__builder = blocks.map((b,i)=>({
+    q: b.querySelector('.bq').value,
+    options: [...b.querySelectorAll('.bo')].map(x=>x.value),
+    correct: Number(b.querySelector('.bc').value),
+    marks: Number(b.querySelector('.bm').value)||1
+  }));
+}
+
+/* ---- teacher: results of a test ---- */
+function showTestResults(testId){
+  const x = byId('tests', testId); if(!x) return;
+  const atts = coll('attempts').filter(a=>a.testId===testId);
+  const rows = atts.map(a=>{
+    const s = studentById(a.studentId);
+    return `<div class="kv"><span>${esc(s?s.name:'—')}</span><b>${a.score}/${a.total} · ${a.total?Math.round(a.score/a.total*100):0}%</b></div>`;
+  }).join('');
+  const avg = atts.length ? Math.round(atts.reduce((s,a)=>s+(a.total?a.score/a.total*100:0),0)/atts.length) : 0;
+  openModal(x.title, `<div class="small muted mb">${atts.length} ${t('attemptedBy')} · ${t('avgScore')} ${avg}%</div>${rows||'<div class="empty">'+t('noResults')+'</div>'}`, null);
+}
+
+/* ---- reminder chooser ---- */
+function showReminder(invId){
+  const inv = byId('invoices', invId); if(!inv) return;
+  const st = studentById(inv.studentId) || {};
+  const msg = reminderMessage(inv);
+  const link = upiLink(invoiceBalance(inv), (inv.title||'Fee') + ' - ' + (st.name||''));
+  openModal(t('reminderMessage'), `
+    <div class="small muted mb">${esc(st.name||'')} · ${esc(st.guardian||'')} · ${esc(st.guardianPhone||'')}</div>
+    <textarea id="f_msg" style="min-height:120px">${esc(msg)}</textarea>
+    <div class="btnrow mt">
+      <a class="btn sm ok" id="waSend" href="${esc(waLink(st.guardianPhone, msg))}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn sm ghost" id="smsSend" href="sms:${esc(digits(st.guardianPhone))}?body=${encodeURIComponent(msg)}">SMS</a>
+      <button class="btn sm ghost" data-act="copy-msg">${t('copy')||'Copy'}</button>
+      ${link?`<a class="btn sm gold" href="${esc(link)}">${t('paymentLink')}</a>`:''}
+    </div>
+    <p class="small muted mt">${t('reminder')}: WhatsApp opens with this message ready to send from your phone.</p>`, null);
+  window.__lastMsg = msg;
+}
+
+
+/* ===== app.js ===== */
+/* ---------- app: router, auth, events ---------- */
+const APP_VERSION = '1.2.0 · 2026-12-07';
+let timerId = null;
+
+function go(route){
+  window.__route = route;
+  render();
+  window.scrollTo({ top:0, behavior:'instant' });
+}
+
+/* ---------- auth screens ---------- */
+function viewSetup(){
+  return `
+  <div class="login-hero"><div class="row"><div class="logo">U</div>
+    <div><div style="font-size:20px;font-weight:800;letter-spacing:1px">${t('appName')}</div>
+    <div class="tiny" style="color:#c6d9ec">${t('appSub')} · ${t('tagline')}</div></div></div></div>
+  <main><div class="card">
+    <h3>${t('setupTitle')}</h3>
+    <p class="small muted">${t('setupInfo')}</p>
+    <label class="f">${t('fullName')}</label><input id="auName" placeholder="Admin name">
+    <label class="f">${t('username')}</label><input id="auUser" autocapitalize="none" autocomplete="off" placeholder="admin">
+    <label class="f">${t('password')}</label><input id="auPass" type="password" autocomplete="new-password">
+    <p class="err" id="auErr"></p>
+    <button class="btn wide" data-act="create-admin">${t('createAdmin')}</button>
+    <div class="center mt"><button class="btn sm ghost" data-act="demo-start">${t('tryDemo')}</button></div>
+    <div class="center mt"><button class="btn sm ghost" data-act="set-lang" data-lang="${LANG==='en'?'hi':'en'}">${LANG==='en'?'हिंदी':'English'}</button></div>
+  </div>
+  <footer class="ver">${t('version')} ${APP_VERSION}</footer></main>`;
+}
+function viewLogin(){
+  return `
+  <div class="login-hero"><div class="row"><div class="logo">U</div>
+    <div><div style="font-size:20px;font-weight:800;letter-spacing:1px">${t('appName')}</div>
+    <div class="tiny" style="color:#c6d9ec">${esc(state.institute.name)}</div></div></div></div>
+  <main><div class="card">
+    ${(()=>{ const p=(new URLSearchParams(location.search)).get('role');
+      return p ? `<div class="center mb"><span class="pill navy">${t('roleHint')} ${t(p==='teacher'?'roleTeacher':p==='admin'?'roleAdmin':'roleStudent')}</span></div>` : ''; })()}
+    <h3>${t('loginTitle')}</h3>
+    <p class="small muted">${t('loginInfo')}</p>
+    <label class="f">${t('username')}</label><input id="liUser" autocapitalize="none" autocomplete="username">
+    <label class="f">${t('password')}</label><input id="liPass" type="password" autocomplete="current-password">
+    <p class="err" id="liErr"></p>
+    <button class="btn wide" data-act="login">${t('login')}</button>
+    <div class="center mt"><button class="btn sm ghost" data-act="set-lang" data-lang="${LANG==='en'?'hi':'en'}">${LANG==='en'?'हिंदी':'English'}</button></div>
+  </div>
+  <div class="card"><div class="small muted">${t('tagline')} · ${esc(state.institute.name)}</div></div>
+  <footer class="ver">${t('version')} ${APP_VERSION}</footer></main>`;
+}
+
+/* ---------- shell ---------- */
+function tabsForRole(){
+  if(currentUser.role === 'Student')
+    return [['home','home',t('home')],['attendance','check',t('attendance')],['fees','rupee',t('fees')],['tests','doc',t('tests')],['more','dots',t('more')]];
+  return [['home','home',t('home')],['students','users',t('students')],['attendance','check',t('attendance')],['fees','rupee',t('fees')],['more','dots',t('more')]];
+}
+
+function renderRoute(){
+  const r = window.__route || 'home';
+  const isStudent = currentUser.role === 'Student';
+  if(isStudent && ['students','accounts','settings'].includes(r)) return viewHome();
+  if(r.startsWith('student:')) return isStudent ? viewHome() : viewStudentProfile(r.slice(8));
+  if(r.startsWith('testrun:')) return viewTestRun(r.slice(8));
+  if(r.startsWith('result:')) return viewResult(r.slice(7));
+  switch(r){
+    case 'home': return viewHome();
+    case 'students': return viewStudents();
+    case 'attendance': return viewAttendance();
+    case 'fees': return viewFees();
+    case 'timetable': return viewTimetable();
+    case 'tests': return viewTests();
+    case 'notices': return viewNotices();
+    case 'materials': return viewMaterials();
+    case 'accounts': return viewAccounts();
+    case 'settings': return viewSettings();
+    case 'share': return viewShare();
+    case 'profile': return viewProfile();
+    case 'more': return viewMore();
+    default: return viewHome();
+  }
+}
+
+function render(){
+  const root = $('root');
+  if(!coll('users').length){ root.innerHTML = viewSetup(); return; }
+  if(!currentUser){ root.innerHTML = viewLogin(); return; }
+  const tabs = tabsForRole();
+  const active = (window.__route||'home').split(':')[0];
+  root.innerHTML = `
+    <header class="top">
+      <div class="logo">U</div>
+      <div class="grow"><div class="ttl">${esc(state.institute.name || t('appName'))}</div>
+        <div class="sub">${esc(t('appSub'))} · ${t(currentUser.role==='Admin'?'roleAdmin':currentUser.role==='Teacher'?'roleTeacher':'roleStudent')}</div></div>
+      <button class="icobtn" data-act="set-lang" data-lang="${LANG==='en'?'hi':'en'}">${LANG==='en'?'हिं':'EN'}</button>
+      <button class="icobtn" data-act="go" data-route="profile">${esc(initials(currentUser.name))}</button>
+    </header>
+    <main id="main">${renderRoute()}
+      <footer class="ver">${t('appName')} · ${t('version')} ${APP_VERSION}</footer></main>
+    <nav class="tabbar">${tabs.map(([r,ic,label])=>
+      `<button class="${active===r?'active':''}" data-act="go" data-route="${r}"><span class="ic">${icon(ic,20)}</span>${label}</button>`).join('')}</nav>`;
+  afterRender();
+}
+
+function afterRender(){
+  clearInterval(timerId); timerId = null;
+  const r = window.__route || 'home';
+  if(r.startsWith('testrun:')){
+    const testId = r.slice(8);
+    timerId = setInterval(()=>{
+      const rs = window.__run;
+      const el = $('timer');
+      if(!rs){ clearInterval(timerId); return; }
+      const left = Math.max(0, Math.round((rs.endsAt - Date.now())/1000));
+      if(el){
+        el.textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0');
+        if(left < 60) el.style.color = 'var(--bad)';
+      }
+      if(left <= 0) submitTest(testId, true);
+    }, 1000);
+  }
+  const qb = $('qrBox');
+  if(qb) renderQr(qb, appUrl(), 210);
+  const su = $('storeUsage');
+  if(su) storageUsage().then(u=>{ su.textContent = t('storageNow') + ': ' + u.count + ' ' + t('files').toLowerCase() + ' · ' + fmtSize(u.total); }).catch(()=>{});
+  const q = $('studentSearch');
+  if(q && window.__studentQuery) { q.value = window.__studentQuery; }
+}
+
+/* ---------- QR ---------- */
+function renderQr(el, text, size){
+  if(!el || !text || typeof qrcode === 'undefined') return;
+  try{
+    const q = qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    el.innerHTML = q.createSvgTag({ cellSize: Math.max(2, Math.floor(size / q.getModuleCount())), margin: 2 });
+    const svg = el.querySelector('svg');
+    if(svg){ svg.style.width = '100%'; svg.style.maxWidth = size + 'px'; svg.style.height = 'auto'; }
+  }catch(e){ el.textContent = ''; }
+}
+
+/* ---------- test engine ---------- */
+function startTest(id){
+  const st = myStudent();
+  const already = coll('attempts').some(a=>a.testId===id && a.studentId===(st&&st.id));
+  if(already){ toast(t('alreadyAttempted')); return; }
+  window.__run = null;
+  go('testrun:' + id);
+}
+function pickOption(q, o){
+  if(!window.__run) return;
+  window.__run.answers[q] = o;
+  const wrap = $('qwrap');
+  if(wrap){
+    wrap.querySelectorAll(`.opt[data-q="${q}"]`).forEach(el=>{
+      el.classList.toggle('sel', Number(el.dataset.o) === o);
+    });
+  }
+}
+function submitTest(testId, auto){
+  const x = byId('tests', testId);
+  const rs = window.__run;
+  if(!x || !rs) { go('tests'); return; }
+  const qs = x.questions || [];
+  let score = 0, total = 0;
+  qs.forEach((q,i)=>{
+    const m = Number(q.marks||1);
+    total += m;
+    if(rs.answers[i] !== undefined && Number(rs.answers[i]) === Number(q.correct)) score += m;
+  });
+  const st = myStudent();
+  const attempt = insert('attempts', {
+    testId, studentId: st ? st.id : currentUser.id, answers: rs.answers,
+    score, total, at: new Date().toISOString()
+  });
+  window.__run = null;
+  clearInterval(timerId); timerId = null;
+  go('result:' + attempt.id);
+  toast(auto ? t('autoSubmit') : t('attemptSaved'));
+}
+
+/* ---------- data tools ---------- */
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'utkarsh-backup-' + todayISO() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  markBackup();
+  toast(t('exportData'));
+  render();
+}
+function importBackup(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const p = JSON.parse(fr.result);
+      if(!p || !Array.isArray(p.users)) throw new Error('bad file');
+      state = Object.assign(emptyState(), p);
+      persist();
+      toast(t('saved'));
+      render();
+    }catch(e){ toast(t('error') + ': ' + e.message); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', (e)=>{
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+  const id = el.dataset.id;
+
+  /* language + nav */
+  if(act === 'set-lang'){ setLang(el.dataset.lang); state.settings.lang = LANG; save(); render(); return; }
+  if(act === 'go'){ go(el.dataset.route); return; }
+  if(act === 'logout'){ clearSession(); currentUser = null; window.__route = 'home'; render(); return; }
+
+  /* auth */
+  if(act === 'create-admin'){
+    const name = val('auName'), username = val('auUser'), pass = $('auPass').value;
+    if(!name || !username || pass.length < 6){ $('auErr').textContent = t('errFields'); return; }
+    const u = insert('users', { name, username, hash: hashPass(pass), role:'Admin', studentId:'',
+      phone:'', active:true, createdAt:new Date().toISOString() });
+    currentUser = u; updateSession(); window.__route = 'home'; render(); return;
+  }
+  if(act === 'demo-start'){
+    const u = insert('users', { name:'Demo Admin', username:'admin', hash: hashPass('admin123'), role:'Admin',
+      studentId:'', phone:'', active:true, createdAt:new Date().toISOString() });
+    loadDemo();
+    currentUser = byId('users', u.id); updateSession(); window.__route = 'home'; render();
+    toast(t('demoCreds'));
+    return;
+  }
+  if(act === 'login'){
+    const username = norm(val('liUser')), pass = $('liPass').value;
+    const u = coll('users').find(x=>norm(x.username)===username && x.hash===hashPass(pass));
+    if(!u || u.active === false){ $('liErr').textContent = t('errCreds'); return; }
+    if(u.status === 'pending'){ $('liErr').textContent = t('accountPending'); return; }
+    currentUser = u; updateSession(); window.__route = 'home'; render(); return;
+  }
+
+  /* students */
+  if(act === 'add-student'){ formStudent(null); return; }
+  if(act === 'edit-student'){ formStudent(id); return; }
+  if(act === 'open-student'){ go('student:' + id); return; }
+  if(act === 'toggle-student'){
+    const s = byId('students', id);
+    patch('students', id, { active: s.active === false });
+    toast(t('saved')); render(); return;
+  }
+  if(act === 'del-student'){
+    if(!can('students','d')) return;
+    if(!confirm(t('confirmDelete'))) return;
+    const st = byId('students', id);
+    if(st) (st.docs||[]).forEach(d=>deleteAttachment(d));
+    drop('students', id); toast(t('deleted')); render(); return;
+  }
+
+  /* attendance */
+  if(act === 'att-class'){ window.__attCls = el.value; render(); return; }
+  if(act === 'att-date'){ window.__attDate = el.value; render(); return; }
+  if(act === 'att-all'){
+    const v = el.dataset.v;
+    document.querySelectorAll('.att-mark').forEach(m=>{
+      window.__attRecs[m.dataset.sid] = v;
+      m.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v === v));
+    });
+    return;
+  }
+  if(act === 'save-att'){
+    const cls = window.__attCls || classesList()[0];
+    const date = window.__attDate || todayISO();
+    const records = window.__attRecs || {};
+    if(!Object.keys(records).length){ toast(t('dateRequired')); return; }
+    const ex = coll('attendance').find(a=>a.cls===cls && a.date===date);
+    if(ex) patch('attendance', ex.id, { records, markedBy: currentUser.name });
+    else insert('attendance', { date, cls, batch:'', records, markedBy: currentUser.name });
+    toast(t('attendanceSaved')); render(); return;
+  }
+
+  /* fees */
+  if(act === 'fee-tab'){ window.__feeTab = el.dataset.tab; render(); return; }
+  if(act === 'add-invoice'){ formInvoice(); return; }
+  if(act === 'pay-invoice'){ formPayment(id); return; }
+  if(act === 'del-invoice'){
+    if(!can('fees','d')) return;
+    if(!confirm(t('confirmDelete'))) return;
+    drop('invoices', id); toast(t('deleted')); render(); return;
+  }
+  if(act === 'add-plan'){ formPlan(); return; }
+  if(act === 'del-plan'){
+    if(!can('fees','d')) return;
+    drop('feePlans', id); toast(t('deleted')); render(); return;
+  }
+  if(act === 'remind'){ showReminder(id); return; }
+  if(act === 'remind-student'){
+    const open = coll('invoices').filter(i=>i.studentId===id && invoiceBalance(i)>0)
+      .sort((a,b)=>String(a.dueDate||'').localeCompare(String(b.dueDate||'')));
+    if(open.length) showReminder(open[0].id); else toast(t('noDues'));
+    return;
+  }
+  if(act === 'remind-me'){
+    const inv = byId('invoices', id);
+    const st = myStudent();
+    if(inv && st) window.open(waLink(st.guardianPhone || '', reminderMessage(inv)), '_blank');
+    return;
+  }
+  if(act === 'copy-link'){
+    const inv = byId('invoices', id);
+    const link = inv ? upiLink(invoiceBalance(inv), inv.title) : '';
+    if(link) copyText(link); else toast(t('upiId') + '?');
+    return;
+  }
+  if(act === 'copy-msg'){ copyText(window.__lastMsg || ''); return; }
+
+  /* timetable */
+  if(act === 'tt-class'){ window.__ttCls = el.value; render(); return; }
+  if(act === 'add-period'){ formPeriod(el.dataset.cls); return; }
+  if(act === 'del-period'){ drop('timetable', id); toast(t('deleted')); render(); return; }
+
+  /* tests */
+  if(act === 'add-test'){ formTest(); return; }
+  if(act === 'toggle-test'){
+    const x = byId('tests', id);
+    patch('tests', id, { published: !x.published }); render(); return;
+  }
+  if(act === 'del-test'){
+    if(!can('tests','d')) return;
+    if(!confirm(t('confirmDelete'))) return;
+    drop('tests', id); toast(t('deleted')); render(); return;
+  }
+  if(act === 'test-results'){ showTestResults(id); return; }
+  if(act === 'start-test'){ startTest(id); return; }
+  if(act === 'pick-opt'){ pickOption(Number(el.dataset.q), Number(el.dataset.o)); return; }
+  if(act === 'submit-test'){
+    const rs = window.__run;
+    const qs = (byId('tests', id)||{}).questions||[];
+    const answered = rs ? Object.keys(rs.answers).length : 0;
+    if(answered < qs.length && !confirm(t('answerAll'))) return;
+    submitTest(id, false); return;
+  }
+  if(act === 'abort-test'){ window.__run = null; clearInterval(timerId); go('tests'); return; }
+
+  /* notices + materials */
+  if(act === 'add-notice'){ formNotice(); return; }
+  if(act === 'del-notice'){
+    if(!can('notices','d')) return;
+    if(!confirm(t('confirmDelete'))) return;
+    drop('notices', id); toast(t('deleted')); render(); return;
+  }
+  if(act === 'add-material'){ formMaterial(); return; }
+  if(act === 'del-material'){
+    if(!can('materials','d')) return;
+    const m = byId('materials', id);
+    if(m && m.file) deleteAttachment(m.file);
+    drop('materials', id); toast(t('deleted')); render(); return;
+  }
+
+  /* approvals + accounts */
+  if(act === 'approve-user'){
+    if(!isAdmin()) return;
+    patch('users', id, { status:'active' });
+    toast(t('approved')); render(); return;
+  }
+  if(act === 'reject-user'){
+    if(!isAdmin()) return;
+    if(!confirm(t('confirmDelete'))) return;
+    drop('users', id); toast(t('rejected')); render(); return;
+  }
+  if(act === 'add-account'){ formAccount(); return; }
+  if(act === 'reset-pass'){ formResetPass(id); return; }
+  if(act === 'del-user'){
+    if(!isAdmin()) return;
+    if(!confirm(t('confirmDelete'))) return;
+    drop('users', id); toast(t('deleted')); render(); return;
+  }
+
+  /* files */
+  if(act === 'add-doc'){ formDoc(id); return; }
+  if(act === 'open-file'){
+    const att = findAttachment(el.dataset.key);
+    if(att) openAttachment(att); else toast(t('fileMissing'));
+    return;
+  }
+  if(act === 'del-file'){
+    const key = el.dataset.key;
+    if(!confirm(t('confirmDelete'))) return;
+    const att = findAttachment(key);
+    if(att) deleteAttachment(att);
+    for(const st of coll('students')){
+      if((st.docs||[]).some(d=>d.key===key)) patch('students', st.id, { docs:(st.docs||[]).filter(d=>d.key!==key) });
+    }
+    for(const m of coll('materials')){
+      if(m.file && m.file.key===key) patch('materials', m.id, { file:null });
+    }
+    toast(t('deleted')); render(); return;
+  }
+
+  /* share */
+  if(act === 'copy-app-link'){ copyText(appUrl()); return; }
+  if(act === 'copy-text'){ copyText(el.dataset.text || ''); return; }
+
+  /* settings */
+  if(act === 'save-settings'){
+    if(!can('settings','e')) return;
+    state.institute.name = val('stName') || state.institute.name;
+    state.institute.phone = val('stPhone');
+    state.institute.address = val('stAddr');
+    state.institute.upiId = val('stUpi');
+    state.institute.upiName = val('stUpiName') || state.institute.name;
+    const cls = val('stClasses').split(',').map(x=>x.trim()).filter(Boolean);
+    if(cls.length) state.settings.classes = cls;
+    save(); toast(t('saved')); render(); return;
+  }
+  if(act === 'save-sync'){
+    if(!can('settings','e')) return;
+    state.sync.url = val('syUrl'); state.sync.key = val('syKey');
+    state.sync.code = val('syCode') || 'utkarsh';
+    save();
+    if(!syncOn()){ toast(t('notConnected')); render(); return; }
+    syncNow(false).then(()=>render());
+    return;
+  }
+  if(act === 'sync-now'){ syncNow(false).then(()=>render()); return; }
+  if(act === 'export'){ exportBackup(); return; }
+  if(act === 'demo'){
+    if(!confirm(t('demoData') + '?')) return;
+    loadDemo(); toast(t('demoLoaded')); render(); return;
+  }
+  if(act === 'reset'){
+    if(!confirm(t('resetConfirm'))) return;
+    try{ localStorage.removeItem(KEY); localStorage.removeItem(SESSION); }catch(err){}
+    idbAllKeys().then(keys=>Promise.all(keys.map(k=>idbDel(k).catch(()=>null)))).catch(()=>null);
+    location.reload(); return;
+  }
+
+  /* profile */
+  if(act === 'save-phone'){
+    patch('users', currentUser.id, { phone: val('pfPhone') });
+    currentUser = byId('users', currentUser.id);
+    toast(t('saved')); return;
+  }
+  if(act === 'change-pass'){
+    const oldP = $('cpOld').value, newP = $('cpNew').value;
+    if(currentUser.hash !== hashPass(oldP)){ $('cpErr').textContent = t('errCreds'); return; }
+    if(newP.length < 6){ $('cpErr').textContent = t('errPassShort'); return; }
+    patch('users', currentUser.id, { hash: hashPass(newP) });
+    currentUser = byId('users', currentUser.id);
+    $('cpErr').textContent = ''; $('cpErr').className = 'note'; $('cpErr').textContent = t('passChanged');
+    return;
+  }
+});
+
+/* attendance P/A/L inside a row */
+document.addEventListener('click', (e)=>{
+  const b = e.target.closest('.att-mark button');
+  if(!b) return;
+  const wrap = b.closest('.att-mark');
+  const sid = wrap.dataset.sid;
+  window.__attRecs = window.__attRecs || {};
+  window.__attRecs[sid] = b.dataset.v;
+  wrap.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x === b));
+});
+
+/* student search */
+document.addEventListener('input', (e)=>{
+  if(e.target && e.target.id === 'studentSearch'){
+    window.__studentQuery = e.target.value;
+    render();
+    const q = $('studentSearch');
+    if(q){ q.focus(); const v = q.value; q.setSelectionRange(v.length, v.length); }
+  }
+});
+
+/* modal */
+document.addEventListener('click', (e)=>{
+  if(e.target.id === 'modalClose'){ closeModal(); return; }
+  if(e.target.id === 'modalWrap'){ closeModal(); return; }
+  if(e.target.id === 'modalSave'){
+    if(!window.__modalSave){ closeModal(); return; }
+    const r = window.__modalSave();
+    if(r && typeof r.then === 'function'){ r.then(v=>{ if(v !== false) closeModal(); }).catch(err=>mErr(String(err.message||err))); return; }
+    if(r !== false) closeModal();
+    return;
+  }
+  if(e.target.id === 'addQ'){
+    collectBuilder();
+    window.__builder.push({ q:'', options:['','','',''], correct:0, marks:1 });
+    renderBuilder();
+    return;
+  }
+  const rm = e.target.closest('[data-act="rm-q"]');
+  if(rm){
+    collectBuilder();
+    window.__builder.splice(Number(rm.dataset.i), 1);
+    if(!window.__builder.length) window.__builder.push({ q:'', options:['','','',''], correct:0, marks:1 });
+    renderBuilder();
+    return;
+  }
+});
+
+document.addEventListener('change', (e)=>{
+  if(e.target && e.target.id === 'importFile' && e.target.files[0]){
+    importBackup(e.target.files[0]);
+  }
+});
+
+/* keyboard: Enter on login */
+document.addEventListener('keydown', (e)=>{
+  if(e.key !== 'Enter') return;
+  if(e.target && e.target.id === 'liPass') document.querySelector('[data-act="login"]').click();
+  if(e.target && e.target.id === 'auPass') document.querySelector('[data-act="create-admin"]').click();
+});
+
+/* ---------- boot ---------- */
+function boot(){
+  loadState();
+  if(state.settings.lang) setLang(state.settings.lang);
+  currentUser = restoreSession();
+  if(currentUser && currentUser.role === 'Student' && !currentUser.studentId){
+    const match = coll('students').find(s=>norm(s.name) === norm(currentUser.name));
+    if(match){ patch('users', currentUser.id, { studentId: match.id }); currentUser = byId('users', currentUser.id); }
+  }
+  render();
+  if(syncOn()) syncNow(true).then(()=>render());
+}
+document.addEventListener('DOMContentLoaded', boot);
+
+</script>
+</body>
+</html>
