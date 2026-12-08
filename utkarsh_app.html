@@ -84,7 +84,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL      = 'https://vjllanyjnuuvhvcyktqy.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqbGxhbnlqbnV1dmh2Y3lrdHF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjE5MjUsImV4cCI6MjExMjIzNzkyNX0.3ZNCS6iPU09-JmLPwjpRzgD3AP2Ec-v1o8nrTDtWpiw';
 
-const BUILD = 'app v2.0 · 2026-12-09 00:30 IST';
+const BUILD = 'app v2.1 · 2026-12-09 01:45 IST';
 
 const app   = document.getElementById('app');
 document.getElementById('stamp').textContent = BUILD;
@@ -191,7 +191,7 @@ function renderLogin(mode = 'in') {
 }
 
 /* ---------------- shell: staff vs student/parent ---------------- */
-const STAFF_TABS   = [['batches','Batches'], ['students','Students'], ['attendance','Attendance'], ['fees','Fees']];
+const STAFF_TABS   = [['batches','Batches'], ['students','Students'], ['attendance','Attendance'], ['fees','Fees'], ['tests','Tests']];
 const PORTAL_TABS  = [['myatt','My attendance'], ['mymarks','My marks'], ['myfees','My fees']];
 
 function renderShell() {
@@ -232,7 +232,7 @@ function renderShell() {
 
   if (!tabs.length) return;
   ({
-    batches: paneBatches, students: paneStudents, attendance: paneAttendance, fees: paneFees,
+    batches: paneBatches, students: paneStudents, attendance: paneAttendance, fees: paneFees, tests: paneTests,
     myatt: paneMyAttendance, mymarks: paneMyMarks, myfees: paneMyFees,
   })[view]();
 }
@@ -535,6 +535,127 @@ async function paneFees() {
       } catch {}
     };
   });
+}
+
+
+/* ---------------- tests and marks ---------------- */
+async function paneTests() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>Create a test</h2>
+    <div class="row">
+      <div><label>Batch</label><select id="t-bat"></select></div>
+      <div><label>Title</label><input id="t-title" placeholder="Unit Test 1"></div>
+      <div><label>Max marks</label><input id="t-max" type="number" min="1" step="0.5" placeholder="50"></div>
+      <div><label>Date</label><input id="t-date" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <div style="margin-top:12px"><button id="t-add" style="width:auto">Create test</button></div>
+  </div>
+  <div class="card"><h2>Tests</h2><div id="t-list" class="empty">Loading…</div></div>
+  <div class="card" id="t-marks-card" style="display:none">
+    <h2 id="t-marks-title">Enter marks</h2>
+    <div id="t-marks" class="empty"></div>
+    <div style="margin-top:12px"><button id="t-save" style="width:auto" disabled>Save marks</button></div>
+  </div>`;
+
+  try { cache.batches = await q(sb.from('batches').select('id, name').order('name')); } catch { return; }
+  document.getElementById('t-bat').innerHTML = cache.batches
+    .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('') || '<option value="">No batches</option>';
+
+  document.getElementById('t-add').onclick = async () => {
+    const batch_id = document.getElementById('t-bat').value;
+    const title = document.getElementById('t-title').value.trim();
+    const max_marks = Number(document.getElementById('t-max').value || 0);
+    const conducted_on = document.getElementById('t-date').value;
+    if (!batch_id) return toast('Create a batch first', 'err');
+    if (!title) return toast('Test title is required', 'err');
+    if (max_marks <= 0) return toast('Max marks must be more than zero', 'err');
+    try {
+      await q(sb.from('assessments').insert({ batch_id, title, max_marks, conducted_on: conducted_on || null }));
+      toast('Test created', 'ok');
+      paneTests();
+    } catch {}
+  };
+
+  let rows;
+  try {
+    rows = await q(sb.from('assessments')
+      .select('id, title, max_marks, conducted_on, batch_id, batches(name)')
+      .order('conducted_on', { ascending: false }).limit(100));
+  } catch { return; }
+
+  const list = document.getElementById('t-list');
+  if (!rows.length) { list.textContent = 'No tests yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Date</th><th>Test</th><th>Batch</th><th>Max</th><th></th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${dt(r.conducted_on)}</td><td>${esc(r.title)}</td>
+      <td>${esc(r.batches?.name || '—')}</td><td>${Number(r.max_marks)}</td>
+      <td><button class="ghost sm" data-marks="${r.id}" data-max="${r.max_marks}"
+           data-title="${esc(r.title)}" data-batch="${r.batch_id}">Enter marks</button></td>
+    </tr>`).join('')}</tbody></table>`;
+
+  list.querySelectorAll('[data-marks]').forEach(btn => {
+    btn.onclick = () => openMarks(btn.dataset.marks, btn.dataset.batch, btn.dataset.title, Number(btn.dataset.max));
+  });
+
+  async function openMarks(assessment_id, batch_id, title, max_marks) {
+    const card = document.getElementById('t-marks-card');
+    const box = document.getElementById('t-marks');
+    const saveBtn = document.getElementById('t-save');
+    document.getElementById('t-marks-title').textContent = `Enter marks — ${title} (out of ${max_marks})`;
+    card.style.display = '';
+    box.className = 'empty';
+    box.textContent = 'Loading…';
+    saveBtn.disabled = true;
+
+    let roster = [];
+    try {
+      const enr = await q(sb.from('enrollments')
+        .select('student_id, students(full_name)').eq('batch_id', batch_id).eq('is_active', true));
+      const existing = await q(sb.from('assessment_scores')
+        .select('student_id, marks').eq('assessment_id', assessment_id));
+      const got = Object.fromEntries(existing.map(r => [r.student_id, r.marks]));
+      roster = enr.map(e => ({
+        student_id: e.student_id,
+        name: e.students?.full_name || '(unnamed)',
+        marks: got[e.student_id] ?? '',
+      }));
+    } catch { return; }
+
+    if (!roster.length) {
+      box.textContent = 'Nobody is enrolled in this batch yet.';
+      return;
+    }
+
+    box.className = 'scroll';
+    box.innerHTML = `<table><thead><tr><th>Student</th><th>Marks (max ${max_marks})</th></tr></thead><tbody>
+      ${roster.map((r, i) => `<tr><td>${esc(r.name)}</td>
+        <td><input data-i="${i}" type="number" min="0" max="${max_marks}" step="0.5"
+             value="${r.marks}" style="max-width:130px"></td></tr>`).join('')}
+      </tbody></table>`;
+
+    box.querySelectorAll('input[data-i]').forEach(inp => {
+      inp.oninput = () => { roster[Number(inp.dataset.i)].marks = inp.value; };
+    });
+    saveBtn.disabled = false;
+
+    saveBtn.onclick = async () => {
+      const filled = roster.filter(r => r.marks !== '' && r.marks !== null);
+      if (!filled.length) return toast('Enter at least one mark', 'err');
+      const over = filled.find(r => Number(r.marks) > max_marks);
+      if (over) return toast(`${over.name}: marks cannot exceed ${max_marks}`, 'err');
+      const bad = filled.find(r => Number(r.marks) < 0);
+      if (bad) return toast(`${bad.name}: marks cannot be negative`, 'err');
+      const payload = filled.map(r => ({
+        assessment_id, student_id: r.student_id, marks: Number(r.marks),
+      }));
+      try {
+        await q(sb.from('assessment_scores').upsert(payload, { onConflict: 'assessment_id,student_id' }));
+        toast(`Saved ${payload.length} mark${payload.length > 1 ? 's' : ''}`, 'ok');
+      } catch {}
+    };
+  }
 }
 
 /* ================= STUDENT / PARENT ================= */
