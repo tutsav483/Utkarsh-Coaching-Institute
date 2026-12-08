@@ -84,7 +84,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL      = 'https://vjllanyjnuuvhvcyktqy.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqbGxhbnlqbnV1dmh2Y3lrdHF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjE5MjUsImV4cCI6MjExMjIzNzkyNX0.3ZNCS6iPU09-JmLPwjpRzgD3AP2Ec-v1o8nrTDtWpiw';
 
-const BUILD = 'app v2.1 · 2026-12-09 01:45 IST';
+const BUILD = 'app v3.0 · 2026-12-09 02:40 IST';
 
 const app   = document.getElementById('app');
 document.getElementById('stamp').textContent = BUILD;
@@ -191,8 +191,8 @@ function renderLogin(mode = 'in') {
 }
 
 /* ---------------- shell: staff vs student/parent ---------------- */
-const STAFF_TABS   = [['batches','Batches'], ['students','Students'], ['attendance','Attendance'], ['fees','Fees'], ['tests','Tests']];
-const PORTAL_TABS  = [['myatt','My attendance'], ['mymarks','My marks'], ['myfees','My fees']];
+const STAFF_TABS   = [['batches','Batches'], ['students','Students'], ['attendance','Attendance'], ['fees','Fees'], ['tests','Tests'], ['notices','Notices'], ['messages','Messages'], ['approvals','Approvals']];
+const PORTAL_TABS  = [['myatt','My attendance'], ['mymarks','My marks'], ['myfees','My fees'], ['notices','Notices'], ['messages','Messages']];
 
 function renderShell() {
   const isStaff  = ['admin','staff'].includes(profile.role);
@@ -233,6 +233,7 @@ function renderShell() {
   if (!tabs.length) return;
   ({
     batches: paneBatches, students: paneStudents, attendance: paneAttendance, fees: paneFees, tests: paneTests,
+    notices: paneNotices, messages: paneMessages, approvals: paneApprovals,
     myatt: paneMyAttendance, mymarks: paneMyMarks, myfees: paneMyFees,
   })[view]();
 }
@@ -359,7 +360,11 @@ async function paneStudents() {
       <td>${esc(s.full_name)}</td><td>${esc(s.phone || '—')}</td><td>${esc(s.school || '—')}</td>
       <td>${s.user_id ? '<span class="pill ok">linked</span>' : '<span class="pill warn">none</span>'}</td>
       <td><span class="pill ${s.is_active ? 'ok' : 'bad'}">${s.is_active ? 'active' : 'inactive'}</span></td>
-      <td><button class="ghost sm" data-link="${s.id}">Link login</button></td>
+      <td>
+        <button class="ghost sm" data-link="${s.id}">Link login</button>
+        <button class="ghost sm" data-parent="${s.id}">Link parent</button>
+        <button class="ghost sm" data-toggle="${s.id}" data-active="${s.is_active}">${s.is_active ? 'Deactivate' : 'Activate'}</button>
+      </td>
     </tr>`).join('')}</tbody></table>`;
 
   list.querySelectorAll('[data-link]').forEach(btn => {
@@ -369,6 +374,32 @@ async function paneStudents() {
       try {
         await q(sb.rpc('link_student_login', { p_student: btn.dataset.link, p_email: email.trim() }));
         toast('Login linked', 'ok');
+        paneStudents();
+      } catch {}
+    };
+  });
+
+  list.querySelectorAll('[data-parent]').forEach(btn => {
+    btn.onclick = async () => {
+      const email = prompt('Parent account email. They must have created an account on this page first:');
+      if (!email) return;
+      const relation = prompt('Relation (father / mother / guardian):', 'parent');
+      try {
+        await q(sb.rpc('link_guardian_login', {
+          p_student: btn.dataset.parent, p_email: email.trim(), p_relation: (relation || 'parent').trim(),
+        }));
+        toast('Parent linked — they will see this student when they sign in', 'ok');
+      } catch {}
+    };
+  });
+
+  list.querySelectorAll('[data-toggle]').forEach(btn => {
+    btn.onclick = async () => {
+      const active = btn.dataset.active === 'true';
+      if (active && !confirm('Deactivate this student? Their records stay, they are just hidden from new enrollments and attendance.')) return;
+      try {
+        await q(sb.from('students').update({ is_active: !active }).eq('id', btn.dataset.toggle));
+        toast(active ? 'Student deactivated' : 'Student activated', 'ok');
         paneStudents();
       } catch {}
     };
@@ -476,7 +507,7 @@ async function paneFees() {
   </div>
   <div class="card"><h2>Invoices</h2><div id="f-list" class="empty">Loading…</div></div>`;
 
-  try { cache.students = await q(sb.from('students').select('id, full_name').order('full_name')); } catch { return; }
+  try { cache.students = await q(sb.from('students').select('id, full_name, user_id').order('full_name')); } catch { return; }
   document.getElementById('f-stu').innerHTML = cache.students
     .map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('') || '<option value="">No students</option>';
 
@@ -499,7 +530,7 @@ async function paneFees() {
   let rows;
   try {
     rows = await q(sb.from('fee_invoices')
-      .select('id, period_start, period_end, amount_due, due_date, status, students(full_name)')
+      .select('id, student_id, period_start, period_end, amount_due, due_date, status, students(full_name)')
       .order('due_date', { ascending: false }).limit(100));
   } catch { return; }
 
@@ -513,7 +544,10 @@ async function paneFees() {
       <td>${dt(r.period_start)} → ${dt(r.period_end)}</td><td>${dt(r.due_date)}</td>
       <td>${inr(r.amount_due)}</td>
       <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
-      <td><button class="ghost sm" data-pay="${r.id}" data-due="${r.amount_due}">Record payment</button></td>
+      <td>
+        <button class="ghost sm" data-pay="${r.id}" data-due="${r.amount_due}">Record payment</button>
+        <button class="ghost sm" data-remind="${r.id}" data-student="${r.student_id || ''}" data-due="${r.amount_due}">Remind</button>
+      </td>
     </tr>`).join('')}</tbody></table>`;
 
   list.querySelectorAll('[data-pay]').forEach(btn => {
@@ -532,6 +566,25 @@ async function paneFees() {
         await q(sb.from('fee_invoices').update({ status }).eq('id', invoice_id));
         toast(`Payment recorded · ${inr(paid)} of ${inr(due)}`, 'ok');
         paneFees();
+      } catch {}
+    };
+  });
+
+  list.querySelectorAll('[data-remind]').forEach(btn => {
+    btn.onclick = async () => {
+      const sid = btn.dataset.student;
+      const st = cache.students.find(s => s.id === sid);
+      if (!st || !st.user_id) return toast('This student has no login linked yet', 'err');
+      try {
+        await q(sb.from('messages').insert({
+          sender_id: session.user.id,
+          recipient_id: st.user_id,
+          student_id: sid,
+          kind: 'fee_reminder',
+          subject: 'Fee reminder',
+          body: `A payment of ${inr(btn.dataset.due)} is pending. Please clear it at the institute office.`,
+        }));
+        toast('Reminder sent', 'ok');
       } catch {}
     };
   });
@@ -658,6 +711,225 @@ async function paneTests() {
   }
 }
 
+
+/* ---------------- notices ---------------- */
+async function paneNotices() {
+  const isStaff = ['admin','staff'].includes(profile.role);
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `
+    ${isStaff ? `<div class="card"><h2>Post a notice</h2>
+      <div class="row">
+        <div><label>Title</label><input id="n-title" placeholder="Test schedule"></div>
+        <div><label>Audience</label><select id="n-aud">
+          <option value="all">Everyone</option>
+          <option value="students">Students</option>
+          <option value="parents">Parents</option>
+          <option value="staff">Staff only</option>
+        </select></div>
+        <div><label>Batch (optional)</label><select id="n-bat"><option value="">All batches</option></select></div>
+      </div>
+      <div style="margin-top:10px"><label>Message</label><textarea id="n-body" rows="3" placeholder="Write the notice…"></textarea></div>
+      <div style="margin-top:12px"><button id="n-add" style="width:auto">Post notice</button></div>
+    </div>` : ''}
+    <div class="card"><h2>Notices</h2><div id="n-list" class="empty">Loading…</div></div>
+    ${profile.role === 'student' ? `<div class="card"><h2>Request to join a batch</h2>
+      <div class="row"><div><label>Batch</label><select id="r-bat"></select></div></div>
+      <div style="margin-top:12px"><button id="r-add" style="width:auto">Send request</button></div>
+    </div>` : ''}`;
+
+  try { cache.batches = await q(sb.from('batches').select('id, name').order('name')); } catch { cache.batches = []; }
+
+  if (isStaff) {
+    document.getElementById('n-bat').innerHTML = '<option value="">All batches</option>' +
+      cache.batches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+
+    document.getElementById('n-add').onclick = async () => {
+      const title = document.getElementById('n-title').value.trim();
+      const body = document.getElementById('n-body').value.trim();
+      if (!title || !body) return toast('Title and message are required', 'err');
+      try {
+        await q(sb.from('notices').insert({
+          title, body,
+          audience: document.getElementById('n-aud').value,
+          batch_id: document.getElementById('n-bat').value || null,
+          created_by: session.user.id,
+        }));
+        toast('Notice posted', 'ok');
+        paneNotices();
+      } catch {}
+    };
+  }
+
+  if (profile.role === 'student') {
+    const sel = document.getElementById('r-bat');
+    sel.innerHTML = cache.batches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')
+      || '<option value="">No batches available</option>';
+    document.getElementById('r-add').onclick = async () => {
+      const batch_id = sel.value;
+      if (!batch_id) return toast('No batch to request', 'err');
+      try {
+        const mine = await q(sb.from('students').select('id').limit(1));
+        if (!mine.length) return toast('Your account is not linked to a student record yet', 'err');
+        await q(sb.from('approval_requests').insert({
+          student_id: mine[0].id, batch_id, requested_by: session.user.id,
+        }));
+        toast('Request sent. You will be enrolled once it is approved.', 'ok');
+      } catch {}
+    };
+  }
+
+  let rows;
+  try {
+    rows = await q(sb.from('notices')
+      .select('id, title, body, audience, pinned, created_at, batches(name)')
+      .order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(50));
+  } catch { return; }
+
+  const list = document.getElementById('n-list');
+  if (!rows.length) { list.textContent = 'No notices yet.'; return; }
+  list.className = '';
+  list.innerHTML = rows.map(n => `
+    <div style="border-bottom:1px solid var(--line); padding:10px 0">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+        <b>${esc(n.title)}</b>
+        <span class="muted">${dt(n.created_at)} · ${esc(n.audience)}${n.batches?.name ? ' · ' + esc(n.batches.name) : ''}</span>
+      </div>
+      <div style="margin-top:6px; white-space:pre-wrap">${esc(n.body)}</div>
+    </div>`).join('');
+}
+
+/* ---------------- messages ---------------- */
+async function paneMessages() {
+  const isStaff = ['admin','staff'].includes(profile.role);
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `
+    ${isStaff ? `<div class="card"><h2>Send a message</h2>
+      <div class="row">
+        <div><label>To</label><select id="m-to"></select></div>
+        <div><label>Subject</label><input id="m-sub" placeholder="Optional"></div>
+      </div>
+      <div style="margin-top:10px"><label>Message</label><textarea id="m-body" rows="3" placeholder="Write…"></textarea></div>
+      <div style="margin-top:12px"><button id="m-send" style="width:auto">Send</button></div>
+    </div>` : ''}
+    <div class="card"><h2>${isStaff ? 'Sent and received' : 'My messages'}</h2>
+      <div id="m-list" class="empty">Loading…</div></div>`;
+
+  if (isStaff) {
+    try {
+      const [st, gd] = await Promise.all([
+        q(sb.from('students').select('id, full_name, user_id').not('user_id', 'is', null)),
+        q(sb.from('guardians').select('id, full_name, user_id').not('user_id', 'is', null)),
+      ]);
+      document.getElementById('m-to').innerHTML =
+        st.map(s => `<option value="${s.user_id}">Student — ${esc(s.full_name)}</option>`).join('') +
+        gd.map(g => `<option value="${g.user_id}">Guardian — ${esc(g.full_name)}</option>`).join('')
+        || '<option value="">Nobody has a login yet</option>';
+    } catch {}
+
+    document.getElementById('m-send').onclick = async () => {
+      const recipient_id = document.getElementById('m-to').value;
+      const body = document.getElementById('m-body').value.trim();
+      if (!recipient_id) return toast('No recipient has a login yet', 'err');
+      if (!body) return toast('Message is empty', 'err');
+      try {
+        await q(sb.from('messages').insert({
+          sender_id: session.user.id, recipient_id, body,
+          subject: document.getElementById('m-sub').value.trim() || null,
+        }));
+        toast('Message sent', 'ok');
+        paneMessages();
+      } catch {}
+    };
+  }
+
+  let rows;
+  try {
+    rows = await q(sb.from('messages')
+      .select('id, thread_id, sender_id, recipient_id, subject, body, kind, read_at, created_at')
+      .order('created_at', { ascending: false }).limit(100));
+  } catch { return; }
+
+  const list = document.getElementById('m-list');
+  if (!rows.length) { list.textContent = 'No messages yet.'; return; }
+  list.className = '';
+  list.innerHTML = rows.map(m => {
+    const incoming = m.recipient_id === session.user.id;
+    return `<div style="border-bottom:1px solid var(--line); padding:10px 0">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+        <b>${esc(m.subject || (m.kind === 'fee_reminder' ? 'Fee reminder' : 'Message'))}</b>
+        <span class="muted">${incoming ? 'from staff' : 'to student'} · ${dt(m.created_at)}${incoming && !m.read_at ? ' · <b style="color:var(--warn)">unread</b>' : ''}</span>
+      </div>
+      <div style="margin-top:6px; white-space:pre-wrap">${esc(m.body)}</div>
+      <div style="margin-top:8px">
+        ${incoming && !m.read_at ? `<button class="ghost sm" data-read="${m.id}">Mark read</button>` : ''}
+        ${incoming ? `<button class="ghost sm" data-reply="${m.sender_id}" data-thread="${m.thread_id}">Reply</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('[data-read]').forEach(btn => {
+    btn.onclick = async () => {
+      try {
+        await q(sb.from('messages').update({ read_at: new Date().toISOString() }).eq('id', btn.dataset.read));
+        paneMessages();
+      } catch {}
+    };
+  });
+
+  list.querySelectorAll('[data-reply]').forEach(btn => {
+    btn.onclick = async () => {
+      const body = prompt('Your reply:');
+      if (!body || !body.trim()) return;
+      try {
+        await q(sb.from('messages').insert({
+          sender_id: session.user.id, recipient_id: btn.dataset.reply,
+          body: body.trim(), thread_id: btn.dataset.thread,
+        }));
+        toast('Reply sent', 'ok');
+        paneMessages();
+      } catch {}
+    };
+  });
+}
+
+/* ---------------- approvals (staff) ---------------- */
+async function paneApprovals() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>Batch requests</h2><div id="q-list" class="empty">Loading…</div></div>`;
+  let rows;
+  try {
+    rows = await q(sb.from('approval_requests')
+      .select('id, status, note, created_at, students(full_name), batches(name)')
+      .order('created_at', { ascending: false }).limit(100));
+  } catch { return; }
+
+  const list = document.getElementById('q-list');
+  if (!rows.length) { list.textContent = 'No requests yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Date</th><th>Student</th><th>Batch</th><th>Status</th><th></th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${dt(r.created_at)}</td>
+      <td>${esc(r.students?.full_name || '—')}</td>
+      <td>${esc(r.batches?.name || '—')}</td>
+      <td><span class="pill ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : 'warn'}">${esc(r.status)}</span></td>
+      <td>${r.status === 'pending' ? `
+        <button class="ghost sm" data-yes="${r.id}">Approve</button>
+        <button class="ghost sm" data-no="${r.id}">Reject</button>` : ''}</td>
+    </tr>`).join('')}</tbody></table>`;
+
+  list.querySelectorAll('[data-yes]').forEach(b => b.onclick = () => decide(b.dataset.yes, true));
+  list.querySelectorAll('[data-no]').forEach(b => b.onclick = () => decide(b.dataset.no, false));
+
+  async function decide(id, approve) {
+    try {
+      await q(sb.rpc('decide_request', { p_request: id, p_approve: approve }));
+      toast(approve ? 'Approved and enrolled' : 'Rejected', 'ok');
+      paneApprovals();
+    } catch {}
+  }
+}
+
 /* ================= STUDENT / PARENT ================= */
 
 async function paneMyAttendance() {
@@ -734,8 +1006,12 @@ async function paneMyFees() {
 
   const due = summary.reduce((a, s) => a + Number(s.total_due || 0), 0);
   const paid = summary.reduce((a, s) => a + Number(s.total_paid || 0), 0);
+  const balance = due - paid;
   list.className = '';
   list.innerHTML = `
+    ${balance > 0 ? `<div class="card" style="border-left:4px solid var(--bad); margin-bottom:12px">
+      <b>Fee reminder</b><div class="muted">${inr(balance)} is still pending.
+      Please contact the institute office to clear it.</div></div>` : ''}
     <div class="stats">
       <div class="stat"><div class="k">Total billed</div><div class="v">${inr(due)}</div></div>
       <div class="stat"><div class="k">Paid</div><div class="v">${inr(paid)}</div></div>
