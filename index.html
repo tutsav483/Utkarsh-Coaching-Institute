@@ -11,12 +11,21 @@
 <link rel="manifest" href="manifest.json">
 <style>
 :root{
---navy:#12365a;--navy2:#1e527d;--gold:#d6a843;--bg:#f2f5f9;--ink:#172334;--muted:#66758a;
---line:#e2e9f1;--ok:#17784a;--warn:#a86400;--bad:#a32828;--white:#fff;--r:14px;
+--navy:#0f2d52;--navy2:#1b4f7d;--navy3:#2b6ea8;--gold:#d9a53f;--gold2:#c08f2c;
+--bg:#eef2f8;--bg2:#e6ecf5;--ink:#14202f;--muted:#68788d;--line:#e3eaf3;
+--ok:#12855a;--warn:#a8690a;--bad:#b03030;--white:#fff;
+--r:18px;--r-sm:12px;
+--sh:0 6px 22px rgba(16,42,74,.07);--sh2:0 10px 30px rgba(16,42,74,.12);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+body{
+background:
+  radial-gradient(1100px 460px at 50% -240px,#dbe6f4 0%,rgba(219,230,244,0) 70%),
+  var(--bg);
+color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased
+}
 button,input,select,textarea{font:inherit}
 h1,h2,h3,h4{margin:0}
 .hidden{display:none!important}
@@ -30,117 +39,254 @@ h1,h2,h3,h4{margin:0}
 .wrap{flex-wrap:wrap}
 .stack{display:flex;flex-direction:column;gap:10px}
 .mt{margin-top:12px}.mb{margin-bottom:12px}
-hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
+hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
 
 /* ---------- top bar ---------- */
-header.top{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,#0d2948,#1e527d);color:#fff;
-display:flex;align-items:center;gap:10px;padding:10px 14px;box-shadow:0 2px 10px #0a1e3333}
-header.top .logo{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:19px;flex:0 0 auto}
-header.top .ttl{font-size:14px;font-weight:800;letter-spacing:.3px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header.top .sub{font-size:10.5px;color:#c6d9ec;letter-spacing:.5px}
-.icobtn{background:#ffffff22;border:0;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
-.icobtn:active{background:#ffffff33}
+header.top{
+position:sticky;top:0;z-index:40;color:#fff;
+background:linear-gradient(135deg,#0b2340 0%,#123a63 52%,#1b4f7d 100%);
+display:flex;align-items:center;gap:10px;padding:11px 14px;
+box-shadow:0 6px 20px rgba(11,35,64,.22);
+border-radius:0 0 20px 20px;
+}
+header.top:before{
+content:"";position:absolute;inset:0;border-radius:0 0 20px 20px;pointer-events:none;
+background:radial-gradient(420px 120px at 88% -30%,rgba(217,165,63,.28),transparent 70%)
+}
+header.top .logo{
+width:38px;height:38px;border-radius:12px;flex:0 0 auto;position:relative;
+background:linear-gradient(160deg,#fff,#e8eef7);color:var(--navy);
+display:grid;place-items:center;font-weight:900;font-size:20px;
+box-shadow:0 3px 10px rgba(0,0,0,.18)
+}
+header.top .ttl{font-size:13.5px;font-weight:800;letter-spacing:.2px;line-height:1.15;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+header.top .sub{font-size:10.5px;color:#b9d2ea;letter-spacing:.6px;text-transform:uppercase}
+.icobtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:11px;padding:8px 11px;
+font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)}
+.icobtn:active{background:rgba(255,255,255,.26)}
+.syncchip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
+padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.16);color:#dbeafe;margin-top:2px}
+.syncchip.ok{background:rgba(18,133,90,.30);color:#c9f5e0}
+.syncchip.busy{background:rgba(217,165,63,.28);color:#ffe9bd}
+.syncchip.err{background:rgba(176,48,48,.32);color:#ffd7d7}
 
 /* ---------- layout ---------- */
-main{max-width:820px;margin:0 auto;padding:12px 12px 84px}
-.card{background:#fff;border-radius:var(--r);padding:14px;margin:10px 0;box-shadow:0 3px 14px #1b35500d}
-.card.tight{padding:10px}
-.card h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
-.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 4px}
-.sectionhead h2{font-size:16px}
+main{max-width:820px;margin:0 auto;padding:14px 12px 104px}
+.card{
+background:#fff;border-radius:var(--r);padding:16px;margin:12px 0;
+box-shadow:var(--sh);border:1px solid rgba(255,255,255,.9)
+}
+.card.tight{padding:11px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px;
+justify-content:space-between;letter-spacing:.1px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 4px 6px}
+.sectionhead h2{font-size:17px;letter-spacing:.1px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:#eaf1f8;border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:21px;color:var(--navy);line-height:1.15}
-.stat span{font-size:11.5px;color:var(--muted);display:block}
-.stat.gold{background:#fdf3dd}.stat.gold b{color:#8a6310}
-.stat.red{background:#fbeaea}.stat.red b{color:var(--bad)}
-.stat.green{background:#e7f5ee}.stat.green b{color:var(--ok)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+
+/* stat tiles */
+.stat{
+background:linear-gradient(170deg,#fff,#f7fafd);border-radius:15px;padding:12px 13px;
+border:1px solid var(--line);position:relative;overflow:hidden;
+box-shadow:0 2px 10px rgba(16,42,74,.04)
+}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy3);opacity:.85}
+.stat b{display:block;font-size:22px;color:var(--navy);line-height:1.2;letter-spacing:-.3px}
+.stat span{font-size:11.5px;color:var(--muted);display:block;margin-top:1px}
+.stat .sic{position:absolute;right:10px;top:10px;opacity:.16}
+.stat.gold{background:linear-gradient(170deg,#fffdf6,#fdf6e6)}
+.stat.gold:before{background:var(--gold)}
+.stat.gold b{color:#8a6310}
+.stat.red{background:linear-gradient(170deg,#fffafa,#fdeeee)}
+.stat.red:before{background:var(--bad)}
+.stat.red b{color:var(--bad)}
+.stat.green{background:linear-gradient(170deg,#fafffc,#e9f7f0)}
+.stat.green:before{background:var(--ok)}
+.stat.green b{color:var(--ok)}
+
+/* ---------- hero ---------- */
+.hero{
+border-radius:20px;padding:16px;margin:4px 0 12px;color:#fff;position:relative;overflow:hidden;
+background:linear-gradient(135deg,#0b2340 0%,#143c66 55%,#22598c 100%);
+box-shadow:var(--sh2)
+}
+.hero:after{
+content:"";position:absolute;width:200px;height:200px;right:-70px;top:-90px;border-radius:50%;
+background:radial-gradient(circle,rgba(217,165,63,.35),transparent 65%)
+}
+.hero .hrow{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.hero .av{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);
+display:grid;place-items:center;font-weight:800;font-size:16px;border:1px solid rgba(255,255,255,.25)}
+.hero b.hname{font-size:17px;display:block;letter-spacing:.1px}
+.hero .hsub{font-size:12px;color:#bcd4ea}
+.hero .hdate{font-size:11px;color:#9fbdd9;margin-top:8px;letter-spacing:.4px;text-transform:uppercase;position:relative;z-index:1}
+
+/* quick action tiles */
+.qagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa{
+display:flex;align-items:center;gap:9px;background:#f7fafd;border:1px solid var(--line);
+border-radius:14px;padding:11px;cursor:pointer;text-align:left;color:var(--ink);
+font-size:12.5px;line-height:1.25;font-weight:650;width:100%;min-height:58px;
+transition:transform .12s,box-shadow .12s
+}
+.qa:active{transform:scale(.985);box-shadow:none}
+.qa .qic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+background:#e6eef8;color:var(--navy)}
+.qa.gold .qic{background:#fbf0d6;color:#8a6310}
+.qa.green .qic{background:#e4f5ec;color:var(--ok)}
+.qa.rose .qic{background:#fbe9e9;color:var(--bad)}
 
 /* ---------- forms ---------- */
-label.f{display:block;font-size:12.5px;font-weight:650;color:#3b4a5e;margin:10px 0 4px}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d3dee9;border-radius:10px;background:#fff;color:var(--ink);font-size:15px}
-input:focus,select:focus,textarea:focus{outline:2px solid #9dc0e4;outline-offset:1px;border-color:#9dc0e4}
-textarea{min-height:74px;resize:vertical}
-.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer;font-size:14px}
-.btn:active{transform:translateY(1px)}
-.btn.gold{background:var(--gold);color:#22190a}
-.btn.ghost{background:#e9eff6;color:var(--navy)}
-.btn.danger{background:#fbeaea;color:var(--bad)}
-.btn.ok{background:var(--ok);color:#fff}
+label.f{display:block;font-size:12.5px;font-weight:700;color:#3d4d62;margin:12px 0 5px;letter-spacing:.1px}
+input,select,textarea{
+width:100%;padding:12px 13px;border:1px solid #d7e1ec;border-radius:12px;background:#fbfdff;
+color:var(--ink);font-size:15px;transition:border-color .15s,box-shadow .15s
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#7fa8d4;background:#fff;
+box-shadow:0 0 0 3px rgba(43,110,168,.14)}
+textarea{min-height:80px;resize:vertical}
+.btn{
+border:0;border-radius:12px;padding:12px 15px;font-weight:700;cursor:pointer;font-size:14px;
+background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;
+box-shadow:0 4px 12px rgba(15,45,82,.20);transition:transform .12s,box-shadow .12s
+}
+.btn:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(15,45,82,.2)}
+.btn.gold{background:linear-gradient(135deg,#e6b455,var(--gold2));color:#241a05;
+box-shadow:0 4px 12px rgba(192,143,44,.28)}
+.btn.ghost{background:#eaf0f8;color:var(--navy);box-shadow:none}
+.btn.danger{background:#fdeaea;color:var(--bad);box-shadow:none}
+.btn.ok{background:linear-gradient(135deg,#17996a,var(--ok));color:#fff;box-shadow:0 4px 12px rgba(18,133,90,.25)}
 .btn.wide{width:100%}
+.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:10px;box-shadow:none}
+.btn[disabled]{opacity:.45;box-shadow:none}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.25}
-.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
-.btn[disabled]{opacity:.45}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap}
 .err{color:var(--bad);font-size:12.5px;min-height:16px;margin:6px 0}
 .note{color:var(--ok);font-size:12.5px;min-height:16px;margin:6px 0}
 
-/* ---------- lists / rows ---------- */
-.item{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;background:#fff}
-.item .av{width:36px;height:36px;border-radius:10px;background:#e9eff6;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto}
+/* ---------- lists ---------- */
+.item{
+display:grid;grid-template-columns:auto 1fr;gap:11px;align-items:start;
+border:1px solid var(--line);border-radius:15px;padding:12px;margin:9px 0;background:#fff;
+transition:box-shadow .15s
+}
+.item .av{
+width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
+font-weight:800;font-size:13.5px;color:var(--navy);
+background:linear-gradient(160deg,#eaf1f9,#dce8f5)
+}
 .item .body{min-width:0}
-.item .body b{display:block;font-size:14px}
-.item .body .meta{font-size:12px;color:var(--muted);word-break:break-word}
+.item .body b{display:block;font-size:14px;letter-spacing:.1px}
+.item .body .meta{font-size:12px;color:var(--muted);word-break:break-word;margin-top:1px}
 .item .act{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
-.empty{color:var(--muted);font-size:13px;padding:14px 4px;text-align:center}
+.empty{color:var(--muted);font-size:13px;padding:18px 6px;text-align:center}
 
-/* pills */
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#eef3f8;color:#42536b;white-space:nowrap}
-.pill.ok{background:#e2f4ea;color:var(--ok)}
-.pill.warn{background:#fdf0d8;color:var(--warn)}
-.pill.bad{background:#fbe6e6;color:var(--bad)}
-.pill.gold{background:#fbf0d3;color:#7d5a0d}
-.pill.navy{background:#e4edf6;color:var(--navy)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;
+background:#eef3f9;color:#4a5b71;white-space:nowrap;letter-spacing:.2px}
+.pill.ok{background:#e2f5ec;color:var(--ok)}
+.pill.warn{background:#fdf1d8;color:var(--warn)}
+.pill.bad{background:#fbe8e8;color:var(--bad)}
+.pill.gold{background:#fbf1d7;color:#7d5a0d}
+.pill.navy{background:#e3edf8;color:var(--navy)}
 
 /* ---------- bottom nav ---------- */
-nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);
-display:flex;justify-content:space-around;padding:5px 2px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #1b355012}
-nav.tabbar button{background:none;border:0;color:#7d8b9d;font-size:10.5px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px;border-radius:10px;cursor:pointer;flex:1;max-width:96px}
+nav.tabbar{
+position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:45;
+background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+border:1px solid rgba(224,233,244,.9);border-radius:20px;
+display:flex;justify-content:space-around;padding:6px 4px;
+box-shadow:0 10px 30px rgba(16,42,74,.16);max-width:800px;margin:0 auto
+}
+nav.tabbar button{
+background:none;border:0;color:#8292a6;font-size:10.5px;font-weight:700;
+display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:14px;
+cursor:pointer;flex:1;max-width:100px;transition:background .18s,color .18s
+}
 nav.tabbar button .ic{display:flex;align-items:center;justify-content:center;height:20px}
-nav.tabbar button.active{color:var(--navy);background:#eef3f9}
+nav.tabbar button.active{color:var(--navy);background:linear-gradient(160deg,#e9f1fa,#dce8f6)}
+nav.tabbar button.active .ic{transform:translateY(-1px)}
 
 /* ---------- modal ---------- */
-#modalWrap{position:fixed;inset:0;z-index:80;background:#0b1a2b88;display:flex;align-items:flex-end;justify-content:center;padding:0}
-#modalWrap .sheet{background:#fff;width:min(100%,560px);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-@media(min-width:620px){#modalWrap{align-items:center;padding:20px}#modalWrap .sheet{border-radius:16px}}
-#modalWrap .sheet h3{font-size:16px;margin-bottom:6px}
-#modalWrap .x{background:#eef3f8;border:0;color:var(--navy);border-radius:9px;padding:7px 11px;font-weight:700;cursor:pointer}
+#modalWrap{position:fixed;inset:0;z-index:80;background:rgba(9,22,38,.55);backdrop-filter:blur(3px);
+display:flex;align-items:flex-end;justify-content:center;padding:0}
+#modalWrap .sheet{
+background:#fff;width:min(100%,560px);max-height:92vh;overflow:auto;
+border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+box-shadow:0 -10px 40px rgba(9,22,38,.28)
+}
+@media(min-width:620px){#modalWrap{align-items:center;padding:20px}#modalWrap .sheet{border-radius:20px}}
+#modalWrap .sheet h3{font-size:17px;margin-bottom:8px}
+#modalWrap .x{background:#eef3f8;border:0;color:var(--navy);border-radius:11px;padding:8px 12px;
+font-weight:700;cursor:pointer}
 
 /* ---------- misc ---------- */
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:99;background:#12283f;color:#fff;
-padding:10px 16px;border-radius:22px;font-size:13px;box-shadow:0 6px 18px #0004;max-width:90vw;text-align:center}
-.chip{display:inline-flex;align-items:center;gap:5px;background:#eef3f8;border:1px solid #dbe6f1;border-radius:20px;padding:5px 10px;font-size:12px;cursor:pointer;margin:0 5px 5px 0;user-select:none}
+.toast{
+position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:99;
+background:rgba(14,32,52,.95);color:#fff;padding:11px 18px;border-radius:22px;font-size:13px;
+box-shadow:0 10px 26px rgba(0,0,0,.3);max-width:90vw;text-align:center;
+animation:tin .22s ease-out
+}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#eef3f8;border:1px solid #dbe6f1;
+border-radius:20px;padding:6px 11px;font-size:12px;cursor:pointer;margin:0 5px 5px 0;user-select:none}
 .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .att-mark{display:flex;gap:6px}
-.att-mark button{border:1px solid #d3dee9;background:#fff;color:#43536a;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;min-width:38px}
+.att-mark button{border:1px solid #d7e1ec;background:#fff;color:#44556c;border-radius:11px;
+padding:8px 11px;font-size:12px;font-weight:800;cursor:pointer;min-width:40px;transition:all .15s}
 .att-mark button.on[data-v="P"]{background:var(--ok);color:#fff;border-color:var(--ok)}
 .att-mark button.on[data-v="A"]{background:var(--bad);color:#fff;border-color:var(--bad)}
 .att-mark button.on[data-v="L"]{background:var(--warn);color:#fff;border-color:var(--warn)}
-.bar{height:8px;border-radius:6px;background:#e6edf4;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#2a7ab9,#12365a)}
-.bar.g i{background:linear-gradient(90deg,#2f9e6a,#17784a)}
-.bar.r i{background:linear-gradient(90deg,#d4694a,#a32828)}
-.qbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #e2e9f1;border-radius:10px;padding:10px 12px;margin:7px 0;cursor:pointer;background:#fff}
-.opt.sel{border-color:var(--navy);background:#eef3f9}
+.bar{height:9px;border-radius:8px;background:#e7eef6;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;
+background:linear-gradient(90deg,#2b6ea8,#0f2d52);transition:width .4s ease}
+.bar.g i{background:linear-gradient(90deg,#2aa877,#12855a)}
+.bar.r i{background:linear-gradient(90deg,#d4694a,#b03030)}
+.qbox{border:1px solid var(--line);border-radius:15px;padding:13px;margin:11px 0;background:#fff}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #e2e9f1;border-radius:12px;
+padding:11px 13px;margin:8px 0;cursor:pointer;background:#fff;transition:all .14s}
+.opt.sel{border-color:var(--navy2);background:#eaf1fa;box-shadow:0 0 0 2px rgba(43,110,168,.12)}
 .opt.right{border-color:var(--ok);background:#e9f7ef}
 .opt.wrong{border-color:var(--bad);background:#fdeeee}
 .opt .k{font-weight:800;color:var(--navy);flex:0 0 16px;text-align:center}
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.tbl{border-collapse:collapse;width:100%;font-size:13px}
-table.tbl th,table.tbl td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
-table.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
-.login-hero{background:linear-gradient(135deg,#0d2948,#1e527d);color:#fff;padding:26px 18px 22px;border-radius:0 0 22px 22px}
-.login-hero .logo{width:54px;height:54px;border-radius:16px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:30px;font-weight:900}
-.seg{display:flex;background:#e9eff6;border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:8px;font-size:13px;font-weight:700;color:#54657c;cursor:pointer}
-.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px #1b35501f}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+table.tbl th,table.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800}
+.login-hero{
+background:linear-gradient(150deg,#0a1f38 0%,#123a63 48%,#1d5488 100%);
+color:#fff;padding:34px 20px 30px;border-radius:0 0 30px 30px;position:relative;overflow:hidden
+}
+.login-hero:after{
+content:"";position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+background:radial-gradient(circle,rgba(217,165,63,.32),transparent 66%)
+}
+.login-hero .logo{
+width:58px;height:58px;border-radius:18px;background:linear-gradient(160deg,#fff,#e6eef7);
+color:var(--navy);display:grid;place-items:center;font-size:32px;font-weight:900;
+box-shadow:0 6px 18px rgba(0,0,0,.22)
+}
+.seg{display:flex;background:#e9eff6;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:9px;font-size:13px;
+font-weight:700;color:#5a6b81;cursor:pointer;transition:all .16s}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(16,42,74,.12)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
 .kv:last-child{border-bottom:0}
 .kv span{color:var(--muted)}
 .kv b{text-align:right;font-weight:650}
-footer.ver{text-align:center;color:#8b98a8;font-size:11px;padding:14px 0 4px}
+footer.ver{text-align:center;color:#93a1b2;font-size:11px;padding:16px 0 6px;letter-spacing:.3px}
+.switchrow{display:flex;align-items:center;gap:10px;padding:10px 0}
+.switchrow .grow{font-size:13.5px;font-weight:650}
+.sw{position:relative;width:46px;height:27px;flex:0 0 auto}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;background:#cdd8e5;border-radius:20px;transition:.2s}
+.sw i:before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;
+border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked + i{background:linear-gradient(135deg,#17996a,var(--ok))}
+.sw input:checked + i:before{transform:translateX(19px)}
+.guide{background:#f7fafd;border:1px solid var(--line);border-radius:12px;padding:11px;
+font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;white-space:pre-wrap;
+word-break:break-word;color:#2b3d52;max-height:210px;overflow:auto}
 
 </style>
 </head>
@@ -194,9 +340,9 @@ instituteSettings:"Institute details",instituteName:"Institute name",institutePh
 cloudSync:"Cloud sync (online)",syncNow:"Sync now",syncStatus:"Sync status",lastSync:"Last sync",syncInfo:"Paste your Supabase project URL and anon key to keep data on the server so every phone sees the same records. Without it the app works offline on this device only.",supabaseUrl:"Supabase URL",supabaseKey:"Supabase anon key",instituteCode:"Institute code",connect:"Save and connect",connected:"Cloud sync is on",notConnected:"Offline mode — device only",syncDone:"Synced with cloud",syncFailed:"Cloud sync failed",syncOffline:"No internet connection",syncNever:"Never synced",conflictNote:"Cloud data was newer, so it was loaded.",
 dataTools:"Data",exportData:"Export backup (JSON)",importData:"Import backup",demoData:"Load demo data",resetData:"Erase all data",resetConfirm:"This erases every record on this device. Continue?",demoLoaded:"Demo data loaded.",
 privacyNote:"Prototype notice: data stays on this device unless cloud sync is configured. Do not store real student personal information until you have hosting, backups and consent in place.",
-version:"Version",about:"About",tryDemo:"Try it with demo data",demoCreds:"Demo logins: admin / admin123, teacher / teacher123, student / student123. Delete them before real use.",
+version:"Version",about:"About",tryDemo:"Try it with demo data",demoCreds:"Demo: admin/admin123 · teacher/teacher123 · student/student123",
 perms:"What each role can do",permAdmin:"Full control: accounts, fees, tests, settings, deletes.",permTeacher:"Mark attendance, add students, notices, material, tests, and see fees — no deletes, no settings.",permStudent:"See own attendance, fees, timetable, results; take tests; edit own phone and password.",
-myAccount:"My account",noData:"Nothing here yet.",storage:"Storage & files",attachments:"Documents",addDoc:"Add document",docTitle:"Document title",attachFile:"Attach a file (PDF or photo)",upload:"Upload",uploading:"Uploading…",uploadFailed:"Upload failed",fileTooBig:"File is too large (max 10 MB)",noFile:"Choose a file first",fileMissing:"This file is only on the phone that uploaded it. Turn on cloud storage to share files.",onDevice:"on this device",inCloud:"in cloud",files:"Files",size:"Size",storageInfo:"Files are saved in your Supabase Storage bucket when cloud sync is on, so every phone can open them. Without it, files stay on this device only.",storageNow:"Storage now",
+myAccount:"My account",noData:"Nothing here yet.",signIn:"Sign in",signUp:"Sign up",signupTitle:"Create your account",signupInfo:"Fill this form. The account starts working only after the admin approves it.",phoneOpt:"Phone number",iAmA:"I am a",requestAccount:"Send request",requestSent:"Request sent",requestSentInfo:"Your account is waiting for admin approval. Sign in with your username and password once the institute approves it.",backToSignIn:"Back to sign in",approvalsTitle:"Signup approvals",noApprovals:"No signup requests waiting.",requestedOn:"Requested",linkRecord:"Link to student record",studentCls:"Class",signupCode:"Signup code",signupCodeHint:"Optional. If you set a code, only people who know it can request an account. Approval is still required.",codeWrong:"That signup code is wrong.",adminApprovalNote:"Only the admin can approve accounts.",approveAndLink:"Approve",selfSignup:"Self signup",openApprovals:"Approvals page",newHere:"New here?",alreadyHave:"Already have an account?",autoSync:"Auto sync",synced:"Synced",syncing:"Syncing…",syncError:"Sync error",offlineMode:"Device only",testConnection:"Test connection",setupGuide:"Setup guide",connectionOk:"Connected — the cloud table is reachable.",connectionFail:"Could not reach the cloud table",syncEvery:"Sync every",seconds:"sec",autoSyncInfo:"While Auto sync is on, the app uploads your changes a couple of seconds after you make them and checks for other phones' changes every minute.",copySql:"Copy SQL",guideTitle:"Connect your free cloud",sqlReady:"SQL copied.",storage:"Storage & files",attachments:"Documents",addDoc:"Add document",docTitle:"Document title",attachFile:"Attach a file (PDF or photo)",upload:"Upload",uploading:"Uploading…",uploadFailed:"Upload failed",fileTooBig:"File is too large (max 10 MB)",noFile:"Choose a file first",fileMissing:"This file is only on the phone that uploaded it. Turn on cloud storage to share files.",onDevice:"on this device",inCloud:"in cloud",files:"Files",size:"Size",storageInfo:"Files are saved in your Supabase Storage bucket when cloud sync is on, so every phone can open them. Without it, files stay on this device only.",storageNow:"Storage now",
 approvals:"Approvals",pendingApproval:"Waiting for approval",approve:"Approve",reject:"Reject",pendingAccounts:"Accounts waiting for your approval",accountPending:"This account is waiting for admin approval.",teacherNeedsApproval:"Teacher accounts need admin approval — the login works only after you approve it.",requestedBy:"Requested by",approved:"Approved",rejected:"Rejected",noPending:"Nothing waiting for approval.",pendingBadge:"to approve",
 share:"Share app",appLink:"App link",copyLink:"Copy link",scanQr:"Scan this QR code to open the app",shareWhatsApp:"Share on WhatsApp",linksPage:"Links & QR page",shareInfo:"Send this link to students and teachers. Everyone signs in on the same page and sees only what their role allows.",notPublished:"Open the app from its web address to share a working link.",backupDue:"No recent backup — export one from Settings.",lastBackup:"Last backup",backupNow:"Backup now",printPage:"Print",roleHint:"Sign in as",
 },
@@ -228,9 +374,9 @@ instituteSettings:"संस्थान की जानकारी",institute
 cloudSync:"क्लाउड सिंक (ऑनलाइन)",syncNow:"अभी सिंक करें",syncStatus:"सिंक स्थिति",lastSync:"अंतिम सिंक",syncInfo:"सभी फ़ोन पर एक जैसा डेटा रखने के लिए अपना Supabase प्रोजेक्ट URL और anon key डालें। इसके बिना ऐप सिर्फ़ इस डिवाइस पर ऑफ़लाइन चलेगा।",supabaseUrl:"Supabase URL",supabaseKey:"Supabase anon key",instituteCode:"संस्थान कोड",connect:"सेव कर जोड़ें",connected:"क्लाउड सिंक चालू है",notConnected:"ऑफ़लाइन मोड — सिर्फ़ यह डिवाइस",syncDone:"क्लाउड से सिंक हो गया",syncFailed:"क्लाउड सिंक नहीं हुआ",syncOffline:"इंटरनेट कनेक्शन नहीं",syncNever:"कभी सिंक नहीं हुआ",conflictNote:"क्लाउड में नया डेटा था, इसलिए वह लोड किया गया।",
 dataTools:"डेटा",exportData:"बैकअप डाउनलोड (JSON)",importData:"बैकअप लोड करें",demoData:"डेमो डेटा भरें",resetData:"सारा डेटा मिटाएं",resetConfirm:"इस डिवाइस का सारा डेटा मिट जाएगा। आगे बढ़ें?",demoLoaded:"डेमो डेटा लोड हो गया।",
 privacyNote:"प्रोटोटाइप सूचना: क्लाउड सिंक सेट न होने तक डेटा इसी डिवाइस में रहता है। होस्टिंग, बैकअप और सहमति तैयार होने तक असली छात्रों की निजी जानकारी न रखें।",
-version:"संस्करण",about:"परिचय",tryDemo:"डेमो डेटा के साथ देखें",demoCreds:"डेमो लॉगिन: admin / admin123, teacher / teacher123, student / student123. असली उपयोग से पहले इन्हें हटा दें।",
+version:"संस्करण",about:"परिचय",tryDemo:"डेमो डेटा के साथ देखें",demoCreds:"डेमो: admin/admin123 · teacher/teacher123 · student/student123",
 perms:"हर भूमिका के अधिकार",permAdmin:"पूरा नियंत्रण: खाते, फीस, टेस्ट, सेटिंग्स, डिलीट।",permTeacher:"उपस्थिति, छात्र जोड़ना, सूचना, सामग्री, टेस्ट और फीस देख सकते हैं — डिलीट और सेटिंग्स नहीं।",permStudent:"अपनी उपस्थिति, फीस, समय-सारणी, परिणाम देखें; टेस्ट दें; अपना फ़ोन और पासवर्ड बदलें।",
-myAccount:"मेरा खाता",noData:"अभी कुछ नहीं।",storage:"स्टोरेज और फ़ाइलें",attachments:"दस्तावेज़",addDoc:"दस्तावेज़ जोड़ें",docTitle:"दस्तावेज़ का नाम",attachFile:"फ़ाइल जोड़ें (PDF या फ़ोटो)",upload:"अपलोड करें",uploading:"अपलोड हो रहा है…",uploadFailed:"अपलोड नहीं हुआ",fileTooBig:"फ़ाइल बहुत बड़ी है (अधिकतम 10 MB)",noFile:"पहले फ़ाइल चुनें",fileMissing:"यह फ़ाइल सिर्फ़ उसी फ़ोन में है जहाँ से अपलोड हुई। साझा करने के लिए क्लाउड स्टोरेज चालू करें।",onDevice:"इसी डिवाइस में",inCloud:"क्लाउड में",files:"फ़ाइलें",size:"आकार",storageInfo:"क्लाउड सिंक चालू होने पर फ़ाइलें आपके Supabase Storage में सेव होती हैं, जिससे हर फ़ोन खोल सकता है। इसके बिना फ़ाइलें सिर्फ़ इसी डिवाइस में रहती हैं।",storageNow:"अभी स्टोरेज",
+myAccount:"मेरा खाता",noData:"अभी कुछ नहीं।",signIn:"साइन इन",signUp:"साइन अप",signupTitle:"अपना खाता बनाएं",signupInfo:"यह फ़ॉर्म भरें। खाता एडमिन की स्वीकृति के बाद ही चलेगा।",phoneOpt:"फ़ोन नंबर",iAmA:"मैं हूँ",requestAccount:"अनुरोध भेजें",requestSent:"अनुरोध भेज दिया",requestSentInfo:"आपका खाता एडमिन की स्वीकृति का इंतज़ार कर रहा है। स्वीकृति के बाद यूज़रनेम और पासवर्ड से साइन इन करें।",backToSignIn:"साइन इन पर लौटें",approvalsTitle:"साइनअप स्वीकृति",noApprovals:"कोई साइनअप अनुरोध नहीं।",requestedOn:"अनुरोध",linkRecord:"छात्र रिकॉर्ड से जोड़ें",studentCls:"कक्षा",signupCode:"साइनअप कोड",signupCodeHint:"वैकल्पिक। कोड सेट करने पर सिर्फ़ जानने वाले ही खाता मांग सकेंगे। स्वीकृति फिर भी ज़रूरी है।",codeWrong:"साइनअप कोड गलत है।",adminApprovalNote:"सिर्फ़ एडमिन खाते स्वीकृत कर सकता है।",approveAndLink:"स्वीकृत करें",selfSignup:"स्वयं साइनअप",openApprovals:"स्वीकृति पेज",newHere:"नए हैं?",alreadyHave:"पहले से खाता है?",autoSync:"ऑटो सिंक",synced:"सिंक हुआ",syncing:"सिंक हो रहा है…",syncError:"सिंक में गड़बड़ी",offlineMode:"सिर्फ़ डिवाइस",testConnection:"कनेक्शन जाँचें",setupGuide:"सेटअप गाइड",connectionOk:"कनेक्ट हो गया — क्लाउड टेबल मिल गई।",connectionFail:"क्लाउड टेबल तक नहीं पहुँच सके",syncEvery:"सिंक हर",seconds:"सेकंड",autoSyncInfo:"ऑटो सिंक चालू रहने पर बदलाव कुछ सेकंड में अपलोड हो जाते हैं और हर मिनट दूसरे फ़ोन के बदलाव जाँचे जाते हैं।",copySql:"SQL कॉपी करें",guideTitle:"अपना मुफ़्त क्लाउड जोड़ें",sqlReady:"SQL कॉपी हो गया।",storage:"स्टोरेज और फ़ाइलें",attachments:"दस्तावेज़",addDoc:"दस्तावेज़ जोड़ें",docTitle:"दस्तावेज़ का नाम",attachFile:"फ़ाइल जोड़ें (PDF या फ़ोटो)",upload:"अपलोड करें",uploading:"अपलोड हो रहा है…",uploadFailed:"अपलोड नहीं हुआ",fileTooBig:"फ़ाइल बहुत बड़ी है (अधिकतम 10 MB)",noFile:"पहले फ़ाइल चुनें",fileMissing:"यह फ़ाइल सिर्फ़ उसी फ़ोन में है जहाँ से अपलोड हुई। साझा करने के लिए क्लाउड स्टोरेज चालू करें।",onDevice:"इसी डिवाइस में",inCloud:"क्लाउड में",files:"फ़ाइलें",size:"आकार",storageInfo:"क्लाउड सिंक चालू होने पर फ़ाइलें आपके Supabase Storage में सेव होती हैं, जिससे हर फ़ोन खोल सकता है। इसके बिना फ़ाइलें सिर्फ़ इसी डिवाइस में रहती हैं।",storageNow:"अभी स्टोरेज",
 approvals:"स्वीकृति",pendingApproval:"स्वीकृति बाकी",approve:"स्वीकृत करें",reject:"अस्वीकार करें",pendingAccounts:"आपकी स्वीकृति के इंतज़ार में खाते",accountPending:"यह खाता एडमिन की स्वीकृति का इंतज़ार कर रहा है।",teacherNeedsApproval:"शिक्षक खाते के लिए एडमिन की स्वीकृति ज़रूरी है — स्वीकृति के बाद ही लॉगिन चलेगा।",requestedBy:"अनुरोध भेजने वाले",approved:"स्वीकृत",rejected:"अस्वीकृत",noPending:"स्वीकृति के लिए कुछ नहीं।",pendingBadge:"स्वीकृति बाकी",
 share:"ऐप साझा करें",appLink:"ऐप लिंक",copyLink:"लिंक कॉपी करें",scanQr:"ऐप खोलने के लिए यह QR कोड स्कैन करें",shareWhatsApp:"व्हाट्सएप पर भेजें",linksPage:"लिंक और QR पेज",shareInfo:"यह लिंक छात्रों और शिक्षकों को भेजें। सभी एक ही पेज पर साइन इन करते हैं और अपनी भूमिका के अनुसार ही जानकारी देखते हैं।",notPublished:"काम करने वाला लिंक साझा करने के लिए ऐप को उसके वेब पते से खोलें।",backupDue:"हाल में बैकअप नहीं लिया — सेटिंग्स से एक्सपोर्ट करें।",lastBackup:"अंतिम बैकअप",backupNow:"बैकअप लें",printPage:"प्रिंट",roleHint:"इस रूप में साइन इन करें",
 }};
@@ -313,7 +459,7 @@ function emptyState(){
       phone: '', address: '', upiId: '', upiName: 'UTKARSH COACHING INSTITUTE'
     },
     settings: { classes: ['Class 9','Class 10','Class 11','Class 12'], lang: LANG },
-    sync: { url: '', key: '', code: 'utkarsh', lastSync: 0 },
+    sync: { url: '', key: '', code: 'utkarsh', lastSync: 0, auto: true, interval: 45 },
     users: [], students: [], attendance: [], feePlans: [], invoices: [],
     timetable: [], notices: [], materials: [], tests: [], attempts: []
   };
@@ -335,6 +481,7 @@ function persist(){
   try{ localStorage.setItem(KEY, JSON.stringify(state)); }
   catch(e){ toast('Storage full — export a backup and remove old records.'); }
   if(currentUser) updateSession();
+  schedulePush();
 }
 function save(){ persist(); }
 
@@ -502,6 +649,65 @@ async function syncNow(silent){
     if(!silent) toast(t('syncFailed') + ' (' + e.message + ')');
     return { ok:false, reason:e.message };
   }
+}
+
+/* ---------- automatic sync ---------- */
+const SYNC_INTERVAL = 45000;
+let pushTimer = null, pullTimer = null, syncing = false;
+const syncEnabled = () => syncOn() && state.sync.auto !== false;
+
+function writeLocalQuiet(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function schedulePush(){
+  if(!syncEnabled() || typeof pushOnly !== 'function') return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(()=>{ pushOnly(); }, 2500);
+}
+async function pushOnly(){
+  if(syncing || !syncOn() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+  syncing = true; syncUI('busy');
+  try{
+    await cloudPush();
+    state.sync.lastSync = Date.now();
+    writeLocalQuiet();
+    syncUI('ok');
+  }catch(e){
+    syncUI('err', e.message);
+  }finally{ syncing = false; }
+}
+async function pullAdopt(){
+  if(syncing || !syncOn() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 'skip';
+  syncing = true; syncUI('busy');
+  try{
+    const remote = await cloudPull();
+    if(remote && remote.payload && Number(remote.updated_at) > Number(state.meta.updatedAt||0) + 1500){
+      const keepUser = currentUser ? currentUser.id : null;
+      state = Object.assign(emptyState(), remote.payload);
+      state.sync.lastSync = Date.now();
+      writeLocalQuiet();
+      if(keepUser){ const u = state.users.find(x=>x.id===keepUser); if(u) currentUser = u; }
+      syncing = false; syncUI('ok');
+      return 'adopted';
+    }
+    state.sync.lastSync = Date.now();
+    writeLocalQuiet();
+    syncUI('ok');
+    return 'same';
+  }catch(e){
+    syncUI('err', e.message);
+    return 'error';
+  }finally{ syncing = false; }
+}
+function startAutoSync(){
+  clearInterval(pullTimer);
+  pullTimer = null;
+  if(!syncEnabled()) return;
+  const secs = Math.max(15, Number(state.sync.interval) || 45);
+  pullTimer = setInterval(()=>{
+    if(document.visibilityState !== 'visible') return;
+    pullAdopt().then(r=>{ if(r === 'adopted') render(); });
+  }, secs*1000);
 }
 
 /* ---------- demo data ---------- */
@@ -747,6 +953,12 @@ function icon(n, size){
 /* ---------- shared UI helpers ---------- */
 const $ = id => document.getElementById(id);
 const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function longDate(d){
+  d = d || new Date();
+  try{
+    return d.toLocaleDateString(LANG==='hi'?'hi-IN':'en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  }catch(e){ return d.toDateString(); }
+}
 const dayKey = d => ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][d];
 function toast(msg){
   const el = document.createElement('div');
@@ -756,7 +968,7 @@ function toast(msg){
 }
 const H = {
   card:(inner,cls='')=>`<div class="card ${cls}">${inner}</div>`,
-  stat:(v,label,cls='')=>`<div class="stat ${cls}"><b>${v}</b><span>${label}</span></div>`,
+  stat:(v,label,cls='',ic='')=>`<div class="stat ${cls}">${ic?`<span class="sic">${icon(ic,26)}</span>`:''}<b>${v}</b><span>${label}</span></div>`,
   empty:(k)=>`<div class="empty">${t(k)}</div>`,
   item:(avatar,title,meta,actions='')=>`<div class="item">
       <div class="av">${avatar}</div>
@@ -807,14 +1019,14 @@ function fallbackCopy(txt, done){
 function viewHome(){
   if(currentUser.role === 'Student') return viewHomeStudent();
   const stu = activeStudents();
-  const tch = coll('users').filter(u=>u.role==='Teacher').length;
+  const tch = coll('users').filter(u=>u.role==='Teacher' && u.status!=='pending').length;
   const today = todayISO();
   const marked = coll('attendance').filter(a=>a.date===today);
   const markedClasses = new Set(marked.map(a=>a.cls));
   const pendingClasses = classesList().filter(c=>studentsOfClass(c).length && !markedClasses.has(c));
   const dues = totalOutstanding();
   const collected = monthCollected();
-  const presentToday = marked.reduce((n,a)=>n+Object.values(a.records||{}).filter(v=>v==='P').length,0);
+  const pend = pendingUsers().length;
 
   let attBlock;
   if(!activeStudents().length){
@@ -824,8 +1036,8 @@ function viewHome(){
     attBlock = `<div class="row"><span class="pill ok">✓ ${t('markedToday')}</span></div>`;
   } else {
     attBlock = `<div class="small muted mb">${t('notMarkedToday')}</div>` +
-      pendingClasses.map(c=>`<div class="row" style="margin:6px 0">
-        <span class="grow">${esc(c)} <span class="small muted">· ${studentsOfClass(c).length} ${t('students').toLowerCase()}</span></span>
+      pendingClasses.map(c=>`<div class="row" style="margin:7px 0">
+        <span class="grow" style="font-size:14px">${esc(c)} <span class="small muted">· ${studentsOfClass(c).length} ${t('students').toLowerCase()}</span></span>
         <button class="btn sm" data-act="go-attendance" data-cls="${esc(c)}">${t('mark')}</button>
       </div>`).join('');
   }
@@ -833,33 +1045,50 @@ function viewHome(){
   const notices = coll('notices').slice(0,2).map(n=>H.item(icon('pin',16), esc(n.title), esc((n.body||'').slice(0,90)))).join('');
   const tests = coll('tests').filter(x=>x.published).slice(0,3);
 
+  const actions = [
+    can('students','a') ? ['add-student','user','',t('addStudent')] : null,
+    can('attendance','m') ? ['go-attendance','check','green',t('attendance')] : null,
+    can('fees','a') ? ['add-invoice','rupee','gold',t('addInvoice')] : null,
+    can('notices','a') ? ['add-notice','pin','rose',t('addNotice')] : null,
+    can('tests','c') ? ['add-test','doc','',t('createTest')] : null,
+    ['go-share','link','green',t('share')]
+  ].filter(Boolean);
+
   return `
-  ${H.card(`<div class="row"><div class="av" style="width:44px;height:44px;font-size:16px">${esc(initials(currentUser.name))}</div>
-    <div class="grow"><b style="font-size:16px">${t('dashHello')}, ${esc(currentUser.name.split(' ')[0])}</b>
-    <div class="small muted">${t('dashSub')}</div></div>
-    <span class="pill navy">${t(currentUser.role==='Admin'?'roleAdmin':'roleTeacher')}</span></div>`)}
-  <div class="grid2">
-    ${H.stat(stu.length, t('statStudents'))}
-    ${H.stat(dues ? money(dues) : '0', t('statDueFees'), dues?'red':'green')}
-    ${H.stat(money(collected), t('feeCollected'), 'gold')}
-    ${H.stat(tch, t('statTeachers'))}
+  <div class="hero">
+    <div class="hrow">
+      <div class="av">${esc(initials(currentUser.name))}</div>
+      <div class="grow"><b class="hname">${t('dashHello')}, ${esc(currentUser.name.split(' ')[0])}</b>
+        <div class="hsub">${t(currentUser.role==='Admin'?'roleAdmin':'roleTeacher')} · ${t('dashSub')}</div></div>
+    </div>
+    <div class="hdate">${esc(longDate())}</div>
   </div>
-  ${(isAdmin() && pendingUsers().length) ? H.card(`<div class="row"><span class="pill warn">${pendingUsers().length} ${t('pendingBadge')}</span>
+
+  <div class="grid2">
+    ${H.stat(stu.length, t('statStudents'), '', 'users')}
+    ${H.stat(dues ? money(dues) : '0', t('statDueFees'), dues?'red':'green', 'rupee')}
+    ${H.stat(money(collected), t('feeCollected'), 'gold', 'rupee')}
+    ${H.stat(tch, t('statTeachers'), '', 'user')}
+  </div>
+
+  ${(isAdmin() && pend) ? `<div class="card tight" style="border-color:#f3d79a;background:#fffaf0">
+      <div class="row"><span class="pill warn">${pend} ${t('pendingBadge')}</span>
       <span class="grow small">${t('pendingAccounts')}</span>
-      <button class="btn sm" data-act="go" data-route="accounts">${t('approvals')}</button></div>`) : ''}
+      <button class="btn sm gold" data-act="go" data-route="approvals">${t('approvals')}</button></div></div>` : ''}
+
   ${H.card(`<h3>${t('attendanceToday')}</h3>${attBlock}`)}
-  ${H.card(`<h3>${t('quickActions')}</h3><div class="btnrow">
-      ${can('students','a')?`<button class="btn sm" data-act="add-student">+ ${t('addStudent')}</button>`:''}
-      ${can('notices','a')?`<button class="btn sm ghost" data-act="add-notice">+ ${t('addNotice')}</button>`:''}
-      ${can('fees','a')?`<button class="btn sm ghost" data-act="add-invoice">+ ${t('addInvoice')}</button>`:''}
-      ${can('tests','c')?`<button class="btn sm ghost" data-act="add-test">+ ${t('createTest')}</button>`:''}
-      ${can('attendance','m')?`<button class="btn sm ghost" data-act="go-attendance">${t('attendance')}</button>`:''}
-    </div>`)}
+
+  ${H.card(`<h3>${t('quickActions')}</h3><div class="qagrid">` +
+    actions.map(([act,ic,cls,label])=>`<button class="qa ${cls}" data-act="${act}">
+      <span class="qic">${icon(ic,17)}</span><span>${label}</span></button>`).join('') + `</div>`)}
+
+  ${(!state.meta.lastBackup || (Date.now() - Number(state.meta.lastBackup)) > 7*86400000) && can('settings','e')
+    ? `<div class="card tight" style="border-color:#f3d79a;background:#fffaf0">
+        <div class="row"><span class="grow small">${t('backupDue')}</span>
+        <button class="btn sm ghost" data-act="export">${t('backupNow')}</button></div></div>` : ''}
+
   ${tests.length?H.card(`<h3>${t('upcomingTests')}</h3>` + tests.map(x=>H.item(icon('doc',16), esc(x.title),
       `${esc(x.cls)} · ${esc(x.subject)} · ${(x.questions||[]).length} ${t('questionCount')}`)).join('')):''}
-  ${(!state.meta.lastBackup || (Date.now() - Number(state.meta.lastBackup)) > 7*86400000) && can('settings','e')
-    ? H.card(`<div class="row"><span class="grow small">${t('backupDue')}</span>
-        <button class="btn sm ghost" data-act="export">${t('backupNow')}</button></div>`) : ''}
   ${notices?H.card(`<h3>${t('recentNotices')}</h3>${notices}
       <button class="btn sm ghost wide mt" data-act="go" data-route="notices">${t('viewAll')}</button>`):''}
   `;
@@ -877,21 +1106,30 @@ function viewHomeStudent(){
   const openTests = coll('tests').filter(x=>x.published && (!st || x.cls===st.cls) && !mine.some(a=>a.testId===x.id));
 
   return `
-  ${H.card(`<div class="row"><div class="av" style="width:44px;height:44px;font-size:16px">${esc(initials(currentUser.name))}</div>
-    <div class="grow"><b style="font-size:16px">${t('dashHello')}, ${esc(currentUser.name.split(' ')[0])}</b>
-    <div class="small muted">${st?esc(st.cls)+' · '+t('roll')+' '+esc(st.roll||'-'):t('roleStudent')}</div></div></div>`)}
+  <div class="hero">
+    <div class="hrow">
+      <div class="av">${esc(initials(currentUser.name))}</div>
+      <div class="grow"><b class="hname">${t('dashHello')}, ${esc(currentUser.name.split(' ')[0])}</b>
+        <div class="hsub">${st?esc(st.cls)+' · '+t('roll')+' '+esc(st.roll||'-'):t('roleStudent')}</div></div>
+    </div>
+    <div class="hdate">${esc(longDate())}</div>
+  </div>
+
   <div class="grid3">
     ${H.stat(pct===null?'—':pct+'%', t('attendancePct'), pct===null?'':(pct>=75?'green':'red'))}
     ${H.stat(dues?money(dues):'0', t('dues'), dues?'red':'green')}
     ${H.stat(mine.length, t('tests'))}
   </div>
+
   ${openTests.length?H.card(`<h3>${t('takeTest')}</h3>` + openTests.map(x=>H.item(icon('doc',16), esc(x.title),
       `${esc(x.subject)} · ${(x.questions||[]).length} ${t('questionCount')} · ${x.duration||10} ${t('minutes')}`,
       `<button class="btn sm gold" data-act="start-test" data-id="${x.id}">${t('startTest')}</button>`)).join('')):''}
+
   ${H.card(`<h3>${t('myTimetable')} · ${t(dayKey(new Date().getDay()))}</h3>` + (periods.length?periods.map(p=>
-      `<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span class="grow"><b>${esc(p.subject)}</b>
+      `<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line)"><span class="grow"><b style="font-size:14px">${esc(p.subject)}</b>
       <div class="small muted">${esc(p.period||'')} ${p.teacher?'· '+esc(p.teacher):''}</div></span>
       <span class="small muted">${esc(p.start||'')}${p.end?'–'+esc(p.end):''}</span></div>`).join(''):`<div class="empty">${t('noTimetable')}</div>`))}
+
   ${notices.length?H.card(`<h3>${t('recentNotices')}</h3>`+notices.map(n=>H.item(icon('pin',16),esc(n.title),esc((n.body||'').slice(0,90)))).join('')):''}
   `;
 }
@@ -1246,6 +1484,7 @@ function viewAccounts(){
   const pending = pendingUsers();
   const users = coll('users').filter(u=>u.status !== 'pending' && (isAdmin() || u.role === 'Student'));
   const pendCard = pending.length ? H.card(`<h3>${t('pendingAccounts')} <span class="pill warn">${pending.length}</span></h3>` +
+    `<button class="btn sm gold wide mb" data-act="go" data-route="approvals">${t('openApprovals')} ›</button>` +
     pending.map(u=>H.item(initials(u.name), `${esc(u.name)} ${H.pill(u.role==='Teacher'?t('roleTeacher'):t('roleAdmin'),'warn')}`,
       `${esc(u.username)} · ${t('requestedBy')}: ${esc(u.requestedBy||'—')}`,
       `<button class="btn sm ok" data-act="approve-user" data-id="${u.id}">${t('approve')}</button>
@@ -1271,6 +1510,36 @@ function viewAccounts(){
     ${H.kv(t('roleStudent'), `<span class="small">${t('permStudent')}</span>`)}</div>
     <p class="small muted mt">${t('teacherNeedsApproval')}</p>`)}
   `;
+}
+
+/* ---------- APPROVALS ---------- */
+function viewApprovals(){
+  if(!isAdmin()) return H.card(H.empty('noData'));
+  const pend = pendingUsers().sort((a,b)=>String(b.requestedAt||'').localeCompare(String(a.requestedAt||'')));
+  return `
+  ${sectionHead(t('approvalsTitle'), `<span class="pill ${pend.length?'warn':''}">${pend.length}</span>`)}
+  ${pend.length ? pend.map(u=>{
+    const isStu = u.role === 'Student';
+    return `<div class="card">
+      <div class="row">
+        <div class="av" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+             background:linear-gradient(160deg,#eaf1f9,#dce8f5);font-weight:800;color:var(--navy)">${esc(initials(u.name))}</div>
+        <div class="grow"><b style="font-size:15px">${esc(u.name)}</b>
+          <div class="small muted">${esc(u.username)} · ${u.phone?esc(u.phone):'—'}</div></div>
+        ${H.pill(u.role==='Teacher'?t('roleTeacher'):t('roleStudent'), u.role==='Teacher'?'gold':'navy')}
+      </div>
+      <div class="kv mt"><span>${t('requestedOn')}</span><b>${esc(u.requestedAt?fmtDate(u.requestedAt.slice(0,10)):'—')}</b></div>
+      <div class="kv"><span>${t('requestedBy')}</span><b>${esc(u.requestedBy||'—')}</b></div>
+      ${isStu?`<div class="kv"><span>${t('studentCls')}</span><b>${esc(u.cls||'—')}</b></div>
+        <label class="f">${t('linkRecord')}</label>
+        <select id="link_${u.id}"><option value="">—</option>${studentOptions(u.studentId)}</select>`:''}
+      <div class="btnrow mt">
+        <button class="btn sm ok" data-act="approve-user" data-id="${u.id}">${t('approveAndLink')}</button>
+        <button class="btn sm danger" data-act="reject-user" data-id="${u.id}">${t('reject')}</button>
+      </div>
+    </div>`;
+  }).join('') : H.card(H.empty('noApprovals'))}
+  <p class="small muted center mt">${t('adminApprovalNote')}</p>`;
 }
 
 /* ---------- SHARE (link + QR) ---------- */
@@ -1347,6 +1616,8 @@ function viewSettings(){
       <label class="f">${t('upiId')}</label><input id="stUpi" value="${esc(s.upiId||'')}" placeholder="institute@upi">
       <label class="f">${t('upiName')}</label><input id="stUpiName" value="${esc(s.upiName||'')}">
       <label class="f">${t('cls')} (comma separated)</label><input id="stClasses" value="${esc((state.settings.classes||[]).join(', '))}">
+      <label class="f">${t('signupCode')}</label><input id="stSignupCode" value="${esc(state.settings.signupCode||'')}" placeholder="e.g. UTKARSH2026">
+      <p class="tiny muted" style="margin:-6px 0 6px">${t('signupCodeHint')}</p>
       <button class="btn wide mt" data-act="save-settings">${t('save')}</button>`):''}
   ${H.card(`<h3>${t('cloudSync')}</h3>
     <div class="row mb"><span class="pill ${syncOn()?'ok':''}">${syncOn()?t('connected'):t('notConnected')}</span>
@@ -1356,9 +1627,26 @@ function viewSettings(){
       <label class="f">${t('supabaseUrl')}</label><input id="syUrl" value="${esc(sy.url||'')}" placeholder="https://xxxx.supabase.co" inputmode="url">
       <label class="f">${t('supabaseKey')}</label><input id="syKey" value="${esc(sy.key||'')}" placeholder="eyJhbGciOi...">
       <label class="f">${t('instituteCode')}</label><input id="syCode" value="${esc(sy.code||'utkarsh')}">
-      <div class="btnrow mt"><button class="btn sm" data-act="save-sync">${t('connect')}</button>
-      <button class="btn sm ghost" data-act="sync-now">${t('syncNow')}</button></div>`:
-      `<button class="btn sm ghost" data-act="sync-now">${t('syncNow')}</button>`}`)}
+      <div class="btnrow mt">
+        <button class="btn sm" data-act="save-sync">${t('connect')}</button>
+        <button class="btn sm ghost" data-act="sync-now">${t('syncNow')}</button>
+        <button class="btn sm ghost" data-act="test-connection">${t('testConnection')}</button>
+        <button class="btn sm ghost" data-act="setup-guide">${t('setupGuide')}</button>
+      </div>`:
+      `<div class="btnrow mt">
+        <button class="btn sm ghost" data-act="sync-now">${t('syncNow')}</button>
+        <button class="btn sm ghost" data-act="setup-guide">${t('setupGuide')}</button>
+      </div>`}
+    ${syncOn()?`
+      <hr class="sep">
+      <div class="switchrow">
+        <span class="grow">${t('autoSync')}<div class="tiny muted">${t('autoSyncInfo')}</div></span>
+        <label class="sw"><input type="checkbox" id="autoSyncToggle" ${state.sync.auto!==false?'checked':''}><i></i></label>
+      </div>
+      <label class="f">${t('syncEvery')}</label>
+      <select id="syncInterval">
+        ${[30,45,60,120].map(n=>`<option value="${n}" ${Number(state.sync.interval)===n?'selected':''}>${n} ${t('seconds')}</option>`).join('')}
+      </select>`:''}`)}
   ${H.card(`<h3>${t('storage')}</h3>
     <div class="row mb"><span class="pill ${syncOn()?'ok':''}">${syncOn()?t('inCloud'):t('onDevice')}</span>
       <span class="small muted" id="storeUsage">${t('storageNow')}: …</span></div>
@@ -1383,12 +1671,15 @@ function viewMore(){
   const items = [
     ['timetable','cal'],['tests','doc'],['notices','pin'],['materials','book'],
     ['share','link'],
+    ...(isAdmin()?[['approvals','check']]:[]),
     ...(can('accounts','v')?[['accounts','users']]:[]),['settings','gear'],
     ['profile','user']
   ];
   return `${sectionHead(t('more'))}
   ${H.card(items.map(([r,ic])=>`<div class="row" style="padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer" data-act="go" data-route="${r}">
-      <span style="color:var(--navy)">${icon(ic,19)}</span><span class="grow">${t(r==='profile'?'myAccount':r)}</span><span class="muted">›</span></div>`).join(''))}
+      <span style="color:var(--navy)">${icon(ic,19)}</span><span class="grow">${t(r==='profile'?'myAccount':r)}</span>
+      ${r==='approvals' && pendingUsers().length?`<span class="pill warn">${pendingUsers().length}</span>`:''}
+      <span class="muted">›</span></div>`).join(''))}
   <footer class="ver">${t('appName')} · ${t('version')} ${APP_VERSION}</footer>`;
 }
 
@@ -1401,6 +1692,7 @@ function openModal(title, html, onSave, wide){
   $('modalErr').textContent = '';
   $('modalSave').textContent = t('save');
   $('modalSave').disabled = false;
+  $('modalSave').classList.toggle('hidden', !onSave);
   window.__modalSave = onSave;
   $('modalWrap').classList.remove('hidden');
   const first = $('modalBody').querySelector('input,select,textarea');
@@ -1409,6 +1701,7 @@ function openModal(title, html, onSave, wide){
 function closeModal(){
   $('modalSave').disabled = false;
   $('modalSave').textContent = t('save');
+  $('modalSave').classList.remove('hidden');
   $('modalWrap').classList.add('hidden');
   $('modalBody').innerHTML = '';
   window.__modalSave = null;
@@ -1747,7 +2040,7 @@ function showReminder(invId){
 
 /* ===== app.js ===== */
 /* ---------- app: router, auth, events ---------- */
-const APP_VERSION = '1.2.0 · 2026-12-07';
+const APP_VERSION = '1.4.0 · 2026-12-08';
 let timerId = null;
 
 function go(route){
@@ -1776,23 +2069,68 @@ function viewSetup(){
   <footer class="ver">${t('version')} ${APP_VERSION}</footer></main>`;
 }
 function viewLogin(){
-  return `
-  <div class="login-hero"><div class="row"><div class="logo">U</div>
+  const tab = window.__authTab || 'login';
+  const p = (new URLSearchParams(location.search)).get('role');
+  const hint = p ? `<div class="center mb"><span class="pill navy">${t('roleHint')} ${t(p==='teacher'?'roleTeacher':p==='admin'?'roleAdmin':'roleStudent')}</span></div>` : '';
+  const hero = `<div class="login-hero"><div class="row"><div class="logo">U</div>
     <div><div style="font-size:20px;font-weight:800;letter-spacing:1px">${t('appName')}</div>
-    <div class="tiny" style="color:#c6d9ec">${esc(state.institute.name)}</div></div></div></div>
-  <main><div class="card">
-    ${(()=>{ const p=(new URLSearchParams(location.search)).get('role');
-      return p ? `<div class="center mb"><span class="pill navy">${t('roleHint')} ${t(p==='teacher'?'roleTeacher':p==='admin'?'roleAdmin':'roleStudent')}</span></div>` : ''; })()}
+    <div class="tiny" style="color:#c6d9ec">${esc(state.institute.name)}</div></div></div></div>`;
+  const footer = `<footer class="ver">${t('appName')} · ${t('version')} ${APP_VERSION}</footer>`;
+
+  /* request just sent */
+  if(window.__signupDone){
+    const d = window.__signupDone;
+    return `${hero}
+    <main><div class="card center">
+      <div style="font-size:38px;line-height:1;margin-bottom:6px">✓</div>
+      <h3 style="justify-content:center">${t('requestSent')}</h3>
+      <p class="small muted">${esc(d.name)} · ${t(d.role==='Teacher'?'roleTeacher':'roleStudent')} · ${esc(d.username)}</p>
+      <p class="small muted">${t('requestSentInfo')}</p>
+      <button class="btn wide mt" data-act="auth-tab" data-tab="login">${t('backToSignIn')}</button>
+    </div>${footer}</main>`;
+  }
+
+  const tabs = `<div class="seg mb">
+    <button class="${tab==='login'?'on':''}" data-act="auth-tab" data-tab="login">${t('signIn')}</button>
+    <button class="${tab==='signup'?'on':''}" data-act="auth-tab" data-tab="signup">${t('signUp')}</button>
+  </div>`;
+
+  const loginForm = `
     <h3>${t('loginTitle')}</h3>
     <p class="small muted">${t('loginInfo')}</p>
     <label class="f">${t('username')}</label><input id="liUser" autocapitalize="none" autocomplete="username">
     <label class="f">${t('password')}</label><input id="liPass" type="password" autocomplete="current-password">
     <p class="err" id="liErr"></p>
     <button class="btn wide" data-act="login">${t('login')}</button>
+    <div class="center mt small muted">${t('newHere')}
+      <button class="btn sm ghost" data-act="auth-tab" data-tab="signup">${t('signUp')}</button></div>`;
+
+  const signupForm = `
+    <h3>${t('signupTitle')}</h3>
+    <p class="small muted">${t('signupInfo')}</p>
+    <label class="f">${t('fullName')}</label><input id="suName" autocomplete="name">
+    <label class="f">${t('phoneOpt')}</label><input id="suPhone" inputmode="tel" autocomplete="tel" placeholder="98765 43210">
+    <label class="f">${t('iAmA')}</label><select id="suRole">
+      <option value="Teacher">${t('roleTeacher')}</option>
+      <option value="Student">${t('roleStudent')}</option></select>
+    <div id="suClsWrap" class="hidden"><label class="f">${t('studentCls')}</label>
+      <select id="suCls">${classOptions()}</select></div>
+    <label class="f">${t('username')}</label><input id="suUser" autocapitalize="none" autocomplete="off">
+    <label class="f">${t('password')}</label><input id="suPass" type="password" autocomplete="new-password">
+    ${state.settings.signupCode?`<label class="f">${t('signupCode')}</label><input id="suCode" autocapitalize="none" autocomplete="off">`:''}
+    <p class="err" id="suErr"></p>
+    <button class="btn wide gold" data-act="signup">${t('requestAccount')}</button>
+    <div class="center mt small muted">${t('alreadyHave')}
+      <button class="btn sm ghost" data-act="auth-tab" data-tab="login">${t('signIn')}</button></div>`;
+
+  return `${hero}
+  <main><div class="card">
+    ${hint}${tabs}
+    ${tab === 'signup' ? signupForm : loginForm}
     <div class="center mt"><button class="btn sm ghost" data-act="set-lang" data-lang="${LANG==='en'?'hi':'en'}">${LANG==='en'?'हिंदी':'English'}</button></div>
   </div>
-  <div class="card"><div class="small muted">${t('tagline')} · ${esc(state.institute.name)}</div></div>
-  <footer class="ver">${t('version')} ${APP_VERSION}</footer></main>`;
+  <div class="card"><div class="small muted center">${t('tagline')} · ${esc(state.institute.name)}</div></div>
+  ${footer}</main>`;
 }
 
 /* ---------- shell ---------- */
@@ -1819,6 +2157,7 @@ function renderRoute(){
     case 'notices': return viewNotices();
     case 'materials': return viewMaterials();
     case 'accounts': return viewAccounts();
+    case 'approvals': return viewApprovals();
     case 'settings': return viewSettings();
     case 'share': return viewShare();
     case 'profile': return viewProfile();
@@ -1837,7 +2176,10 @@ function render(){
     <header class="top">
       <div class="logo">U</div>
       <div class="grow"><div class="ttl">${esc(state.institute.name || t('appName'))}</div>
-        <div class="sub">${esc(t('appSub'))} · ${t(currentUser.role==='Admin'?'roleAdmin':currentUser.role==='Teacher'?'roleTeacher':'roleStudent')}</div></div>
+        <div class="row" style="gap:6px">
+          <div class="sub">${t(currentUser.role==='Admin'?'roleAdmin':currentUser.role==='Teacher'?'roleTeacher':'roleStudent')}</div>
+          ${syncOn()?`<span class="syncchip" id="syncChip">${t('synced')}</span>`:''}
+        </div></div>
       <button class="icobtn" data-act="set-lang" data-lang="${LANG==='en'?'hi':'en'}">${LANG==='en'?'हिं':'EN'}</button>
       <button class="icobtn" data-act="go" data-route="profile">${esc(initials(currentUser.name))}</button>
     </header>
@@ -1865,12 +2207,26 @@ function afterRender(){
       if(left <= 0) submitTest(testId, true);
     }, 1000);
   }
+  if(syncOn()) syncUI(lastSyncUI);
   const qb = $('qrBox');
   if(qb) renderQr(qb, appUrl(), 210);
   const su = $('storeUsage');
   if(su) storageUsage().then(u=>{ su.textContent = t('storageNow') + ': ' + u.count + ' ' + t('files').toLowerCase() + ' · ' + fmtSize(u.total); }).catch(()=>{});
   const q = $('studentSearch');
   if(q && window.__studentQuery) { q.value = window.__studentQuery; }
+}
+
+/* ---------- sync chip ---------- */
+let lastSyncUI = 'ok';
+function syncUI(state, msg){
+  lastSyncUI = state || 'ok';
+  window.__syncMsg = msg || '';
+  const el = $('syncChip');
+  if(!el) return;
+  const label = { ok:'✓ '+t('synced'), busy:'⟳ '+t('syncing'), err:'! '+t('syncError'), off:'○ '+t('offlineMode') };
+  el.className = 'syncchip ' + (state === 'busy' ? 'busy' : state === 'err' ? 'err' : state === 'ok' ? 'ok' : '');
+  el.textContent = label[state] || label.ok;
+  if(msg) el.title = msg;
 }
 
 /* ---------- QR ---------- */
@@ -1926,6 +2282,36 @@ function submitTest(testId, auto){
   toast(auto ? t('autoSubmit') : t('attemptSaved'));
 }
 
+/* ---------- cloud setup guide ---------- */
+const SETUP_SQL = `create table if not exists utkarsh_state (
+  code text primary key,
+  payload jsonb not null,
+  updated_at bigint not null
+);
+alter table utkarsh_state enable row level security;
+create policy utk_read   on utkarsh_state for select using (true);
+create policy utk_write  on utkarsh_state for insert with check (true);
+create policy utk_update on utkarsh_state for update using (true);`;
+
+function showSetupGuide(){
+  const url = state.sync.url || '';
+  const has = syncOn();
+  openModal(t('guideTitle'), `
+    <ol class="small" style="padding-left:18px;line-height:1.9">
+      <li>Open <b>supabase.com</b> → sign in → <b>New project</b> (free plan). Keep the database password somewhere safe.</li>
+      <li>Left menu → <b>SQL Editor</b> → New query → paste the SQL below → <b>Run</b>.</li>
+      <li>Project Settings → <b>API</b> → copy the <b>Project URL</b> and the <b>anon public</b> key.</li>
+      <li>Paste both in the boxes above, keep the institute code, then <b>Save and connect</b>.</li>
+      <li>Storage → <b>New bucket</b> → name <b>utkarsh-files</b> → Public <b>on</b> (for file uploads).</li>
+    </ol>
+    <div class="row" style="justify-content:space-between;margin:10px 0 6px">
+      <b class="small">SQL to run</b>
+      <button class="btn sm ghost" data-act="copy-sql">${t('copySql')}</button>
+    </div>
+    <div class="guide">${esc(SETUP_SQL)}</div>
+    <p class="small muted mt">${has ? t('connected') : t('notConnected')}</p>`, null);
+}
+
 /* ---------- data tools ---------- */
 function exportBackup(){
   const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
@@ -1963,6 +2349,8 @@ document.addEventListener('click', (e)=>{
   /* language + nav */
   if(act === 'set-lang'){ setLang(el.dataset.lang); state.settings.lang = LANG; save(); render(); return; }
   if(act === 'go'){ go(el.dataset.route); return; }
+  if(act === 'go-attendance'){ if(el.dataset.cls) window.__attCls = el.dataset.cls; go('attendance'); return; }
+  if(act === 'go-share'){ go('share'); return; }
   if(act === 'logout'){ clearSession(); currentUser = null; window.__route = 'home'; render(); return; }
 
   /* auth */
@@ -1979,6 +2367,31 @@ document.addEventListener('click', (e)=>{
     loadDemo();
     currentUser = byId('users', u.id); updateSession(); window.__route = 'home'; render();
     toast(t('demoCreds'));
+    return;
+  }
+  if(act === 'auth-tab'){
+    window.__authTab = el.dataset.tab;
+    window.__signupDone = null;
+    render();
+    return;
+  }
+  if(act === 'signup'){
+    const name = val('suName'), username = val('suUser'), pass = $('suPass').value;
+    const role = val('suRole'), phone = val('suPhone');
+    const errEl = $('suErr');
+    const code = state.settings.signupCode || '';
+    if(!name || !username || pass.length < 6){ errEl.textContent = t('errFields'); return; }
+    if(coll('users').some(u=>norm(u.username)===norm(username))){ errEl.textContent = t('errUserTaken'); return; }
+    if(code && norm(val('suCode')||'') !== norm(code)){ errEl.textContent = t('codeWrong'); return; }
+    const cls = role === 'Student' && $('suCls') ? $('suCls').value : '';
+    const u = insert('users', {
+      name, username, hash: hashPass(pass), role, phone, cls,
+      studentId:'', active:true, status:'pending',
+      requestedBy: t('selfSignup'), requestedAt: new Date().toISOString(), signup:true
+    });
+    window.__signupDone = { name:u.name, username:u.username, role:u.role };
+    window.__authTab = 'login';
+    render();
     return;
   }
   if(act === 'login'){
@@ -2109,7 +2522,10 @@ document.addEventListener('click', (e)=>{
   /* approvals + accounts */
   if(act === 'approve-user'){
     if(!isAdmin()) return;
-    patch('users', id, { status:'active' });
+    const u = byId('users', id);
+    const sel = document.getElementById('link_' + id);
+    const link = sel && sel.value ? sel.value : '';
+    patch('users', id, { status:'active', studentId: link || (u ? u.studentId : '') });
     toast(t('approved')); render(); return;
   }
   if(act === 'reject-user'){
@@ -2158,6 +2574,7 @@ document.addEventListener('click', (e)=>{
     state.institute.address = val('stAddr');
     state.institute.upiId = val('stUpi');
     state.institute.upiName = val('stUpiName') || state.institute.name;
+    state.settings.signupCode = val('stSignupCode');
     const cls = val('stClasses').split(',').map(x=>x.trim()).filter(Boolean);
     if(cls.length) state.settings.classes = cls;
     save(); toast(t('saved')); render(); return;
@@ -2168,10 +2585,35 @@ document.addEventListener('click', (e)=>{
     state.sync.code = val('syCode') || 'utkarsh';
     save();
     if(!syncOn()){ toast(t('notConnected')); render(); return; }
-    syncNow(false).then(()=>render());
+    syncUI('busy');
+    pullAdopt().then(r=>{
+      startAutoSync();
+      if(r === 'adopted'){ toast(t('conflictNote')); render(); return; }
+      pushOnly().then(()=>{ toast(t('syncDone')); render(); });
+    });
     return;
   }
-  if(act === 'sync-now'){ syncNow(false).then(()=>render()); return; }
+  if(act === 'sync-now'){
+    syncUI('busy');
+    pullAdopt().then(r=>{
+      if(r === 'adopted'){ toast(t('conflictNote')); render(); return; }
+      pushOnly().then(()=>{ toast(t('syncDone')); render(); });
+    });
+    return;
+  }
+  if(act === 'test-connection'){
+    syncUI('busy');
+    cloudPull().then(rows=>{
+      syncUI('ok');
+      toast(rows ? t('connectionOk') : t('connectionOk'));
+    }).catch(e=>{
+      syncUI('err', e.message);
+      toast(t('connectionFail') + ' (' + e.message + ')');
+    });
+    return;
+  }
+  if(act === 'setup-guide'){ showSetupGuide(); return; }
+  if(act === 'copy-sql'){ copyText(SETUP_SQL); toast(t('sqlReady')); return; }
   if(act === 'export'){ exportBackup(); return; }
   if(act === 'demo'){
     if(!confirm(t('demoData') + '?')) return;
@@ -2252,6 +2694,27 @@ document.addEventListener('click', (e)=>{
 document.addEventListener('change', (e)=>{
   if(e.target && e.target.id === 'importFile' && e.target.files[0]){
     importBackup(e.target.files[0]);
+    return;
+  }
+  if(e.target && e.target.id === 'suRole'){
+    const wrap = document.getElementById('suClsWrap');
+    if(wrap) wrap.classList.toggle('hidden', e.target.value !== 'Student');
+    return;
+  }
+  if(e.target && e.target.id === 'autoSyncToggle'){
+    state.sync.auto = e.target.checked;
+    save(); startAutoSync();
+    if(!state.sync.auto){ syncUI('off'); }
+    else if(syncOn()){ syncUI('busy'); pullAdopt().then(()=>render()); }
+    toast(state.sync.auto ? t('autoSync') + ' ✓' : t('autoSync') + ' ✕');
+    render();
+    return;
+  }
+  if(e.target && e.target.id === 'syncInterval'){
+    state.sync.interval = Number(e.target.value) || 45;
+    save(); startAutoSync();
+    toast(t('syncEvery') + ' ' + state.sync.interval + ' ' + t('seconds'));
+    return;
   }
 });
 
@@ -2272,7 +2735,15 @@ function boot(){
     if(match){ patch('users', currentUser.id, { studentId: match.id }); currentUser = byId('users', currentUser.id); }
   }
   render();
-  if(syncOn()) syncNow(true).then(()=>render());
+  if(syncOn()){
+    pullAdopt().then(r=>{ if(r === 'adopted'){ toast(t('conflictNote')); render(); } });
+    startAutoSync();
+  }
+  window.addEventListener('online', ()=>{ if(syncEnabled()){ syncUI('busy'); pushOnly(); } });
+  window.addEventListener('offline', ()=>{ if(syncOn()) syncUI('off'); });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible' && syncEnabled()) pullAdopt().then(r=>{ if(r === 'adopted') render(); });
+  });
 }
 document.addEventListener('DOMContentLoaded', boot);
 
