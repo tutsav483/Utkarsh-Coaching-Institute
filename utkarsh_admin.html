@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utkarsh Coaching Institute — Admin</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --ink:#e8ebf0; --muted:#9aa3b2; --accent:#4f8cff; --ok:#2fbf71;
+    --warn:#e8b23a; --bad:#e8564f; --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:44px;
+  }
+  h1,h2,h3{margin:0 0 12px; font-weight:600; letter-spacing:-.01em}
+  h1{font-size:20px} h2{font-size:17px} h3{font-size:15px}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px; margin:0 auto; padding:16px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end}
+  .row > *{flex:1 1 150px}
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:.04em}
+  input,select,button,textarea{
+    font:inherit; color:var(--ink); background:var(--panel2);
+    border:1px solid var(--line); border-radius:8px; padding:9px 11px; width:100%;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent); outline-offset:-1px}
+  button{cursor:pointer; background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  button:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent; color:var(--ink); border-color:var(--line); font-weight:500}
+  button.sm{padding:6px 10px; font-size:13px; width:auto}
+  button:disabled{opacity:.5; cursor:not-allowed}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
+  th{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; font-weight:600}
+  .scroll{overflow-x:auto; margin:0 -4px}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px}
+  .tabs button{flex:0 0 auto; width:auto; background:transparent; color:var(--muted); border-color:var(--line); font-weight:500}
+  .tabs button.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  .muted{color:var(--muted); font-size:13px}
+  .pill{display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; font-weight:600}
+  .pill.ok{background:rgba(47,191,113,.15); color:var(--ok)}
+  .pill.bad{background:rgba(232,86,79,.15); color:var(--bad)}
+  .pill.warn{background:rgba(232,178,58,.15); color:var(--warn)}
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:56px; z-index:50;
+    background:var(--panel2); border:1px solid var(--line); border-left:4px solid var(--accent);
+    padding:10px 14px; border-radius:8px; max-width:92vw; box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .toast.err{border-left-color:var(--bad)}
+  .toast.ok{border-left-color:var(--ok)}
+  .stamp{
+    position:fixed; left:0; right:0; bottom:0; height:32px; display:flex; align-items:center;
+    justify-content:center; gap:8px; font-size:11px; color:var(--muted);
+    background:var(--panel); border-top:1px solid var(--line);
+  }
+  .empty{padding:18px; text-align:center; color:var(--muted)}
+  .login{max-width:380px; margin:8vh auto}
+  .hdr{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap}
+  .att{display:flex; gap:6px}
+  .att button{width:auto; padding:6px 10px; font-size:13px; background:transparent; color:var(--muted); border-color:var(--line); font-weight:500}
+  .att button.on{background:var(--ok); border-color:var(--ok); color:#06210f; font-weight:700}
+  .att button.on.absent{background:var(--bad); border-color:var(--bad); color:#fff}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="stamp" class="stamp"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+/* ---------------------------------------------------------------
+   CONFIG — replace these two values, nothing else.
+   Project Settings -> API -> Project URL / anon public key
+   --------------------------------------------------------------- */
+const SUPABASE_URL      = 'https://vjllanyjnuuvhvcyktqy.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqbGxhbnlqbnV1dmh2Y3lrdHF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjE5MjUsImV4cCI6MjExMjIzNzkyNX0.3ZNCS6iPU09-JmLPwjpRzgD3AP2Ec-v1o8nrTDtWpiw';
+
+const BUILD = 'admin v1.0 · 2026-12-08 17:50 UTC';
+
+const app   = document.getElementById('app');
+const stamp = document.getElementById('stamp');
+stamp.textContent = BUILD;
+
+const configured = !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
+const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+let session = null;
+let profile = null;
+let view = 'batches';
+let cache = { batches: [], students: [], invoices: [] };
+
+/* ---------------- helpers ---------------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+function toast(msg, kind = '') {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+}
+
+async function q(promise) {
+  const { data, error } = await promise;
+  if (error) { toast(error.message, 'err'); throw error; }
+  return data;
+}
+
+/* ---------------- auth ---------------- */
+async function boot() {
+  if (!configured) return renderSetup();
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  sb.auth.onAuthStateChange((_e, s) => { session = s; });
+  if (!session) return renderLogin();
+  await loadProfile();
+  renderApp();
+}
+
+async function loadProfile() {
+  const rows = await q(sb.from('profiles').select('role, full_name').eq('id', session.user.id));
+  profile = rows?.[0] || { role: 'none', full_name: null };
+}
+
+function renderSetup() {
+  app.innerHTML = `
+    <div class="card login">
+      <h1>Set up first</h1>
+      <p class="muted">Open this file in an editor and replace <code>YOUR_PROJECT_URL</code>
+      and <code>YOUR_ANON_KEY</code> near the top of the script with the values from
+      Supabase → Project Settings → API. Use the <b>anon public</b> key, never the service key.</p>
+    </div>`;
+}
+
+function renderLogin(mode = 'in') {
+  app.innerHTML = `
+    <div class="card login">
+      <h1>Utkarsh Coaching Institute</h1>
+      <p class="muted" style="margin-top:-6px">${mode === 'in' ? 'Staff sign in' : 'Create a staff account'}</p>
+      <div style="margin-bottom:10px">
+        <label for="em">Email</label>
+        <input id="em" type="email" autocomplete="username" placeholder="you@example.com">
+      </div>
+      <div style="margin-bottom:14px">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button id="go">${mode === 'in' ? 'Sign in' : 'Sign up'}</button>
+      <p class="muted" style="margin:14px 0 0">
+        ${mode === 'in' ? 'New here?' : 'Already have an account?'}
+        <a href="#" id="swap">${mode === 'in' ? 'Create an account' : 'Sign in'}</a>
+      </p>
+    </div>`;
+
+  document.getElementById('swap').onclick = e => { e.preventDefault(); renderLogin(mode === 'in' ? 'up' : 'in'); };
+  const submit = async () => {
+    const email = document.getElementById('em').value.trim();
+    const password = document.getElementById('pw').value;
+    if (!email || !password) return toast('Enter email and password', 'err');
+    const btn = document.getElementById('go');
+    btn.disabled = true;
+    try {
+      if (mode === 'in') {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        const { data } = await sb.auth.getSession();
+        session = data.session;
+        await loadProfile();
+        renderApp();
+      } else {
+        const { error } = await sb.auth.signUp({ email, password });
+        if (error) throw error;
+        toast('Account created. Ask an admin to give you the staff role.', 'ok');
+        renderLogin('in');
+      }
+    } catch (e) {
+      toast(e.message || 'Failed', 'err');
+      btn.disabled = false;
+    }
+  };
+  document.getElementById('go').onclick = submit;
+  document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') submit(); };
+}
+
+/* ---------------- shell ---------------- */
+const TABS = [
+  ['batches', 'Batches'],
+  ['students', 'Students'],
+  ['attendance', 'Attendance'],
+  ['fees', 'Fees'],
+];
+
+function renderApp() {
+  const staff = ['admin', 'staff'].includes(profile.role);
+  app.innerHTML = `
+    <div class="hdr">
+      <div>
+        <h1>Utkarsh Coaching Institute</h1>
+        <p class="muted" style="margin:0">
+          ${esc(session.user.email)} ·
+          <span class="pill ${staff ? 'ok' : 'bad'}">${esc(profile.role)}</span>
+        </p>
+      </div>
+      <button class="ghost sm" id="out">Sign out</button>
+    </div>
+    ${staff ? `
+      <div class="tabs">${TABS.map(([k, n]) =>
+        `<button data-tab="${k}" class="${view === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div id="pane"></div>
+    ` : `
+      <div class="card">
+        <h2>No access</h2>
+        <p class="muted">Your account has the role <b>${esc(profile.role)}</b>.
+        An administrator has to change it to <b>staff</b> or <b>admin</b> before you can use this panel.</p>
+      </div>`}`;
+
+  document.getElementById('out').onclick = async () => {
+    await sb.auth.signOut();
+    session = null; profile = null;
+    renderLogin();
+  };
+  if (staff) {
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+      view = b.dataset.tab;
+      renderApp();
+    });
+    renderPane();
+  }
+}
+
+function renderPane() {
+  ({ batches: paneBatches, students: paneStudents, attendance: paneAttendance, fees: paneFees })[view]();
+}
+
+/* ---------------- batches ---------------- */
+async function paneBatches() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>Add a batch</h2>
+    <div class="row">
+      <div><label>Name</label><input id="b-name" placeholder="Class 10 Maths - Morning"></div>
+      <div><label>Subject</label><input id="b-sub" placeholder="Mathematics"></div>
+      <div><label>Faculty</label><input id="b-fac" placeholder="Utkarsh Sir"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Schedule</label><input id="b-sch" placeholder="Mon/Wed/Fri 7:00 AM"></div>
+      <div><label>Start date</label><input id="b-start" type="date"></div>
+      <div><label>Fee (₹)</label><input id="b-fee" type="number" min="0" step="0.01" placeholder="2500"></div>
+    </div>
+    <div style="margin-top:12px"><button id="b-add" style="width:auto">Add batch</button></div>
+  </div>
+  <div class="card"><h2>Batches</h2><div id="b-list" class="empty">Loading…</div></div>`;
+
+  document.getElementById('b-add').onclick = async () => {
+    const name = document.getElementById('b-name').value.trim();
+    if (!name) return toast('Batch name is required', 'err');
+    try {
+      await q(sb.from('batches').insert({
+        name,
+        subject: document.getElementById('b-sub').value.trim() || null,
+        faculty: document.getElementById('b-fac').value.trim() || null,
+        schedule: document.getElementById('b-sch').value.trim() || null,
+        start_date: document.getElementById('b-start').value || null,
+        fee_amount: Number(document.getElementById('b-fee').value || 0),
+      }));
+      toast('Batch added', 'ok');
+      paneBatches();
+    } catch { /* toast already shown */ }
+  };
+
+  try {
+    cache.batches = await q(sb.from('batches')
+      .select('id, name, subject, faculty, schedule, fee_amount, is_active')
+      .order('created_at', { ascending: false }));
+  } catch { return; }
+
+  const list = document.getElementById('b-list');
+  if (!cache.batches.length) { list.textContent = 'No batches yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Name</th><th>Subject</th><th>Faculty</th><th>Schedule</th><th>Fee</th>
+    </tr></thead><tbody>${cache.batches.map(b => `<tr>
+      <td>${esc(b.name)}</td><td>${esc(b.subject || '—')}</td><td>${esc(b.faculty || '—')}</td>
+      <td>${esc(b.schedule || '—')}</td><td>${inr(b.fee_amount)}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------------- students ---------------- */
+async function paneStudents() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>Add a student</h2>
+    <div class="row">
+      <div><label>Full name</label><input id="s-name" placeholder="Aarav Sharma"></div>
+      <div><label>Phone</label><input id="s-phone" placeholder="9876543210"></div>
+      <div><label>School</label><input id="s-school" placeholder="St. Xavier's"></div>
+    </div>
+    <div style="margin-top:12px"><button id="s-add" style="width:auto">Add student</button></div>
+  </div>
+  <div class="card"><h2>Enroll a student in a batch</h2>
+    <div class="row">
+      <div><label>Student</label><select id="e-stu"><option value="">Loading…</option></select></div>
+      <div><label>Batch</label><select id="e-bat"><option value="">Loading…</option></select></div>
+    </div>
+    <div style="margin-top:12px"><button id="e-add" style="width:auto">Enroll</button></div>
+  </div>
+  <div class="card"><h2>Students</h2><div id="s-list" class="empty">Loading…</div></div>`;
+
+  document.getElementById('s-add').onclick = async () => {
+    const full_name = document.getElementById('s-name').value.trim();
+    if (!full_name) return toast('Student name is required', 'err');
+    try {
+      await q(sb.from('students').insert({
+        full_name,
+        phone: document.getElementById('s-phone').value.trim() || null,
+        school: document.getElementById('s-school').value.trim() || null,
+      }));
+      toast('Student added', 'ok');
+      paneStudents();
+    } catch {}
+  };
+
+  document.getElementById('e-add').onclick = async () => {
+    const student_id = document.getElementById('e-stu').value;
+    const batch_id = document.getElementById('e-bat').value;
+    if (!student_id || !batch_id) return toast('Pick a student and a batch', 'err');
+    try {
+      await q(sb.from('enrollments').insert({ student_id, batch_id }));
+      toast('Enrolled', 'ok');
+    } catch (e) {
+      if (String(e.message).includes('duplicate')) toast('Already enrolled in that batch', 'err');
+    }
+  };
+
+  try {
+    [cache.students, cache.batches] = await Promise.all([
+      q(sb.from('students').select('id, full_name, phone, school, is_active')
+        .order('full_name')),
+      q(sb.from('batches').select('id, name').order('name')),
+    ]);
+  } catch { return; }
+
+  document.getElementById('e-stu').innerHTML = cache.students
+    .map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')
+    || '<option value="">No students</option>';
+  document.getElementById('e-bat').innerHTML = cache.batches
+    .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')
+    || '<option value="">No batches</option>';
+
+  const list = document.getElementById('s-list');
+  if (!cache.students.length) { list.textContent = 'No students yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Name</th><th>Phone</th><th>School</th><th>Status</th>
+    </tr></thead><tbody>${cache.students.map(s => `<tr>
+      <td>${esc(s.full_name)}</td><td>${esc(s.phone || '—')}</td><td>${esc(s.school || '—')}</td>
+      <td><span class="pill ${s.is_active ? 'ok' : 'bad'}">${s.is_active ? 'active' : 'inactive'}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------------- attendance ---------------- */
+async function paneAttendance() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card">
+      <h2>Mark attendance</h2>
+      <div class="row">
+        <div><label>Batch</label><select id="a-bat"><option value="">Loading…</option></select></div>
+        <div><label>Date</label><input id="a-date" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+      </div>
+    </div>
+    <div class="card"><h2>Students</h2><div id="a-list" class="empty">Pick a batch.</div>
+      <div style="margin-top:12px"><button id="a-save" style="width:auto" disabled>Save attendance</button></div>
+    </div>`;
+
+  try {
+    cache.batches = await q(sb.from('batches').select('id, name').order('name'));
+  } catch { return; }
+
+  const sel = document.getElementById('a-bat');
+  sel.innerHTML = cache.batches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')
+    || '<option value="">No batches</option>';
+  sel.onchange = loadRoster;
+  document.getElementById('a-date').onchange = loadRoster;
+  document.getElementById('a-save').onclick = saveAttendance;
+
+  let roster = [];
+
+  async function loadRoster() {
+    const batch_id = sel.value;
+    const date = document.getElementById('a-date').value;
+    const list = document.getElementById('a-list');
+    const saveBtn = document.getElementById('a-save');
+    if (!batch_id || !date) return;
+    list.className = 'empty';
+    list.textContent = 'Loading…';
+    try {
+      const enr = await q(sb.from('enrollments')
+        .select('student_id, students(full_name)')
+        .eq('batch_id', batch_id).eq('is_active', true));
+      const existing = await q(sb.from('attendance')
+        .select('student_id, status')
+        .eq('batch_id', batch_id).eq('session_date', date));
+      const marked = Object.fromEntries(existing.map(r => [r.student_id, r.status]));
+      roster = enr.map(e => ({
+        student_id: e.student_id,
+        name: e.students?.full_name || '(unnamed)',
+        status: marked[e.student_id] || 'present',
+      }));
+    } catch { return; }
+
+    if (!roster.length) {
+      list.className = 'empty';
+      list.textContent = 'Nobody is enrolled in this batch yet.';
+      saveBtn.disabled = true;
+      return;
+    }
+    list.className = 'scroll';
+    list.innerHTML = `<table><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>
+      ${roster.map((r, i) => `<tr>
+        <td>${esc(r.name)}</td>
+        <td><div class="att">
+          <button data-i="${i}" data-s="present" class="${r.status === 'present' ? 'on' : ''}">Present</button>
+          <button data-i="${i}" data-s="absent" class="${r.status === 'absent' ? 'on absent' : ''}">Absent</button>
+        </div></td>
+      </tr>`).join('')}</tbody></table>`;
+
+    list.querySelectorAll('.att button').forEach(btn => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.i);
+        roster[i].status = btn.dataset.s;
+        const cell = btn.parentElement;
+        cell.querySelectorAll('button').forEach(b => {
+          b.className = b.dataset.s === 'present'
+            ? (roster[i].status === 'present' ? 'on' : '')
+            : (roster[i].status === 'absent' ? 'on absent' : '');
+        });
+      };
+    });
+    saveBtn.disabled = false;
+  }
+
+  async function saveAttendance() {
+    const batch_id = sel.value;
+    const date = document.getElementById('a-date').value;
+    if (!batch_id || !date || !roster.length) return;
+    const rows = roster.map(r => ({
+      student_id: r.student_id, batch_id, session_date: date,
+      status: r.status, marked_by: session.user.id,
+    }));
+    try {
+      await q(sb.from('attendance').upsert(rows, { onConflict: 'student_id,batch_id,session_date' }));
+      toast(`Saved ${rows.length} record${rows.length > 1 ? 's' : ''}`, 'ok');
+    } catch {}
+  }
+
+  if (sel.value) loadRoster();
+}
+
+/* ---------------- fees ---------------- */
+async function paneFees() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>Create an invoice</h2>
+    <div class="row">
+      <div><label>Student</label><select id="f-stu"><option value="">Loading…</option></select></div>
+      <div><label>Period start</label><input id="f-ps" type="date"></div>
+      <div><label>Period end</label><input id="f-pe" type="date"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Amount due (₹)</label><input id="f-amt" type="number" min="0" step="0.01" placeholder="2500"></div>
+      <div><label>Due date</label><input id="f-due" type="date"></div>
+    </div>
+    <div style="margin-top:12px"><button id="f-add" style="width:auto">Create invoice</button></div>
+  </div>
+  <div class="card"><h2>Invoices</h2><div id="f-list" class="empty">Loading…</div></div>`;
+
+  try {
+    cache.students = await q(sb.from('students').select('id, full_name').order('full_name'));
+  } catch { return; }
+
+  document.getElementById('f-stu').innerHTML = cache.students
+    .map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')
+    || '<option value="">No students</option>';
+
+  document.getElementById('f-add').onclick = async () => {
+    const student_id = document.getElementById('f-stu').value;
+    const ps = document.getElementById('f-ps').value;
+    const pe = document.getElementById('f-pe').value;
+    const due = document.getElementById('f-due').value;
+    const amt = Number(document.getElementById('f-amt').value || 0);
+    if (!student_id || !ps || !pe || !due) return toast('Fill student, period and due date', 'err');
+    if (amt <= 0) return toast('Amount must be more than zero', 'err');
+    try {
+      await q(sb.from('fee_invoices').insert({
+        student_id, period_start: ps, period_end: pe, amount_due: amt, due_date: due,
+      }));
+      toast('Invoice created', 'ok');
+      paneFees();
+    } catch {}
+  };
+
+  let rows;
+  try {
+    rows = await q(sb.from('fee_invoices')
+      .select('id, period_start, period_end, amount_due, due_date, status, students(full_name)')
+      .order('due_date', { ascending: false }).limit(100));
+  } catch { return; }
+
+  const list = document.getElementById('f-list');
+  if (!rows.length) { list.textContent = 'No invoices yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Student</th><th>Period</th><th>Due</th><th>Amount</th><th>Status</th><th></th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${esc(r.students?.full_name || '—')}</td>
+      <td>${esc(r.period_start)} → ${esc(r.period_end)}</td>
+      <td>${esc(r.due_date)}</td>
+      <td>${inr(r.amount_due)}</td>
+      <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
+      <td><button class="ghost sm" data-pay="${r.id}" data-due="${r.amount_due}">Record payment</button></td>
+    </tr>`).join('')}</tbody></table>`;
+
+  list.querySelectorAll('[data-pay]').forEach(btn => {
+    btn.onclick = async () => {
+      const invoice_id = btn.dataset.pay;
+      const amount = Number(prompt('Amount received (₹):', btn.dataset.due));
+      if (!amount || amount <= 0) return;
+      try {
+        await q(sb.from('payments').insert({
+          invoice_id, amount, paid_on: new Date().toISOString().slice(0,10), method: 'upi',
+        }));
+        const pays = await q(sb.from('payments').select('amount').eq('invoice_id', invoice_id));
+        const paid = pays.reduce((a, p) => a + Number(p.amount), 0);
+        const due = Number(btn.dataset.due);
+        const status = paid >= due ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
+        await q(sb.from('fee_invoices').update({ status }).eq('id', invoice_id));
+        toast(`Payment recorded · ${inr(paid)} of ${inr(due)}`, 'ok');
+        paneFees();
+      } catch {}
+    };
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
