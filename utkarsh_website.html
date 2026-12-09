@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTKARSH Coaching Institute — Class 6 to 12 · CBSE &amp; CGBSE · Navodaya</title>
+<meta name="description" content="UTKARSH Coaching Institute: Classes 6 to 12, CBSE and CGBSE, Navodaya entrance preparation, online tests and results.">
+<style>
+  :root{
+    --bg:#ffffff; --soft:#f2f6fc; --line:#dde6f3; --ink:#0e1b2e; --muted:#5a6b84;
+    --blue:#1f6feb; --blue-dk:#0b4bc4; --gold:#c98a12;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 30px rgba(16,24,40,.07);
+    --r:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+       color:var(--ink); background:var(--bg)}
+  a{color:var(--blue); text-decoration:none}
+  h1,h2,h3{line-height:1.25; letter-spacing:-.02em}
+  h1{font-size:clamp(30px,5vw,50px); font-weight:800}
+  h2{font-size:clamp(22px,3vw,32px); font-weight:700; margin-bottom:6px}
+  h3{font-size:17px; font-weight:700}
+  .hi{font-size:15px; color:var(--muted); margin-top:2px}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+  section{padding:64px 0}
+  .alt{background:var(--soft)}
+  .kicker{display:inline-block; font-size:12px; font-weight:800; letter-spacing:.12em;
+          text-transform:uppercase; color:var(--blue); background:#e8f1ff;
+          padding:5px 12px; border-radius:99px; margin-bottom:14px}
+
+  /* nav */
+  nav{position:sticky; top:0; z-index:40; background:rgba(255,255,255,.94);
+      backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1120px; margin:0 auto; padding:12px 20px; display:flex;
+          align-items:center; justify-content:space-between; gap:16px}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; color:var(--ink)}
+  .mark{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; color:#fff;
+        font-weight:800; font-size:15px;
+        background:linear-gradient(150deg,var(--blue),var(--blue-dk));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(31,111,235,.35)}
+  .links{display:flex; gap:20px; flex-wrap:wrap; font-size:14px; font-weight:600}
+  .links a{color:var(--muted)}
+  .links a:hover{color:var(--blue)}
+  .btn{display:inline-block; padding:12px 22px; border-radius:10px; font-weight:700; font-size:15px;
+       background:linear-gradient(150deg,var(--blue),var(--blue-dk)); color:#fff;
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px rgba(31,111,235,.28);
+       border:0; cursor:pointer}
+  .btn.ghost{background:#fff; color:var(--blue); border:1.5px solid var(--line); box-shadow:none}
+
+  /* hero */
+  .hero{padding:76px 0 60px; background:
+      radial-gradient(900px 380px at 88% -8%, #e2edff 0%, transparent 60%),
+      radial-gradient(700px 320px at 6% 108%, #eaf2ff 0%, transparent 60%), #fff}
+  .hero p.lead{font-size:18px; color:var(--muted); max-width:620px; margin:16px 0 26px}
+  .cta{display:flex; gap:12px; flex-wrap:wrap}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:26px}
+  .chip{font-size:13px; font-weight:600; color:var(--blue-dk); background:#e8f1ff;
+        border:1px solid #cfe0ff; padding:6px 12px; border-radius:99px}
+
+  /* stats */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:34px}
+  .stat{background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:18px; box-shadow:var(--shadow)}
+  .stat b{display:block; font-size:26px; color:var(--blue)}
+  .stat span{font-size:13px; color:var(--muted)}
+
+  /* cards */
+  .grid{display:grid; gap:16px; margin-top:26px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g7{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:20px;
+        box-shadow:var(--shadow); transition:transform .15s, box-shadow .15s}
+  .card:hover{transform:translateY(-3px); box-shadow:0 14px 34px rgba(16,24,40,.10)}
+  .card p{font-size:14px; color:var(--muted); margin-top:6px}
+  .ic{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; margin-bottom:12px;
+      background:linear-gradient(150deg,#e8f1ff,#c9dcff); color:var(--blue-dk);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 6px rgba(31,111,235,.18)}
+  .cls{display:flex; align-items:center; justify-content:space-between}
+  .cls b{font-size:19px}
+
+  /* tables */
+  table{width:100%; border-collapse:collapse; margin-top:22px; background:#fff;
+        border:1px solid var(--line); border-radius:var(--r); overflow:hidden; font-size:14px}
+  th,td{padding:12px 14px; text-align:left; border-bottom:1px solid var(--line)}
+  th{background:var(--soft); font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
+  td:first-child{font-weight:600}
+  tr:last-child td{border-bottom:0}
+  .yes{color:#0f8a4d; font-weight:800}
+  .no{color:#c2ccdb}
+
+  /* form */
+  form{display:grid; gap:14px; margin-top:22px; max-width:640px}
+  .f2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  label{display:block; font-size:12px; font-weight:700; letter-spacing:.06em;
+        text-transform:uppercase; color:var(--muted); margin-bottom:6px}
+  input,select,textarea{width:100%; padding:12px 14px; border:1.5px solid var(--line);
+        border-radius:10px; font:inherit; background:#fff; color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--blue);
+        box-shadow:0 0 0 4px rgba(31,111,235,.12)}
+  .msg{font-size:14px; padding:12px 14px; border-radius:10px; display:none}
+  .msg.ok{display:block; background:#e9f8ef; color:#0f6b3d; border:1px solid #bfe9d1}
+  .msg.err{display:block; background:#fdeceb; color:#a3241d; border:1px solid #f6c9c6}
+
+  footer{background:#0b1524; color:#a9b8cc; padding:40px 0; font-size:14px}
+  footer a{color:#dbe7f7}
+  .foot{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap}
+
+  @media (max-width:900px){
+    .g3,.g4{grid-template-columns:1fr 1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .links{display:none}
+  }
+  @media (max-width:600px){
+    .g3,.g4,.f2{grid-template-columns:1fr}
+    section{padding:44px 0}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="logo"><span class="mark">U</span> UTKARSH</div>
+    <div class="links">
+      <a href="#about">About</a>
+      <a href="#courses">Courses</a>
+      <a href="#boards">Boards</a>
+      <a href="#navodaya">Navodaya</a>
+      <a href="#tests">Tests</a>
+      <a href="#results">Results</a>
+      <a href="#faculty">Faculty</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="btn" href="#admission">Admission Enquiry</a>
+  </div>
+</nav>
+
+<!-- HOME / HERO -->
+<header class="hero" id="home">
+  <div class="wrap">
+    <span class="kicker">Class 6 – 12 · CBSE &amp; CGBSE</span>
+    <h1>Serious preparation,<br>right from Class 6.</h1>
+    <p class="hi">कक्षा 6 से 12 तक — सीबीएसई, सीजीबीएसई और नवोदय प्रवेश की तैयारी।</p>
+    <p class="lead">Small batches, weekly tests and honest progress reports — so parents know exactly
+      where their child stands, and students know exactly what to fix.</p>
+    <div class="cta">
+      <a class="btn" href="#admission">Book a free demo class</a>
+      <a class="btn ghost" href="#courses">See all courses</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Navodaya Entrance</span>
+      <span class="chip">Online Test Series</span>
+      <span class="chip">Doubt Clearing</span>
+      <span class="chip">Hindi &amp; English medium</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>6–12</b><span>Classes covered</span></div>
+      <div class="stat"><b>CBSE</b><span>&amp; CGBSE boards</span></div>
+      <div class="stat"><b>Weekly</b><span>Tests &amp; reports</span></div>
+      <div class="stat"><b>24×7</b><span>Notes &amp; PDFs online</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <span class="kicker">About</span>
+    <h2>About UTKARSH</h2>
+    <p class="hi">उत्कर्ष के बारे में</p>
+    <p style="max-width:720px; margin-top:14px; color:var(--muted)">
+      UTKARSH Coaching Institute prepares students of Class 6 to 12 for board examinations and
+      competitive entrance tests. Teaching is in small batches, every chapter ends with a test,
+      and every test ends with a written report the parents can actually read.
+    </p>
+    <div class="grid g3">
+      <div class="card"><div class="ic">🎯</div><h3>Concept first</h3>
+        <p>Every topic is taught from the basics before shortcuts — so marks hold up in Class 12 and beyond.</p></div>
+      <div class="card"><div class="ic">📊</div><h3>Measured progress</h3>
+        <p>Attendance, test scores and homework in one place, visible to student, teacher and parent.</p></div>
+      <div class="card"><div class="ic">🤝</div><h3>Parents included</h3>
+        <p>Parents get their own login — fees, attendance and results without asking anyone.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section class="alt" id="courses">
+  <div class="wrap">
+    <span class="kicker">Courses</span>
+    <h2>Courses — Class 6 to 12</h2>
+    <p class="hi">कक्षा 6 से 12 तक के कोर्स</p>
+    <div class="grid g7">
+      <div class="card"><div class="cls"><b>Class 6</b><span class="ic" style="margin:0">6</span></div>
+        <p>Foundation — Maths, Science, English</p></div>
+      <div class="card"><div class="cls"><b>Class 7</b><span class="ic" style="margin:0">7</span></div>
+        <p>Foundation — Maths, Science, English</p></div>
+      <div class="card"><div class="cls"><b>Class 8</b><span class="ic" style="margin:0">8</span></div>
+        <p>Foundation + Navodaya groundwork</p></div>
+      <div class="card"><div class="cls"><b>Class 9</b><span class="ic" style="margin:0">9</span></div>
+        <p>Board pattern begins — all subjects</p></div>
+      <div class="card"><div class="cls"><b>Class 10</b><span class="ic" style="margin:0">10</span></div>
+        <p>Board focus — CBSE &amp; CGBSE</p></div>
+      <div class="card"><div class="cls"><b>Class 11</b><span class="ic" style="margin:0">11</span></div>
+        <p>Science &amp; Commerce streams</p></div>
+      <div class="card"><div class="cls"><b>Class 12</b><span class="ic" style="margin:0">12</span></div>
+        <p>Board + entrance preparation</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOARDS -->
+<section id="boards">
+  <div class="wrap">
+    <span class="kicker">Boards</span>
+    <h2>CBSE &amp; CGBSE preparation</h2>
+    <p class="hi">सीबीएसई और सीजीबीएसई की तैयारी</p>
+    <div class="grid g3">
+      <div class="card"><div class="ic">📘</div><h3>CBSE</h3>
+        <p>NCERT syllabus, chapter-wise tests and previous-year papers.</p></div>
+      <div class="card"><div class="ic">📗</div><h3>CGBSE</h3>
+        <p>Chhattisgarh board pattern, Hindi and English medium, model papers.</p></div>
+      <div class="card"><div class="ic">📝</div><h3>Both together</h3>
+        <p>Students can prepare for both boards where the syllabus overlaps.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- NAVODAYA -->
+<section class="alt" id="navodaya">
+  <div class="wrap">
+    <span class="kicker">Special</span>
+    <h2>Navodaya Entrance Preparation</h2>
+    <p class="hi">नवोदय प्रवेश परीक्षा की तैयारी</p>
+    <div class="grid g3">
+      <div class="card"><div class="ic">🧠</div><h3>Mental ability</h3>
+        <p>Reasoning and figure-based questions practised daily, not in a last-month rush.</p></div>
+      <div class="card"><div class="ic">🔢</div><h3>Arithmetic speed</h3>
+        <p>Timed drills so the 100-question paper stops being a speed problem.</p></div>
+      <div class="card"><div class="ic">🌐</div><h3>Language</h3>
+        <p>Hindi and English comprehension, taught in the medium the child is comfortable with.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTS -->
+<section id="tests">
+  <div class="wrap">
+    <span class="kicker">Tests</span>
+    <h2>Online Tests</h2>
+    <p class="hi">ऑनलाइन टेस्ट</p>
+    <p style="max-width:680px; margin-top:14px; color:var(--muted)">
+      Tests are set by the teacher for a batch, attempted online or on paper, and marked the same
+      week. Scores appear instantly in the student's dashboard and in the parent's login.
+    </p>
+    <div class="grid g3">
+      <div class="card"><div class="ic">⏱️</div><h3>Timed practice</h3>
+        <p>Chapter tests and full-length papers with a visible countdown.</p></div>
+      <div class="card"><div class="ic">📄</div><h3>Paper or online</h3>
+        <p>Answer sheets can be uploaded as photos; question papers go out as PDFs.</p></div>
+      <div class="card"><div class="ic">📈</div><h3>Trend, not one score</h3>
+        <p>Progress across tests, so one bad paper doesn't define the student.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="alt" id="results">
+  <div class="wrap">
+    <span class="kicker">Results</span>
+    <h2>Results &amp; Achievements</h2>
+    <p class="hi">परिणाम और उपलब्धियाँ</p>
+    <p style="margin-top:14px; color:var(--muted)">
+      Board and entrance results of our students. <em>(Replace these with your real numbers.)</em>
+    </p>
+    <div class="stats">
+      <div class="stat"><b>98%</b><span>Class 10 pass rate</span></div>
+      <div class="stat"><b>96%</b><span>Class 12 pass rate</span></div>
+      <div class="stat"><b>17</b><span>Navodaya selections</span></div>
+      <div class="stat"><b>90+</b><span>Students scoring above 90%</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FACULTY -->
+<section id="faculty">
+  <div class="wrap">
+    <span class="kicker">Faculty</span>
+    <h2>Our Faculty</h2>
+    <p class="hi">हमारे शिक्षक</p>
+    <div class="grid g4">
+      <div class="card"><div class="ic">👤</div><h3>Utkarsh Sir</h3><p>Mathematics · Class 9–12</p></div>
+      <div class="card"><div class="ic">👤</div><h3>Faculty 2</h3><p>Physics · Class 11–12</p></div>
+      <div class="card"><div class="ic">👤</div><h3>Faculty 3</h3><p>Science · Class 6–10</p></div>
+      <div class="card"><div class="ic">👤</div><h3>Faculty 4</h3><p>English &amp; Hindi · All classes</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="alt" id="features">
+  <div class="wrap">
+    <span class="kicker">App features</span>
+    <h2>What each login can do</h2>
+    <p class="hi">हर लॉगिन क्या कर सकता है</p>
+    <table>
+      <thead><tr><th>Feature</th><th>Student</th><th>Teacher</th><th>Admin</th></tr></thead>
+      <tbody>
+        <tr><td>Study materials</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Online tests</td><td class="yes">✓</td><td>Create</td><td>Manage</td></tr>
+        <tr><td>Attendance</td><td>View</td><td>Mark</td><td>Manage</td></tr>
+        <tr><td>Results</td><td>View</td><td>Upload</td><td>Manage</td></tr>
+        <tr><td>Homework</td><td>Submit</td><td>Assign</td><td>Monitor</td></tr>
+        <tr><td>Notifications</td><td>Receive</td><td>Send</td><td>Send</td></tr>
+        <tr><td>Student records</td><td class="no">—</td><td>Limited</td><td class="yes">Full</td></tr>
+        <tr><td>Fee records</td><td>View</td><td class="no">—</td><td>Manage</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADMISSION -->
+<section id="admission">
+  <div class="wrap">
+    <span class="kicker">Admission</span>
+    <h2>Admission Enquiry</h2>
+    <p class="hi">प्रवेश के लिए पूछताछ</p>
+    <p style="margin-top:10px; color:var(--muted)">Fill this and we will call you back the same day.</p>
+    <form id="enq">
+      <div class="f2">
+        <div><label for="q-name">Student name</label><input id="q-name" required placeholder="Full name"></div>
+        <div><label for="q-phone">Phone</label><input id="q-phone" required inputmode="tel" placeholder="9876543210"></div>
+      </div>
+      <div class="f2">
+        <div><label for="q-class">Class</label>
+          <select id="q-class">
+            <option>Class 6</option><option>Class 7</option><option>Class 8</option>
+            <option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option>
+          </select></div>
+        <div><label for="q-board">Board</label>
+          <select id="q-board"><option>CBSE</option><option>CGBSE</option><option>Navodaya</option></select></div>
+      </div>
+      <div><label for="q-msg">Message (optional)</label>
+        <textarea id="q-msg" rows="3" placeholder="Anything we should know?"></textarea></div>
+      <div><button class="btn" id="q-go" type="submit">Send enquiry</button></div>
+      <div class="msg" id="q-msg-box"></div>
+    </form>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="alt" id="contact">
+  <div class="wrap">
+    <span class="kicker">Contact</span>
+    <h2>Contact Us</h2>
+    <p class="hi">संपर्क करें</p>
+    <div class="grid g3">
+      <div class="card"><div class="ic">📍</div><h3>Address</h3><p>Your institute address, city, state</p></div>
+      <div class="card"><div class="ic">📞</div><h3>Phone</h3><p>+91 00000 00000</p></div>
+      <div class="card"><div class="ic">🕘</div><h3>Timings</h3><p>Mon–Sat · 7:00 AM – 8:00 PM</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="logo" style="color:#fff"><span class="mark">U</span> UTKARSH</div>
+      <p style="margin-top:10px">Class 6–12 · CBSE &amp; CGBSE · Navodaya</p>
+    </div>
+    <div>
+      <p><a href="utkarsh_app.html">Student / Teacher / Admin login</a></p>
+      <p style="margin-top:6px">© 2026 UTKARSH Coaching Institute</p>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient(
+  'https://vjllanyjnuuvhvcyktqy.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqbGxhbnlqbnV1dmh2Y3lrdHF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjE5MjUsImV4cCI6MjExMjIzNzkyNX0.3ZNCS6iPU09-JmLPwjpRzgD3AP2Ec-v1o8nrTDtWpiw'
+);
+
+const form = document.getElementById('enq');
+const box  = document.getElementById('q-msg-box');
+
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('q-go');
+  const name = document.getElementById('q-name').value.trim();
+  const phone = document.getElementById('q-phone').value.trim();
+  if (!name || !phone) return;
+  btn.disabled = true; btn.textContent = 'Sending…';
+  box.className = 'msg';
+  const { error } = await sb.from('enquiries').insert({
+    name, phone,
+    student_class: document.getElementById('q-class').value,
+    board: document.getElementById('q-board').value,
+    message: document.getElementById('q-msg').value.trim() || null,
+  });
+  btn.disabled = false; btn.textContent = 'Send enquiry';
+  if (error) {
+    box.className = 'msg err';
+    box.textContent = 'Could not send: ' + error.message;
+  } else {
+    box.className = 'msg ok';
+    box.textContent = 'Thank you — we have your enquiry and will call you back today.';
+    form.reset();
+  }
+};
+</script>
+</body>
+</html>

@@ -6,9 +6,17 @@
 <title>Utkarsh Coaching Institute</title>
 <style>
   :root{
+    --bg:#f2f6fc; --panel:#ffffff; --panel2:#eaf1fb; --line:#d9e3f1;
+    --ink:#0f1b2d; --muted:#5a6b84; --accent:#1f6feb; --ok:#128a4b;
+    --warn:#a86208; --bad:#c02626; --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 22px rgba(16,24,40,.06);
+    --ico1:#dce9ff; --ico2:#b9d3ff;
+  }
+  body[data-theme="dark"]{
     --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
     --ink:#e8ebf0; --muted:#9aa3b2; --accent:#4f8cff; --ok:#2fbf71;
-    --warn:#e8b23a; --bad:#e8564f; --radius:10px;
+    --warn:#e8b23a; --bad:#e8564f;
+    --shadow:none; --ico1:#243149; --ico2:#182338;
   }
   *{box-sizing:border-box}
   body{
@@ -20,7 +28,7 @@
   h1{font-size:20px} h2{font-size:17px} h3{font-size:15px}
   a{color:var(--accent)}
   .wrap{max-width:1040px; margin:0 auto; padding:16px}
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow)}
   .row{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end}
   .row > *{flex:1 1 150px}
   label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:.04em}
@@ -59,6 +67,14 @@
     background:var(--panel); border-top:1px solid var(--line);
   }
   .empty{padding:18px; text-align:center; color:var(--muted)}
+  .ico{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px;
+       border-radius:7px; font-size:12px; margin-right:6px; vertical-align:-5px; color:var(--accent);
+       background:linear-gradient(150deg, var(--ico1), var(--ico2));
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(16,24,40,.14)}
+  body[data-theme="dark"] .ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .ico.big{width:34px; height:34px; font-size:18px; border-radius:10px; margin:0 0 8px 0;
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(16,24,40,.18)}
+  .stat .ico{margin-bottom:8px}
   .login{max-width:380px; margin:8vh auto}
   .hdr{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap}
   .att{display:flex; gap:6px}
@@ -84,10 +100,23 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL      = 'https://vjllanyjnuuvhvcyktqy.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqbGxhbnlqbnV1dmh2Y3lrdHF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjE5MjUsImV4cCI6MjExMjIzNzkyNX0.3ZNCS6iPU09-JmLPwjpRzgD3AP2Ec-v1o8nrTDtWpiw';
 
-const BUILD = 'app v3.0 · 2026-12-09 02:40 IST';
+const BUILD = 'app v4.1 · 2026-12-09 18:35 IST';
 
 const app   = document.getElementById('app');
 document.getElementById('stamp').textContent = BUILD;
+
+/* theme: light by default, remembered per browser */
+function currentTheme(){ return localStorage.getItem('uk_theme') || 'light'; }
+function applyTheme(){
+  document.body.dataset.theme = currentTheme();
+  const b = document.getElementById('theme');
+  if (b) b.textContent = currentTheme() === 'dark' ? 'Light' : 'Dark';
+}
+applyTheme();
+function toggleTheme(){
+  localStorage.setItem('uk_theme', currentTheme() === 'dark' ? 'light' : 'dark');
+  applyTheme();
+}
 
 const configured = !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
 const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -144,6 +173,19 @@ function renderLogin(mode = 'in') {
     <div class="card login">
       <h1>Utkarsh Coaching Institute</h1>
       <p class="muted" style="margin-top:-6px">${mode === 'in' ? 'Sign in to continue' : 'Create an account'}</p>
+      ${mode === 'up' ? `
+      <div style="margin-bottom:10px">
+        <label for="nm">Full name</label>
+        <input id="nm" placeholder="Aarav Sharma">
+      </div>
+      <div style="margin-bottom:10px">
+        <label for="rl">I am a</label>
+        <select id="rl">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher (needs admin approval)</option>
+          <option value="parent">Parent / Guardian</option>
+        </select>
+      </div>` : ''}
       <div style="margin-bottom:10px">
         <label for="em">Email</label>
         <input id="em" type="email" autocomplete="username" placeholder="you@example.com">
@@ -173,13 +215,41 @@ function renderLogin(mode = 'in') {
         if (error) throw error;
         const { data } = await sb.auth.getSession();
         session = data.session;
+        const pend = localStorage.getItem('uk_pending_role');
+        if (pend) {
+          try {
+            await sb.rpc('register_me', {
+              p_role: pend,
+              p_full_name: localStorage.getItem('uk_pending_name') || '',
+            });
+          } catch {}
+          localStorage.removeItem('uk_pending_role');
+          localStorage.removeItem('uk_pending_name');
+        }
         await loadProfile();
         renderShell();
       } else {
-        const { error } = await sb.auth.signUp({ email, password });
+        const name = document.getElementById('nm').value.trim();
+        const role = document.getElementById('rl').value;
+        const { data, error } = await sb.auth.signUp({
+          email, password, options: { data: { full_name: name } },
+        });
         if (error) throw error;
-        toast('Account created. Check your email to confirm, then sign in.', 'ok');
-        renderLogin('in');
+
+        if (data.session) {
+          await sb.rpc('register_me', { p_role: role, p_full_name: name });
+          session = data.session;
+          await loadProfile();
+          toast(role === 'teacher'
+            ? 'Account created. An admin must approve your teacher access.'
+            : 'Account created.', 'ok');
+          renderShell();
+        } else {
+          localStorage.setItem('uk_pending_role', role);
+          localStorage.setItem('uk_pending_name', name);
+          toast('Account created. Confirm your email, then sign in.', 'ok');
+          renderLogin('in');
+        }
       }
     } catch (e) {
       toast(e.message || 'Failed', 'err');
@@ -193,6 +263,22 @@ function renderLogin(mode = 'in') {
 /* ---------------- shell: staff vs student/parent ---------------- */
 const STAFF_TABS   = [['batches','Batches'], ['students','Students'], ['attendance','Attendance'], ['fees','Fees'], ['tests','Tests'], ['notices','Notices'], ['messages','Messages'], ['approvals','Approvals']];
 const PORTAL_TABS  = [['myatt','My attendance'], ['mymarks','My marks'], ['myfees','My fees'], ['notices','Notices'], ['messages','Messages']];
+
+const svg = d => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const TAB_ICON = {
+  batches:    svg('<path d="M4 19.5V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 1-2-2z"/><path d="M8 4v16"/>'),
+  students:   svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 11h4M19 9v4"/>'),
+  attendance: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 16l2 2 4-4"/>'),
+  fees:       svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/>'),
+  tests:      svg('<path d="M4 20l4-1 10-10a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14.5 5.5l4 4"/>'),
+  notices:    svg('<path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8"/>'),
+  messages:   svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/>'),
+  approvals:  svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'),
+  myatt:      svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 16l2 2 4-4"/>'),
+  mymarks:    svg('<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>'),
+  myfees:     svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/>'),
+};
 
 function renderShell() {
   const isStaff  = ['admin','staff'].includes(profile.role);
@@ -209,15 +295,21 @@ function renderShell() {
           <span class="pill ${isStaff ? 'ok' : isPortal ? 'warn' : 'bad'}">${esc(profile.role)}</span>
         </p>
       </div>
-      <button class="ghost sm" id="out">Sign out</button>
+      <div style="display:flex; gap:8px">
+        <button class="ghost sm" id="theme">Dark</button>
+        <button class="ghost sm" id="out">Sign out</button>
+      </div>
     </div>
     ${tabs.length ? `
       <div class="tabs">${tabs.map(([k, n]) =>
-        `<button data-tab="${k}" class="${view === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        `<button data-tab="${k}" class="${view === k ? 'on' : ''}"><span class="ico">${TAB_ICON[k] || '•'}</span>${n}</button>`).join('')}</div>
       <div id="pane"></div>` : `
       <div class="card"><h2>No access</h2>
         <p class="muted">Your account has the role <b>${esc(profile.role)}</b>. Ask an administrator
         to give you the <b>staff</b> role, or to link your account to a student.</p></div>`}`;
+
+  document.getElementById('theme').onclick = toggleTheme;
+  applyTheme();
 
   document.getElementById('out').onclick = async () => {
     await sb.auth.signOut();
@@ -895,7 +987,39 @@ async function paneMessages() {
 /* ---------------- approvals (staff) ---------------- */
 async function paneApprovals() {
   const pane = document.getElementById('pane');
-  pane.innerHTML = `<div class="card"><h2>Batch requests</h2><div id="q-list" class="empty">Loading…</div></div>`;
+  pane.innerHTML = `
+    <div class="card"><h2><span class="ico">${TAB_ICON.students}</span>Teacher account requests</h2>
+      <div id="t-req" class="empty">Loading…</div></div>
+    <div class="card"><h2><span class="ico">${TAB_ICON.approvals}</span>Batch requests</h2>
+      <div id="q-list" class="empty">Loading…</div></div>`;
+
+  /* --- teacher sign-ups waiting for approval --- */
+  try {
+    const pend = await q(sb.rpc('pending_signups'));
+    const box = document.getElementById('t-req');
+    if (!pend.length) { box.textContent = 'No teacher requests waiting.'; }
+    else {
+      box.className = 'scroll';
+      box.innerHTML = `<table><thead><tr><th>Name</th><th>Email</th><th>Requested</th><th></th></tr></thead>
+        <tbody>${pend.map(p => `<tr>
+          <td>${esc(p.full_name || '—')}</td><td>${esc(p.email || '—')}</td>
+          <td>${dt(p.created_at)}</td>
+          <td><button class="ghost sm" data-tyes="${p.user_id}">Approve</button>
+              <button class="ghost sm" data-tno="${p.user_id}">Reject</button></td>
+        </tr>`).join('')}</tbody></table>`;
+      box.querySelectorAll('[data-tyes]').forEach(b => b.onclick = () => teacher(b.dataset.tyes, true));
+      box.querySelectorAll('[data-tno]').forEach(b => b.onclick = () => teacher(b.dataset.tno, false));
+    }
+  } catch {}
+
+  async function teacher(uid, approve) {
+    try {
+      await q(sb.rpc('decide_teacher_request', { p_user: uid, p_approve: approve }));
+      toast(approve ? 'Teacher access granted' : 'Teacher request rejected', 'ok');
+      paneApprovals();
+    } catch {}
+  }
+
   let rows;
   try {
     rows = await q(sb.from('approval_requests')
