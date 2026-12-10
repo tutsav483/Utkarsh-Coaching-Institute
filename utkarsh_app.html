@@ -54,6 +54,21 @@
   .pill.ok{background:rgba(47,191,113,.15); color:var(--ok)}
   .pill.bad{background:rgba(232,86,79,.15); color:var(--bad)}
   .pill.warn{background:rgba(232,178,58,.15); color:var(--warn)}
+  .modal-back{position:fixed;inset:0;background:rgba(15,27,45,.5);display:flex;align-items:center;
+    justify-content:center;padding:16px;z-index:50}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:520px;width:100%;
+    max-height:90vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(16,24,40,.3)}
+  .modal h3{margin:0 0 12px}
+  .modal .row > *{flex:1 1 140px}
+  .modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .modal .foot button{width:auto}
+  .qr-box{text-align:center;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .qr-box img{width:200px;height:200px;display:block;margin:0 auto}
+  .upi-id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--panel2);
+    padding:7px 10px;border-radius:8px;word-break:break-all}
+  .msg-preview{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;
+    font-size:13px;white-space:pre-wrap;max-height:200px;overflow:auto}
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .toast{
     position:fixed; left:50%; transform:translateX(-50%); bottom:56px; z-index:50;
     background:var(--panel2); border:1px solid var(--line); border-left:4px solid var(--accent);
@@ -332,6 +347,79 @@ function renderShell() {
   })[view]();
 }
 
+
+/* ================= fees, UPI and reminders ================= */
+
+let appSettings = null;
+async function loadSettings(force) {
+  if (appSettings && !force) return appSettings;
+  try {
+    const rows = await q(sb.from('app_settings').select('key, value'));
+    appSettings = {};
+    rows.forEach(r => { appSettings[r.key] = r.value; });
+  } catch { appSettings = {}; }
+  return appSettings;
+}
+
+const isAdmin = () => !!(profile && profile.role === 'admin');
+
+function upiLink(pa, pn, am, tn) {
+  return 'upi://pay?pa=' + encodeURIComponent(pa || '') +
+    '&pn=' + encodeURIComponent(pn || '') +
+    (am ? '&am=' + Number(am).toFixed(2) : '') +
+    (tn ? '&tn=' + encodeURIComponent(tn) : '') + '&cu=INR';
+}
+
+function waLink(phone, text) {
+  let p = String(phone || '').replace(/\D/g, '');
+  if (p.length === 10) p = '91' + p;
+  if (!p) return '';
+  return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text);
+}
+
+function qrImg(data, size) {
+  const n = size || 200;
+  return 'https://api.qrserver.com/v1/create-qr-code/?size=' + n + 'x' + n +
+    '&margin=6&data=' + encodeURIComponent(data);
+}
+
+function closeModal() {
+  const el = document.getElementById('modal-back');
+  if (el) el.remove();
+}
+
+function openModal(html) {
+  closeModal();
+  const back = document.createElement('div');
+  back.className = 'modal-back';
+  back.id = 'modal-back';
+  back.innerHTML = '<div class="modal">' + html + '</div>';
+  back.addEventListener('click', e => { if (e.target === back) closeModal(); });
+  document.body.appendChild(back);
+  return back;
+}
+
+/* the modal buttons are inline onclick handlers, which run outside this module */
+window.closeModal = closeModal;
+window.openModal = openModal;
+
+function feeMessage(student, amount, dueDate, upi) {
+  const inst = (appSettings && appSettings.institute) || {};
+  const name = inst.name || 'UTKARSH Coaching Institute';
+  const lines = [
+    'Namaste ' + (student.full_name || '') + ',',
+    '',
+    'This is a fee reminder from ' + name + '.',
+    'Pending amount: ' + inr(amount),
+    dueDate ? 'Due date: ' + dt(dueDate) : '',
+    '',
+    upi ? 'You can pay by UPI: ' + upi : '',
+    '',
+    'Please contact the office if you have already paid.'
+  ].filter(l => l !== '').join('\n');
+  return lines;
+}
+
 /* ================= ADMIN / TEACHER ================= */
 
 async function paneBatches() {
@@ -387,11 +475,30 @@ async function paneBatches() {
 
 async function paneStudents() {
   const pane = document.getElementById('pane');
+  const admin = isAdmin();
   pane.innerHTML = `<div class="card"><h2>Add a student</h2>
+    <p class="muted" style="margin-top:-6px">The roll number is created by the system (next: <b id="s-next">…</b>).
+    Only an admin can change a student's personal details afterwards.</p>
     <div class="row">
       <div><label>Full name</label><input id="s-name" placeholder="Aarav Sharma"></div>
-      <div><label>Phone</label><input id="s-phone" placeholder="9876543210"></div>
+      <div><label>Class</label><select id="s-class">
+        <option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option>
+        <option value="9">Class 9</option><option value="10" selected>Class 10</option>
+        <option value="11">Class 11</option><option value="12">Class 12</option></select></div>
+      <div><label>Board</label><select id="s-board">
+        <option>CBSE</option><option>CGBSE</option><option>MP Board</option><option>UP Board</option>
+        <option>Bihar Board</option><option>ICSE</option><option>Navodaya</option><option>Other</option></select></div>
+      <div><label>Medium</label><select id="s-medium">
+        <option>English</option><option>Hindi</option><option>English + Hindi</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Father's name</label><input id="s-father" placeholder="Ramesh Sharma"></div>
+      <div><label>Mother's name</label><input id="s-mother" placeholder="Sunita Sharma"></div>
+      <div><label>Phone (parent)</label><input id="s-phone" placeholder="9876543210"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
       <div><label>School</label><input id="s-school" placeholder="St. Xavier's"></div>
+      <div><label>Address</label><input id="s-address" placeholder="House, area, city"></div>
     </div>
     <div style="margin-top:12px"><button id="s-add" style="width:auto">Add student</button></div>
   </div>
@@ -403,8 +510,8 @@ async function paneStudents() {
     <div style="margin-top:12px"><button id="e-add" style="width:auto">Enroll</button></div>
   </div>
   <div class="card"><h2>Students</h2>
-    <p class="muted" style="margin-top:-6px">To give a student their own login, they must first
-    create an account on this page, then press <b>Link login</b> and enter their email.</p>
+    <p class="muted" style="margin-top:-6px">To give a student their own login, they create an account on this
+    page, then press <b>Link login</b> and enter their email.</p>
     <div id="s-list" class="empty">Loading…</div></div>`;
 
   document.getElementById('s-add').onclick = async () => {
@@ -415,6 +522,12 @@ async function paneStudents() {
         full_name,
         phone: document.getElementById('s-phone').value.trim() || null,
         school: document.getElementById('s-school').value.trim() || null,
+        school_class: document.getElementById('s-class').value || null,
+        board: document.getElementById('s-board').value || null,
+        medium: document.getElementById('s-medium').value || null,
+        father_name: document.getElementById('s-father').value.trim() || null,
+        mother_name: document.getElementById('s-mother').value.trim() || null,
+        address: document.getElementById('s-address').value.trim() || null,
       }));
       toast('Student added', 'ok');
       paneStudents();
@@ -435,13 +548,17 @@ async function paneStudents() {
 
   try {
     [cache.students, cache.batches] = await Promise.all([
-      q(sb.from('students').select('id, full_name, phone, school, user_id, is_active').order('full_name')),
+      q(sb.from('students').select('id, roll_no, full_name, phone, school, school_class, board, medium, father_name, mother_name, address, user_id, is_active').order('roll_no')),
       q(sb.from('batches').select('id, name').order('name')),
     ]);
   } catch { return; }
 
+  const nextNo = String((cache.students.reduce((m, s) => Math.max(m, parseInt(s.roll_no || '0', 10) || 0), 0)) + 1).padStart(3, '0');
+  const nextEl = document.getElementById('s-next');
+  if (nextEl) nextEl.textContent = nextNo;
+
   document.getElementById('e-stu').innerHTML = cache.students
-    .map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('') || '<option value="">No students</option>';
+    .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(s.full_name)}</option>`).join('') || '<option value="">No students</option>';
   document.getElementById('e-bat').innerHTML = cache.batches
     .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('') || '<option value="">No batches</option>';
 
@@ -449,56 +566,118 @@ async function paneStudents() {
   if (!cache.students.length) { list.textContent = 'No students yet.'; return; }
   list.className = 'scroll';
   list.innerHTML = `<table><thead><tr>
-      <th>Name</th><th>Phone</th><th>School</th><th>Login</th><th>Status</th><th></th>
+      <th>Roll</th><th>Name</th><th>Class</th><th>Father</th><th>Phone</th><th>Login</th><th></th>
     </tr></thead><tbody>${cache.students.map(s => `<tr>
-      <td>${esc(s.full_name)}</td><td>${esc(s.phone || '—')}</td><td>${esc(s.school || '—')}</td>
-      <td>${s.user_id ? '<span class="pill ok">linked</span>' : '<span class="pill warn">none</span>'}</td>
-      <td><span class="pill ${s.is_active ? 'ok' : 'bad'}">${s.is_active ? 'active' : 'inactive'}</span></td>
-      <td>
-        <button class="ghost sm" data-link="${s.id}">Link login</button>
-        <button class="ghost sm" data-parent="${s.id}">Link parent</button>
-        <button class="ghost sm" data-toggle="${s.id}" data-active="${s.is_active}">${s.is_active ? 'Deactivate' : 'Activate'}</button>
+      <td><b>${esc(s.roll_no || '—')}</b></td>
+      <td>${esc(s.full_name)}${s.is_active === false ? ' <span class="pill bad">inactive</span>' : ''}</td>
+      <td>${esc(s.school_class || '—')}${s.board ? ' · ' + esc(s.board) : ''}</td>
+      <td>${esc(s.father_name || '—')}</td>
+      <td>${esc(s.phone || '—')}</td>
+      <td>${s.user_id ? '<span class="pill ok">linked</span>' : '<span class="pill warn">no login</span>'}</td>
+      <td style="white-space:nowrap">
+        <button class="ghost sm" data-view="${s.id}">View</button>
+        ${s.user_id ? '' : `<button class="ghost sm" data-link="${s.id}">Link login</button>`}
+        ${admin ? `<button class="ghost sm" data-edit="${s.id}">Edit</button>
+                   <button class="ghost sm" data-del="${s.id}" style="color:var(--bad)">Delete</button>` : ''}
       </td>
     </tr>`).join('')}</tbody></table>`;
 
-  list.querySelectorAll('[data-link]').forEach(btn => {
-    btn.onclick = async () => {
-      const email = prompt('Email of the account to link to this student:');
+  const byId = id => cache.students.find(x => x.id === id);
+
+  list.querySelectorAll('[data-view]').forEach(b => {
+    b.onclick = () => showStudent(byId(b.dataset.view));
+  });
+
+  list.querySelectorAll('[data-link]').forEach(b => {
+    b.onclick = async () => {
+      const email = prompt('Email the student used to sign up:');
       if (!email) return;
       try {
-        await q(sb.rpc('link_student_login', { p_student: btn.dataset.link, p_email: email.trim() }));
+        await q(sb.rpc('link_student_login', { p_student: b.dataset.link, p_email: email.trim() }));
         toast('Login linked', 'ok');
         paneStudents();
-      } catch {}
+      } catch (e) {
+        toast('Could not link: ' + (e.message || 'unknown error'), 'err');
+      }
     };
   });
 
-  list.querySelectorAll('[data-parent]').forEach(btn => {
-    btn.onclick = async () => {
-      const email = prompt('Parent account email. They must have created an account on this page first:');
-      if (!email) return;
-      const relation = prompt('Relation (father / mother / guardian):', 'parent');
-      try {
-        await q(sb.rpc('link_guardian_login', {
-          p_student: btn.dataset.parent, p_email: email.trim(), p_relation: (relation || 'parent').trim(),
-        }));
-        toast('Parent linked — they will see this student when they sign in', 'ok');
-      } catch {}
-    };
+  list.querySelectorAll('[data-edit]').forEach(b => {
+    b.onclick = () => editStudent(byId(b.dataset.edit));
   });
 
-  list.querySelectorAll('[data-toggle]').forEach(btn => {
-    btn.onclick = async () => {
-      const active = btn.dataset.active === 'true';
-      if (active && !confirm('Deactivate this student? Their records stay, they are just hidden from new enrollments and attendance.')) return;
+  list.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = async () => {
+      const st = byId(b.dataset.del);
+      if (!confirm('Delete ' + st.full_name + ' (' + (st.roll_no || '') + ')?\n\nThis also removes their attendance, fees and test marks. It cannot be undone.')) return;
       try {
-        await q(sb.from('students').update({ is_active: !active }).eq('id', btn.dataset.toggle));
-        toast(active ? 'Student deactivated' : 'Student activated', 'ok');
+        await q(sb.from('students').delete().eq('id', st.id));
+        toast('Student deleted', 'ok');
         paneStudents();
       } catch {}
     };
   });
 }
+
+function showStudent(st) {
+  if (!st) return;
+  const rows = [
+    ['Roll number', st.roll_no],
+    ['Class', st.school_class],
+    ['Board', st.board],
+    ['Medium', st.medium],
+    ['Father', st.father_name],
+    ['Mother', st.mother_name],
+    ['Phone', st.phone],
+    ['School', st.school],
+    ['Address', st.address],
+    ['Login', st.user_id ? 'linked' : 'not linked'],
+  ].filter(r => r[1]);
+  openModal('<h3>' + esc(st.full_name) + '</h3>' +
+    '<table style="width:100%;font-size:13.5px">' + rows.map(r =>
+      '<tr><td style="color:var(--muted);padding:4px 8px 4px 0;white-space:nowrap">' + esc(r[0]) +
+      '</td><td style="padding:4px 0">' + esc(r[1]) + '</td></tr>').join('') + '</table>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button></div>');
+}
+
+function editStudent(st) {
+  if (!st) return;
+  if (!isAdmin()) return toast('Only an admin can change student details', 'err');
+  openModal('<h3>Edit ' + esc(st.full_name) + '</h3>' +
+    '<div class="row"><div><label>Full name</label><input id="m-name" value="' + esc(st.full_name || '') + '"></div>' +
+    '<div><label>Roll no</label><input id="m-roll" value="' + esc(st.roll_no || '') + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Class</label><input id="m-class" value="' + esc(st.school_class || '') + '"></div>' +
+    '<div><label>Board</label><input id="m-board" value="' + esc(st.board || '') + '"></div>' +
+    '<div><label>Medium</label><input id="m-medium" value="' + esc(st.medium || '') + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Father</label><input id="m-father" value="' + esc(st.father_name || '') + '"></div>' +
+    '<div><label>Mother</label><input id="m-mother" value="' + esc(st.mother_name || '') + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Phone</label><input id="m-phone" value="' + esc(st.phone || '') + '"></div>' +
+    '<div><label>School</label><input id="m-school" value="' + esc(st.school || '') + '"></div></div>' +
+    '<div style="margin-top:10px"><label>Address</label><input id="m-address" value="' + esc(st.address || '') + '"></div>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button id="m-save">Save changes</button></div>');
+  document.getElementById('m-save').onclick = async () => {
+    const val = id => (document.getElementById(id).value || '').trim() || null;
+    try {
+      await q(sb.from('students').update({
+        full_name: val('m-name'),
+        roll_no: val('m-roll'),
+        school_class: val('m-class'),
+        board: val('m-board'),
+        medium: val('m-medium'),
+        father_name: val('m-father'),
+        mother_name: val('m-mother'),
+        phone: val('m-phone'),
+        school: val('m-school'),
+        address: val('m-address'),
+      }).eq('id', st.id));
+      closeModal();
+      toast('Saved', 'ok');
+      paneStudents();
+    } catch (e) { toast(e.message || 'Could not save', 'err'); }
+  };
+}
+
 
 async function paneAttendance() {
   const pane = document.getElementById('pane');
@@ -587,7 +766,27 @@ async function paneAttendance() {
 
 async function paneFees() {
   const pane = document.getElementById('pane');
-  pane.innerHTML = `<div class="card"><h2>Create an invoice</h2>
+  const admin = isAdmin();
+  await loadSettings();
+  const inst = (appSettings && appSettings.institute) || {};
+  const upi = inst.upi_id || '';
+  const upiName = inst.upi_name || inst.name || 'UTKARSH Coaching Institute';
+  const remindDays = Number(inst.reminder_days || 3);
+
+  pane.innerHTML = `
+  <div class="card"><h2>UPI for fee collection</h2>
+    <p class="muted" style="margin-top:-6px">Students see a QR built from this UPI ID, with the amount already filled in.</p>
+    ${admin ? `<div class="row">
+        <div><label>UPI ID</label><input id="f-upi" value="${esc(upi)}" placeholder="utkarsh@okhdfcbank"></div>
+        <div><label>Payee name</label><input id="f-upiname" value="${esc(upiName)}"></div>
+        <div><label>Remind before (days)</label><input id="f-days" type="number" min="1" max="30" value="${remindDays}"></div>
+      </div>
+      <div style="margin-top:12px"><button id="f-upisave" style="width:auto">Save</button></div>`
+      : (upi ? `<div class="chip-row"><span class="upi-id">${esc(upi)}</span><button class="ghost sm" id="f-copy">Copy</button></div>`
+             : '<p class="hint">Ask the office for the UPI ID to pay online.</p>')}
+  </div>
+
+  <div class="card"><h2>Create an invoice</h2>
     <div class="row">
       <div><label>Student</label><select id="f-stu"></select></div>
       <div><label>Period start</label><input id="f-ps" type="date"></div>
@@ -599,11 +798,49 @@ async function paneFees() {
     </div>
     <div style="margin-top:12px"><button id="f-add" style="width:auto">Create invoice</button></div>
   </div>
-  <div class="card"><h2>Invoices</h2><div id="f-list" class="empty">Loading…</div></div>`;
 
-  try { cache.students = await q(sb.from('students').select('id, full_name, user_id').order('full_name')); } catch { return; }
+  <div class="card"><h2>Reminders to send <span class="pill warn" id="f-duecount">…</span></h2>
+    <p class="muted" style="margin-top:-6px">Unpaid invoices due in the next ${remindDays} days, or already overdue.</p>
+    <div id="f-remind" class="empty">Loading…</div>
+  </div>
+
+  <div class="card"><h2>Invoices</h2><div id="f-list" class="empty">Loading…</div></div>
+
+  <div class="card"><h2>Payments received</h2>
+    <p class="muted" style="margin-top:-6px">Every payment with the student, invoice period and reference.</p>
+    <div id="f-tx" class="empty">Loading…</div>
+  </div>`;
+
+  if (admin) {
+    document.getElementById('f-upisave').onclick = async () => {
+      const value = {
+        name: inst.name || 'UTKARSH Coaching Institute',
+        upi_id: document.getElementById('f-upi').value.trim(),
+        upi_name: document.getElementById('f-upiname').value.trim() || 'UTKARSH Coaching Institute',
+        reminder_days: Number(document.getElementById('f-days').value || 3),
+      };
+      try {
+        await q(sb.from('app_settings').upsert({ key: 'institute', value }));
+        appSettings.institute = value;
+        toast('Saved', 'ok');
+        paneFees();
+      } catch (e) { toast(e.message || 'Could not save', 'err'); }
+    };
+  }
+  const copyBtn = document.getElementById('f-copy');
+  if (copyBtn) copyBtn.onclick = () => {
+    navigator.clipboard?.writeText(upi);
+    toast('UPI ID copied', 'ok');
+  };
+
+  try {
+    cache.students = await q(sb.from('students')
+      .select('id, roll_no, full_name, user_id, phone, father_name, mother_name')
+      .order('roll_no'));
+  } catch { return; }
   document.getElementById('f-stu').innerHTML = cache.students
-    .map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('') || '<option value="">No students</option>';
+    .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(s.full_name)}</option>`).join('')
+    || '<option value="">No students</option>';
 
   document.getElementById('f-add').onclick = async () => {
     const student_id = document.getElementById('f-stu').value;
@@ -624,65 +861,218 @@ async function paneFees() {
   let rows;
   try {
     rows = await q(sb.from('fee_invoices')
-      .select('id, student_id, period_start, period_end, amount_due, due_date, status, students(full_name)')
+      .select('id, student_id, period_start, period_end, amount_due, due_date, status, reminder_sent_at, reminder_count, students(full_name, roll_no)')
       .order('due_date', { ascending: false }).limit(100));
   } catch { return; }
 
-  const list = document.getElementById('f-list');
-  if (!rows.length) { list.textContent = 'No invoices yet.'; return; }
-  list.className = 'scroll';
-  list.innerHTML = `<table><thead><tr>
-      <th>Student</th><th>Period</th><th>Due</th><th>Amount</th><th>Status</th><th></th>
-    </tr></thead><tbody>${rows.map(r => `<tr>
-      <td>${esc(r.students?.full_name || '—')}</td>
-      <td>${dt(r.period_start)} → ${dt(r.period_end)}</td><td>${dt(r.due_date)}</td>
-      <td>${inr(r.amount_due)}</td>
-      <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
-      <td>
-        <button class="ghost sm" data-pay="${r.id}" data-due="${r.amount_due}">Record payment</button>
-        <button class="ghost sm" data-remind="${r.id}" data-student="${r.student_id || ''}" data-due="${r.amount_due}">Remind</button>
-      </td>
-    </tr>`).join('')}</tbody></table>`;
+  const byId = id => cache.students.find(x => x.id === id);
 
-  list.querySelectorAll('[data-pay]').forEach(btn => {
-    btn.onclick = async () => {
-      const invoice_id = btn.dataset.pay;
-      const amount = Number(prompt('Amount received (₹):', btn.dataset.due));
-      if (!amount || amount <= 0) return;
-      try {
-        await q(sb.from('payments').insert({
-          invoice_id, amount, paid_on: new Date().toISOString().slice(0,10), method: 'upi',
-        }));
-        const pays = await q(sb.from('payments').select('amount').eq('invoice_id', invoice_id));
-        const paid = pays.reduce((a, p) => a + Number(p.amount), 0);
-        const due = Number(btn.dataset.due);
-        const status = paid >= due ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
-        await q(sb.from('fee_invoices').update({ status }).eq('id', invoice_id));
-        toast(`Payment recorded · ${inr(paid)} of ${inr(due)}`, 'ok');
-        paneFees();
-      } catch {}
-    };
+  /* ---------- reminders due ---------- */
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const soon = rows.filter(r => r.status !== 'paid').filter(r => {
+    const d = new Date(r.due_date + 'T00:00:00');
+    const diff = Math.round((d - today) / 86400000);
+    return diff <= remindDays;
   });
+  const rc = document.getElementById('f-duecount');
+  if (rc) rc.textContent = String(soon.length);
+  const rl = document.getElementById('f-remind');
+  if (!soon.length) { rl.textContent = 'Nothing due in the next ' + remindDays + ' days.'; }
+  else {
+    rl.className = 'scroll';
+    rl.innerHTML = `<table><thead><tr><th>Roll</th><th>Student</th><th>Amount</th><th>Due</th><th>Last reminder</th><th></th></tr></thead><tbody>` +
+      soon.map(r => {
+        const diff = Math.round((new Date(r.due_date + 'T00:00:00') - today) / 86400000);
+        const when = diff < 0 ? Math.abs(diff) + ' days overdue' : diff === 0 ? 'due today' : 'in ' + diff + ' days';
+        return `<tr>
+          <td><b>${esc(r.students?.roll_no || '—')}</b></td>
+          <td>${esc(r.students?.full_name || '—')}</td>
+          <td>${inr(r.amount_due)}</td>
+          <td>${dt(r.due_date)} <span class="pill ${diff < 0 ? 'bad' : 'warn'}">${when}</span></td>
+          <td>${r.reminder_sent_at ? dt(r.reminder_sent_at.slice(0, 10)) + ' · ' + (r.reminder_count || 1) : '—'}</td>
+          <td><button class="ghost sm" data-remind="${r.id}">Send reminder</button></td>
+        </tr>`;
+      }).join('') + '</tbody></table>';
+  }
 
-  list.querySelectorAll('[data-remind]').forEach(btn => {
-    btn.onclick = async () => {
-      const sid = btn.dataset.student;
-      const st = cache.students.find(s => s.id === sid);
-      if (!st || !st.user_id) return toast('This student has no login linked yet', 'err');
-      try {
-        await q(sb.from('messages').insert({
-          sender_id: session.user.id,
-          recipient_id: st.user_id,
-          student_id: sid,
-          kind: 'fee_reminder',
-          subject: 'Fee reminder',
-          body: `A payment of ${inr(btn.dataset.due)} is pending. Please clear it at the institute office.`,
-        }));
-        toast('Reminder sent', 'ok');
-      } catch {}
-    };
+  /* ---------- all invoices ---------- */
+  const list = document.getElementById('f-list');
+  if (!rows.length) { list.textContent = 'No invoices yet.'; }
+  else {
+    list.className = 'scroll';
+    list.innerHTML = `<table><thead><tr>
+        <th>Roll</th><th>Student</th><th>Period</th><th>Due</th><th>Amount</th><th>Status</th><th></th>
+      </tr></thead><tbody>${rows.map(r => `<tr>
+        <td><b>${esc(r.students?.roll_no || '—')}</b></td>
+        <td>${esc(r.students?.full_name || '—')}</td>
+        <td>${dt(r.period_start)} → ${dt(r.period_end)}</td><td>${dt(r.due_date)}</td>
+        <td>${inr(r.amount_due)}</td>
+        <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
+        <td style="white-space:nowrap">
+          ${r.status !== 'paid' ? `<button class="ghost sm" data-upi="${r.id}">UPI / QR</button>` : ''}
+          <button class="ghost sm" data-pay="${r.id}" data-due="${r.amount_due}">Record payment</button>
+          ${r.status !== 'paid' ? `<button class="ghost sm" data-remind="${r.id}">Remind</button>` : ''}
+        </td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+
+  /* ---------- transactions ---------- */
+  let tx = [];
+  try {
+    tx = await q(sb.from('payments')
+      .select('id, amount, paid_on, method, reference, fee_invoices(period_start, period_end, students(full_name, roll_no))')
+      .order('paid_on', { ascending: false }).limit(60));
+  } catch { tx = []; }
+  const txBox = document.getElementById('f-tx');
+  if (!tx.length) txBox.textContent = 'No payments recorded yet.';
+  else {
+    txBox.className = 'scroll';
+    txBox.innerHTML = `<table><thead><tr>
+        <th>Date</th><th>Roll</th><th>Student</th><th>Amount</th><th>Method</th><th>Reference</th>
+      </tr></thead><tbody>${tx.map(p => {
+        const inv = p.fee_invoices || {};
+        const st = inv.students || {};
+        return `<tr>
+          <td>${dt(p.paid_on)}</td><td><b>${esc(st.roll_no || '—')}</b></td>
+          <td>${esc(st.full_name || '—')}</td><td>${inr(p.amount)}</td>
+          <td>${esc(p.method || '—')}</td><td>${esc(p.reference || '—')}</td></tr>`;
+      }).join('')}</tbody></table>`;
+  }
+
+  /* ---------- actions ---------- */
+  document.querySelectorAll('[data-remind]').forEach(b => {
+    b.onclick = () => openReminder(rows.find(r => r.id === b.dataset.remind), upi, upiName);
+  });
+  document.querySelectorAll('[data-upi]').forEach(b => {
+    b.onclick = () => openUpi(rows.find(r => r.id === b.dataset.upi), upi, upiName);
+  });
+  document.querySelectorAll('[data-pay]').forEach(b => {
+    b.onclick = () => recordPayment(b.dataset.pay, Number(b.dataset.due));
   });
 }
+
+/* ---------- payment ---------- */
+async function recordPayment(invoiceId, dueAmount, method, reference) {
+  const amount = Number(prompt('Amount received (₹):', dueAmount));
+  if (!amount || amount <= 0) return;
+  const m = method || prompt('Method — upi, cash, bank, card:', 'upi') || 'upi';
+  try {
+    await q(sb.from('payments').insert({
+      invoice_id: invoiceId,
+      amount,
+      paid_on: new Date().toISOString().slice(0, 10),
+      method: m,
+      reference: reference || null,
+      recorded_by: session.user.id,
+    }));
+    const pays = await q(sb.from('payments').select('amount').eq('invoice_id', invoiceId));
+    const paid = pays.reduce((a, p) => a + Number(p.amount), 0);
+    const status = paid >= dueAmount ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
+    await q(sb.from('fee_invoices').update({ status }).eq('id', invoiceId));
+    toast(`Payment recorded · ${inr(paid)} of ${inr(dueAmount)}`, 'ok');
+    closeModal();
+    paneFees();
+  } catch (e) { toast(e.message || 'Could not record the payment', 'err'); }
+}
+
+/* ---------- UPI sheet for one invoice ---------- */
+function openUpi(inv, upi, upiName) {
+  if (!inv) return;
+  if (!upi) {
+    return openModal('<h3>UPI not set</h3><p class="muted">An admin has to add the institute UPI ID in the Fees tab first.</p>' +
+      '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button></div>');
+  }
+  const st = inv.students || {};
+  const note = 'Fee ' + (st.roll_no || '') + ' ' + (st.full_name || '');
+  const link = upiLink(upi, upiName, inv.amount_due, note);
+  openModal('<h3>Pay ' + inr(inv.amount_due) + '</h3>' +
+    '<p class="muted" style="margin-top:-6px">' + esc(st.full_name || '') + ' · due ' + dt(inv.due_date) + '</p>' +
+    '<div class="qr-box"><img src="' + qrImg(link, 200) + '" alt="UPI QR">' +
+    '<div class="muted" style="font-size:12px;margin-top:6px">Scan with any UPI app</div></div>' +
+    '<div class="chip-row"><span class="upi-id">' + esc(upi) + '</span>' +
+    '<button class="ghost sm" id="u-copy">Copy UPI ID</button>' +
+    '<a class="ghost sm" href="' + link + '" style="text-decoration:none;padding:6px 11px;border:1px solid var(--line);border-radius:8px">Open UPI app</a></div>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button>' +
+    '<button id="u-paid">I have received the payment</button></div>');
+  document.getElementById('u-copy').onclick = () => { navigator.clipboard?.writeText(upi); toast('Copied', 'ok'); };
+  document.getElementById('u-paid').onclick = () => {
+    closeModal();
+    recordPayment(inv.id, Number(inv.amount_due), 'upi', 'UPI · ' + upi);
+  };
+}
+
+/* ---------- reminder message ---------- */
+async function openReminder(inv, upi, upiName) {
+  if (!inv) return;
+  const st = inv.students || {};
+  const student = cache.students.find(x => x.id === inv.student_id) || st;
+  const phone = student.phone || '';
+  const body = feeMessage({ full_name: student.full_name }, inv.amount_due, inv.due_date, upi);
+  openModal('<h3>Fee reminder</h3>' +
+    '<p class="muted" style="margin-top:-6px">' + esc(student.full_name || '') +
+    (phone ? ' · ' + esc(phone) : ' · no phone saved') + '</p>' +
+    '<label>Message</label><textarea id="r-body" rows="8" style="width:100%">' + esc(body) + '</textarea>' +
+    '<div class="foot">' +
+    '<button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button class="ghost" id="r-copy">Copy</button>' +
+    '<button class="ghost" id="r-inapp">Send in app</button>' +
+    '<button id="r-wa">Open WhatsApp</button></div>');
+  const text = () => document.getElementById('r-body').value;
+  document.getElementById('r-copy').onclick = () => { navigator.clipboard?.writeText(text()); toast('Message copied', 'ok'); };
+  document.getElementById('r-wa').onclick = async () => {
+    const url = waLink(phone, text());
+    if (!url) return toast('No phone number saved for this student', 'err');
+    await logReminder(inv, 'whatsapp', text());
+    window.open(url, '_blank');
+    toast('WhatsApp opened — press send there', 'ok');
+    closeModal();
+  };
+  document.getElementById('r-inapp').onclick = async () => {
+    const ok = await logReminder(inv, 'in_app', text());
+    if (ok) {
+      toast('Message sent to the student login', 'ok');
+      closeModal();
+      paneFees();
+    }
+  };
+}
+
+async function logReminder(inv, channel, body) {
+  if (!inv) return false;
+  const st = cache.students.find(x => x.id === inv.student_id);
+  try {
+    await q(sb.from('notifications').insert({
+      student_id: inv.student_id,
+      invoice_id: inv.id,
+      channel,
+      kind: 'fee_reminder',
+      subject: 'Fee reminder',
+      body,
+      status: channel === 'whatsapp' ? 'sent' : 'queued',
+      sent_at: new Date().toISOString(),
+      created_by: session.user.id,
+    }));
+    if (channel === 'in_app' && st && st.user_id) {
+      await q(sb.from('messages').insert({
+        sender_id: session.user.id,
+        recipient_id: st.user_id,
+        student_id: inv.student_id,
+        kind: 'fee_reminder',
+        subject: 'Fee reminder',
+        body,
+      }));
+    }
+    await q(sb.from('fee_invoices').update({
+      reminder_sent_at: new Date().toISOString(),
+      reminder_count: (inv.reminder_count || 0) + 1,
+    }).eq('id', inv.id));
+    return true;
+  } catch (e) {
+    toast(e.message || 'Could not log the reminder', 'err');
+    return false;
+  }
+}
+
 
 
 /* ---------------- tests and marks ---------------- */
@@ -1144,12 +1534,45 @@ async function paneMyFees() {
       <div class="stat"><div class="k">Balance</div><div class="v">${inr(due - paid)}</div></div>
     </div>
     <div class="scroll" style="margin-top:12px"><table><thead><tr>
-      <th>Period</th><th>Due date</th><th>Student</th><th>Amount</th><th>Status</th>
+      <th>Period</th><th>Due date</th><th>Student</th><th>Amount</th><th>Status</th><th></th>
     </tr></thead><tbody>${rows.map(r => `<tr>
       <td>${dt(r.period_start)} → ${dt(r.period_end)}</td><td>${dt(r.due_date)}</td>
       <td>${esc(r.students?.full_name || '—')}</td><td>${inr(r.amount_due)}</td>
       <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
-    </tr>`).join('')}</tbody></table></div>`;
+      <td>${r.status !== 'paid' ? `<button class="ghost sm" data-mypay="${r.id}" data-due="${r.amount_due}" data-dueon="${r.due_date}">Pay by UPI</button>` : ''}</td>
+    </tr>`).join('')}</tbody></table></div>
+    <h3 style="margin-top:18px">My payments</h3>
+    <div id="y-tx" class="empty">Loading…</div>`;
+
+  await loadSettings();
+  const inst = (appSettings && appSettings.institute) || {};
+  const upi = inst.upi_id || '';
+  const upiName = inst.upi_name || inst.name || 'UTKARSH Coaching Institute';
+
+  list.querySelectorAll('[data-mypay]').forEach(b => {
+    b.onclick = () => openUpi(
+      { id: b.dataset.mypay, amount_due: Number(b.dataset.due), due_date: b.dataset.dueon, students: {} },
+      upi, upiName
+    );
+  });
+
+  try {
+    const tx = await q(sb.from('payments')
+      .select('id, amount, paid_on, method, reference, fee_invoices(period_start, period_end)')
+      .order('paid_on', { ascending: false }).limit(40));
+    const box = document.getElementById('y-tx');
+    if (!tx.length) box.textContent = 'No payments yet.';
+    else {
+      box.className = 'scroll';
+      box.innerHTML = `<table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>` +
+        tx.map(p => `<tr><td>${dt(p.paid_on)}</td><td>${inr(p.amount)}</td>
+          <td>${esc(p.method || '—')}</td><td>${esc(p.reference || '—')}</td></tr>`).join('') +
+        '</tbody></table>';
+    }
+  } catch {
+    const box = document.getElementById('y-tx');
+    if (box) box.textContent = 'Could not load payments.';
+  }
 }
 
 /* ================= ASSISTANT ================= */
