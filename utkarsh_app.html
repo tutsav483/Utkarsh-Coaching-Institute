@@ -261,8 +261,8 @@ function renderLogin(mode = 'in') {
 }
 
 /* ---------------- shell: staff vs student/parent ---------------- */
-const STAFF_TABS   = [['batches','Batches'], ['students','Students'], ['attendance','Attendance'], ['fees','Fees'], ['tests','Tests'], ['notices','Notices'], ['messages','Messages'], ['approvals','Approvals']];
-const PORTAL_TABS  = [['myatt','My attendance'], ['mymarks','My marks'], ['myfees','My fees'], ['notices','Notices'], ['messages','Messages']];
+const STAFF_TABS   = [['batches','Batches'], ['students','Students'], ['attendance','Attendance'], ['fees','Fees'], ['tests','Tests'], ['notices','Notices'], ['messages','Messages'], ['approvals','Approvals'], ['assistant','Assistant']];
+const PORTAL_TABS  = [['myatt','My attendance'], ['mymarks','My marks'], ['myfees','My fees'], ['notices','Notices'], ['messages','Messages'], ['assistant','Assistant']];
 
 const svg = d => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -278,6 +278,7 @@ const TAB_ICON = {
   myatt:      svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 16l2 2 4-4"/>'),
   mymarks:    svg('<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>'),
   myfees:     svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/>'),
+  assistant:  svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
 };
 
 function renderShell() {
@@ -327,6 +328,7 @@ function renderShell() {
     batches: paneBatches, students: paneStudents, attendance: paneAttendance, fees: paneFees, tests: paneTests,
     notices: paneNotices, messages: paneMessages, approvals: paneApprovals,
     myatt: paneMyAttendance, mymarks: paneMyMarks, myfees: paneMyFees,
+    assistant: paneAssistant,
   })[view]();
 }
 
@@ -1150,7 +1152,29 @@ async function paneMyFees() {
     </tr>`).join('')}</tbody></table></div>`;
 }
 
+/* ================= ASSISTANT ================= */
+
+function paneAssistant() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `
+    <div class="card" style="padding:0; overflow:hidden">
+      <iframe src="institute-assistant-standalone.html" title="UTKARSH assistant"
+        style="width:100%; height:min(78vh, 820px); border:0; display:block; background:#fff"></iframe>
+    </div>
+    <p class="muted" style="font-size:12px; margin:0 2px">
+      Ask about courses, fees, admissions, tests or timings. It also builds question papers and checks OMR sheets.
+    </p>`;
+}
+
 boot();
 </script>
+
+<!-- Institute Assistant: floating button on every screen, including the login -->
+<script src="assistant-widget.js"
+        data-assistant-url="institute-assistant-standalone.html"
+        data-title="UTKARSH Assistant"
+        data-label="Ask the assistant"
+        data-color="#1f6feb"
+        data-bottom="44"></script>
 </body>
 </html>

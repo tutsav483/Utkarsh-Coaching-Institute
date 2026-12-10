@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Institute Assistant</title>
+<meta name="description" content="Autonomous AI assistant for institute websites: student chat, question papers, OMR checking and answer generation." />
+<style>
+/* Institute Assistant — styles */
+:root{
+  --ink:#101828;
+  --ink-2:#475467;
+  --ink-3:#667085;
+  --line:#e4e7ec;
+  --bg:#f6f7fb;
+  --card:#ffffff;
+  --primary:#173a8a;
+  --primary-2:#2a55b8;
+  --accent:#f59e0b;
+  --ok:#0f9d58;
+  --bad:#d92d20;
+  --warn:#b54708;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.06), 0 8px 24px -12px rgba(16,24,40,.18);
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font); color:var(--ink); background:var(--bg);
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:19px;letter-spacing:-.01em}
+h2{font-size:15.5px;letter-spacing:-.01em}
+h3{font-size:13.5px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 8px}
+p{margin:0 0 10px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--ink-3)}
+.hint{color:var(--ink-3);font-size:12.5px}
+.hint.is-bad{color:var(--bad)}
+.hint.is-ok{color:var(--ok)}
+
+/* ---------- shell ---------- */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:248px;flex:0 0 248px;background:#0d1b3e;color:#c7d2e8;
+  display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;gap:11px;align-items:center;padding:4px 6px 18px}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;flex:0 0 38px;
+  background:linear-gradient(140deg,#2a55b8,#173a8a 60%,#0f2a63);
+  color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);
+}
+.brand-text{display:flex;flex-direction:column;min-width:0}
+.brand-text strong{color:#fff;font-size:14.5px;letter-spacing:-.01em}
+.brand-text span{font-size:11.5px;color:#8fa3c8}
+.nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border:0;border-radius:10px;
+  background:transparent;color:#b8c6e2;cursor:pointer;text-align:left;font-size:14px;
+  transition:background .15s,color .15s;
+}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.is-active{background:#fff;color:#0d1b3e;font-weight:600}
+.nav-item.is-active svg{stroke:#173a8a}
+.sidebar-foot{margin-top:auto;padding:10px 6px 2px;display:flex;flex-direction:column;gap:7px}
+.mode-chip{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#a9bad8;background:rgba(255,255,255,.06);padding:6px 9px;border-radius:8px}
+.mode-chip i{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 7px}
+.mode-chip.is-live i{background:#31d0aa}
+.stamp{font-size:10.5px;color:#6f83a8;letter-spacing:.02em}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 26px 26px}
+.topbar{display:flex;align-items:center;gap:14px;padding:20px 2px 16px;position:sticky;top:0;background:var(--bg);z-index:5}
+.topbar-title{flex:1;min-width:0}
+.topbar-title p{margin:2px 0 0;font-size:12.5px;color:var(--ink-3)}
+.icon-btn{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;display:grid;place-items:center}
+.lang-toggle{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang-toggle button{border:0;background:transparent;padding:7px 12px;font-size:13px;cursor:pointer;color:var(--ink-3)}
+.lang-toggle button.is-active{background:var(--primary);color:#fff;font-weight:600}
+
+.view{display:none;flex:1}
+.view.is-active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* ---------- generic ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.card-head h2{display:flex;align-items:center;gap:8px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.grid-2 > .card{margin-bottom:16px}
+.pill{display:inline-block;background:#eef2fb;color:var(--primary);font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px}
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;border-radius:10px;
+  cursor:pointer;font-size:13.5px;font-weight:500;transition:background .15s,border-color .15s,transform .06s;
+  display:inline-flex;align-items:center;gap:7px;justify-content:center;
+}
+.btn:hover{background:#f3f5fa}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-2)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:#f5c9c4}
+.btn.danger:hover{background:#fef3f2}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.link-btn{background:none;border:0;color:var(--primary);cursor:pointer;padding:0;font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
+
+.form{display:flex;flex-direction:column;gap:11px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.field > span{font-weight:500}
+.field input,.field select,.field textarea{
+  border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;font-size:14px;width:100%;
+  transition:border-color .15s,box-shadow .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:0;border-color:var(--primary-2);box-shadow:0 0 0 3px rgba(42,85,184,.14)
+}
+.field textarea{resize:vertical;line-height:1.5}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+.file-drop{
+  display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+  border:1.5px dashed #cbd5e6;border-radius:12px;padding:20px 14px;cursor:pointer;background:#fafbff;
+  font-size:13.5px;color:var(--ink-2);transition:border-color .15s,background .15s;position:relative;
+}
+.file-drop:hover{border-color:var(--primary-2);background:#f2f6ff}
+.file-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file-drop.has-file{border-color:var(--ok);background:#f2fbf6;color:#0a6b3f}
+.file-inline{position:relative;overflow:hidden}
+.file-inline input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ---------- chat ---------- */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 150px);background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.chat-log{flex:1;overflow-y:auto;padding:20px 20px 6px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;max-width:min(720px,92%)}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.avatar{width:30px;height:30px;border-radius:9px;flex:0 0 30px;display:grid;place-items:center;font-size:11px;font-weight:700}
+.msg.bot .avatar{background:#eef2fb;color:var(--primary)}
+.msg.user .avatar{background:var(--primary);color:#fff}
+.bubble{background:#f4f6fa;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.user .bubble{background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.msg.bot .bubble{border-bottom-left-radius:4px}
+.bubble b{font-weight:600}
+.typing{display:inline-flex;gap:4px;align-items:center;padding:4px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:#98a2b3;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.suggest{display:flex;gap:8px;padding:10px 18px 0;flex-wrap:wrap}
+.chip{background:#f4f6fa;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+.chip:hover{background:#eef2fb;border-color:#c9d6f2;color:var(--primary)}
+.chat-form{display:flex;gap:9px;padding:12px 18px}
+.chat-form input{flex:1;border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-size:14px}
+.chat-form input:focus{outline:0;border-color:var(--primary-2);box-shadow:0 0 0 3px rgba(42,85,184,.14)}
+.chat-tools{display:flex;justify-content:space-between;gap:10px;padding:0 18px 12px;flex-wrap:wrap}
+
+/* ---------- tables ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th,.table td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.table th{background:#f8fafc;font-weight:600;font-size:12px;color:var(--ink-2);white-space:nowrap;position:sticky;top:0}
+.table tr:last-child td{border-bottom:0}
+.table td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.table .ok{color:var(--ok);font-weight:600}
+.table .bad{color:var(--bad);font-weight:600}
+.table .warn{color:var(--warn);font-weight:600}
+.table tr.row-bad td{background:#fffbfa}
+
+/* ---------- subtabs ---------- */
+.subtabs{display:flex;gap:4px;background:#eceff6;padding:4px;border-radius:11px;margin-bottom:16px;width:fit-content;max-width:100%;overflow:auto}
+.subtab{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-size:13.5px;cursor:pointer;color:var(--ink-2);white-space:nowrap}
+.subtab.is-active{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.subview{display:none}
+.subview.is-active{display:block}
+
+/* ---------- paper ---------- */
+.sections{display:flex;flex-direction:column;gap:9px}
+.sec-row{display:grid;grid-template-columns:1.4fr .7fr .7fr .9fr 1fr auto;gap:8px;align-items:end;
+  background:#fafbfe;border:1px solid var(--line);border-radius:10px;padding:10px}
+.sec-row .field span{font-size:11.5px}
+.sec-del{border:1px solid #f5c9c4;color:var(--bad);background:#fff;border-radius:9px;padding:8px 10px;cursor:pointer;height:38px}
+.paper-scroll{background:#eef1f6;border-radius:10px;padding:16px;overflow:auto;max-height:70vh}
+.paper-sheet{
+  background:#fff;width:210mm;min-height:290mm;padding:16mm 15mm;margin:0 auto;
+  box-shadow:0 2px 14px rgba(16,24,40,.16);font-family:"Times New Roman",Georgia,serif;color:#111;
+  font-size:12.2pt;line-height:1.5;
+}
+.paper-sheet .p-head{text-align:center;border-bottom:1.5px solid #111;padding-bottom:8px;margin-bottom:12px}
+.paper-sheet .p-inst{font-size:11pt;margin-bottom:14px}
+.paper-sheet .p-inst li{margin:2px 0}
+.paper-sheet h3.p-sec{text-align:center;text-transform:uppercase;font-size:12pt;margin:16px 0 8px;letter-spacing:.04em}
+.paper-sheet ol{margin:0;padding-left:26px}
+.paper-sheet li{margin:0 0 9px}
+.paper-sheet .opts{display:grid;grid-template-columns:1fr 1fr;gap:1px 16px;margin-top:3px;font-size:11.6pt}
+.paper-sheet .mk{float:right;font-size:10.5pt;color:#333}
+.paper-sheet .key-table{width:100%;border-collapse:collapse;font-size:11pt;margin-top:6px}
+.paper-sheet .key-table td,.paper-sheet .key-table th{border:1px solid #999;padding:3px 6px;text-align:center}
+.paper-sheet .key-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:10.5pt}
+.paper-sheet .key-grid div{border:1px solid #bbb;padding:3px 5px}
+.page-break{page-break-before:always;break-before:page}
+
+/* ---------- omr ---------- */
+.omr-preview{background:#eef1f6;border-radius:10px;padding:12px;margin-top:14px;overflow:auto;text-align:center}
+.omr-preview canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 2px 10px rgba(16,24,40,.14)}
+.solve-out{max-height:62vh;overflow:auto;font-size:14px;line-height:1.6}
+.solve-out h4{margin:16px 0 6px;font-size:13.5px;color:var(--primary)}
+.solve-out p{margin:0 0 8px}
+.solve-out img{max-width:100%;border-radius:8px;margin-bottom:8px}
+
+.foot{padding:14px 2px 0;color:var(--ink-3);font-size:11.5px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);
+  background:#101828;color:#fff;padding:11px 16px;border-radius:10px;font-size:13.5px;z-index:100;
+  box-shadow:0 10px 30px rgba(16,24,40,.3);opacity:0;transition:opacity .18s,transform .18s;max-width:88vw;
+}
+.toast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.is-bad{background:var(--bad)}
+
+/* ---------- responsive ---------- */
+.only-mobile{display:none}
+.scrim{position:fixed;inset:0;background:rgba(13,27,62,.45);z-index:19}
+@media (max-width:1080px){
+  .grid-2{grid-template-columns:1fr}
+  .row4{grid-template-columns:1fr 1fr}
+  .sec-row{grid-template-columns:1fr 1fr;gap:8px}
+  .sec-row .sec-del{grid-column:2;justify-self:end}
+}
+@media (max-width:820px){
+  .only-mobile{display:grid}
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);
+    transition:transform .22s ease;height:100%;width:262px;flex-basis:262px;
+  }
+  .sidebar.is-open{transform:none}
+  .main{padding:0 14px 20px}
+  .topbar{padding:14px 0 12px}
+  .chat-wrap{height:calc(100vh - 128px)}
+  .chat-log{padding:14px 13px 4px}
+  .chat-form{padding:10px 12px}
+  .suggest{padding:8px 12px 0}
+  .chat-tools{padding:0 12px 10px}
+  .card{padding:14px}
+  .paper-sheet{width:100%;min-height:0;padding:18px 16px;font-size:11.5pt}
+  .paper-sheet .opts{grid-template-columns:1fr}
+  .paper-sheet .key-grid{grid-template-columns:repeat(4,1fr)}
+  h1{font-size:16.5px}
+  .row2{grid-template-columns:1fr}
+  .btn{padding:10px 14px}
+}
+@media (max-width:420px){
+  .row4{grid-template-columns:1fr 1fr}
+}
+@media print{
+  .sidebar,.topbar,.subtabs,.chat-form,.suggest,.chat-tools,.btn-row,.foot,.toast,.card-head{display:none!important}
+  body{background:#fff}
+  .main{padding:0}
+  .card{border:0;box-shadow:none;padding:0;margin:0}
+  .paper-scroll{background:#fff;padding:0;max-height:none}
+  .paper-sheet{box-shadow:none;width:auto;padding:0;margin:0}
+}
+
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="scrim" id="scrim" hidden></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">IA</div>
+      <div class="brand-text">
+        <strong data-i18n="brand">Institute Assistant</strong>
+        <span data-i18n="brandSub">Autonomous AI agent</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item is-active" data-view="assistant">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+        <span data-i18n="navAssistant">Assistant</span>
+      </button>
+      <button class="nav-item" data-view="paper">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>
+        <span data-i18n="navPaper">Question paper</span>
+      </button>
+      <button class="nav-item" data-view="omr">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="2"/></svg>
+        <span data-i18n="navOmr">OMR checker</span>
+      </button>
+      <button class="nav-item" data-view="solve">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>
+        <span data-i18n="navSolve">Photo to answers</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+        <span data-i18n="navSettings">Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="mode-chip" id="modeChip"><i id="modeDot"></i><span id="modeLabel">Demo mode</span></div>
+      <small class="stamp" id="buildStamp"></small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="viewTitle">Assistant</h1>
+        <p id="viewSub">Ask anything about the institute</p>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Reply language">
+        <button data-lang="en" class="is-active">EN</button>
+        <button data-lang="hi">हिं</button>
+      </div>
+    </header>
+
+    <!-- ============ ASSISTANT ============ -->
+    <section class="view is-active" id="view-assistant">
+      <div class="chat-wrap">
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="suggest" id="suggestions"></div>
+        <form class="chat-form" id="chatForm" autocomplete="off">
+          <input id="chatInput" type="text" placeholder="Type your question…" data-i18n-ph="chatPh" />
+          <button class="btn primary" id="chatSend" type="submit" data-i18n="send">Send</button>
+        </form>
+        <div class="chat-tools">
+          <button class="link-btn" id="clearChat" data-i18n="clearChat">Clear chat</button>
+          <span class="hint" id="chatHint"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUESTION PAPER ============ -->
+    <section class="view" id="view-paper">
+      <div class="subtabs">
+        <button class="subtab is-active" data-sub="bank" data-i18n="tabBank">Question bank</button>
+        <button class="subtab" data-sub="build" data-i18n="tabBuild">Build paper</button>
+      </div>
+
+      <div class="subview is-active" id="sub-bank">
+        <div class="grid-2">
+          <div class="card">
+            <h2 data-i18n="addQuestion">Add a question</h2>
+            <form id="bankForm" class="form">
+              <label class="field"><span data-i18n="fQuestion">Question</span>
+                <textarea id="qText" rows="2" required></textarea>
+              </label>
+              <div class="row4">
+                <label class="field"><span>A</span><input id="qOptA" /></label>
+                <label class="field"><span>B</span><input id="qOptB" /></label>
+                <label class="field"><span>C</span><input id="qOptC" /></label>
+                <label class="field"><span>D</span><input id="qOptD" /></label>
+              </div>
+              <div class="row4">
+                <label class="field"><span data-i18n="fAnswer">Answer</span>
+                  <select id="qAnswer"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                </label>
+                <label class="field"><span data-i18n="fMarks">Marks</span>
+                  <input id="qMarks" type="number" min="1" max="20" value="1" />
+                </label>
+                <label class="field"><span data-i18n="fDifficulty">Difficulty</span>
+                  <select id="qDifficulty"><option value="easy">easy</option><option value="medium" selected>medium</option><option value="hard">hard</option></select>
+                </label>
+                <label class="field"><span data-i18n="fType">Type</span>
+                  <select id="qType"><option value="mcq">MCQ</option><option value="short">Short</option><option value="long">Long</option></select>
+                </label>
+              </div>
+              <div class="row4">
+                <label class="field"><span data-i18n="fSubject">Subject</span><input id="qSubject" placeholder="Physics" /></label>
+                <label class="field"><span data-i18n="fTopic">Topic</span><input id="qTopic" placeholder="Kinematics" /></label>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" type="submit" data-i18n="addBtn">Add to bank</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="bulkAdd">Upload or generate</h2>
+            <p class="muted" data-i18n="bulkHelp">Upload a CSV with columns: question, a, b, c, d, answer, marks, difficulty, subject, topic.</p>
+            <label class="file-drop">
+              <input type="file" id="bankFile" accept=".csv,.json,.txt" />
+              <span data-i18n="chooseFile">Choose CSV / JSON file</span>
+            </label>
+
+            <hr />
+            <h3 data-i18n="aiGenerate">Generate with AI</h3>
+            <div class="form">
+              <label class="field"><span data-i18n="fTopic">Topic</span><input id="genTopic" placeholder="Laws of motion" /></label>
+              <div class="row4">
+                <label class="field"><span data-i18n="fCount">How many</span><input id="genCount" type="number" min="1" max="20" value="5" /></label>
+                <label class="field"><span data-i18n="fMarks">Marks</span><input id="genMarks" type="number" min="1" max="20" value="1" /></label>
+                <label class="field"><span data-i18n="fDifficulty">Difficulty</span>
+                  <select id="genDifficulty"><option>easy</option><option selected>medium</option><option>hard</option></select>
+                </label>
+                <label class="field"><span data-i18n="fType">Type</span>
+                  <select id="genType"><option value="mcq">MCQ</option><option value="short">Short</option><option value="long">Long</option></select>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button class="btn" type="button" id="genBtn" data-i18n="generate">Generate</button>
+                <span class="hint" id="genStatus"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2><span data-i18n="bankTitle">Question bank</span> <span class="pill" id="bankCount">0</span></h2>
+            <div class="btn-row">
+              <button class="btn ghost sm" id="bankExport" data-i18n="exportCsv">Export CSV</button>
+              <button class="btn ghost sm danger" id="bankClear" data-i18n="clearAll">Clear all</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="table" id="bankTable"></table></div>
+        </div>
+      </div>
+
+      <div class="subview" id="sub-build">
+        <div class="card">
+          <h2 data-i18n="paperSetup">Paper setup</h2>
+          <div class="form">
+            <div class="row4">
+              <label class="field"><span data-i18n="pExam">Exam name</span><input id="bpExam" placeholder="Half Yearly Examination" /></label>
+              <label class="field"><span data-i18n="pSubject">Subject</span><input id="bpSubject" placeholder="Physics" /></label>
+              <label class="field"><span data-i18n="pClass">Class / Batch</span><input id="bpClass" placeholder="Class XI" /></label>
+              <label class="field"><span data-i18n="pDuration">Duration</span><input id="bpDuration" placeholder="3 hours" value="3 hours" /></label>
+            </div>
+            <div class="row4">
+              <label class="field"><span data-i18n="pShuffle">Shuffle questions</span>
+                <select id="bpShuffle"><option value="yes">yes</option><option value="no">no</option></select>
+              </label>
+              <label class="field"><span data-i18n="pShuffleOpt">Shuffle options</span>
+                <select id="bpShuffleOpt"><option value="yes">yes</option><option value="no">no</option></select>
+              </label>
+              <label class="field"><span data-i18n="pWithKey">Print answer key</span>
+                <select id="bpWithKey"><option value="yes">yes</option><option value="no">no</option></select>
+              </label>
+              <label class="field"><span data-i18n="pLang">Paper language</span>
+                <select id="bpLang"><option value="en">English</option><option value="hi">हिंदी</option><option value="both">Both</option></select>
+              </label>
+            </div>
+
+            <h3 data-i18n="sections">Sections</h3>
+            <div id="sectionsWrap" class="sections"></div>
+            <div class="btn-row">
+              <button class="btn ghost sm" id="addSection" data-i18n="addSection">+ Add section</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" id="buildBtn" data-i18n="buildPaper">Build paper</button>
+              <span class="hint" id="buildStatus"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="paperCard" hidden>
+          <div class="card-head">
+            <h2 data-i18n="preview">Preview</h2>
+            <div class="btn-row">
+              <button class="btn sm" id="printPaper" data-i18n="print">Print</button>
+              <button class="btn ghost sm" id="downloadPaper" data-i18n="downloadHtml">Download HTML</button>
+            </div>
+          </div>
+          <div class="paper-scroll"><div id="paperOut" class="paper-sheet"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OMR ============ -->
+    <section class="view" id="view-omr">
+      <div class="subtabs">
+        <button class="subtab is-active" data-sub="omrprint" data-i18n="tabOmrPrint">Print sheet</button>
+        <button class="subtab" data-sub="omrcheck" data-i18n="tabOmrCheck">Check sheet</button>
+      </div>
+
+      <div class="subview is-active" id="sub-omrprint">
+        <div class="card">
+          <h2 data-i18n="omrSetup">OMR sheet setup</h2>
+          <div class="row4">
+            <label class="field"><span data-i18n="omrCount">Questions</span><input id="omrCount" type="number" min="5" max="100" value="20" /></label>
+            <label class="field"><span data-i18n="omrOptions">Options</span>
+              <select id="omrOptions"><option value="4">4 (A–D)</option><option value="5">5 (A–E)</option></select>
+            </label>
+            <label class="field"><span data-i18n="omrTitle">Sheet title</span><input id="omrTitle" placeholder="Physics — Unit Test" /></label>
+            <label class="field"><span data-i18n="omrName">Name / Roll line</span>
+              <select id="omrName"><option value="yes">show</option><option value="no">hide</option></select>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="omrPrint" data-i18n="printSheet">Print sheet</button>
+            <button class="btn ghost" id="omrDownload" data-i18n="downloadPng">Download PNG</button>
+            <span class="hint" data-i18n="omrPrintHint">Print, fill the bubbles with a dark pen, then photograph the sheet from above.</span>
+          </div>
+          <div class="omr-preview"><canvas id="omrCanvas"></canvas></div>
+        </div>
+      </div>
+
+      <div class="subview" id="sub-omrcheck">
+        <div class="grid-2">
+          <div class="card">
+            <h2 data-i18n="uploadSheet">Upload the filled sheet</h2>
+            <label class="file-drop">
+              <input type="file" id="omrFile" accept="image/*" />
+              <span data-i18n="chooseImage">Choose photo of the sheet</span>
+            </label>
+            <label class="field"><span data-i18n="answerKey">Answer key</span>
+              <input id="omrKey" placeholder="ABCDABCD… or 1-A 2-B 3-C" />
+            </label>
+            <div class="row4">
+              <label class="field"><span data-i18n="marksPerQ">Marks per question</span><input id="omrMarks" type="number" min="1" value="1" /></label>
+              <label class="field"><span data-i18n="negative">Negative marking</span><input id="omrNeg" type="number" min="0" step="0.25" value="0" /></label>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" id="omrAnalyze" data-i18n="checkSheet">Check sheet</button>
+              <button class="btn ghost" id="omrCsv" data-i18n="downloadCsv" disabled>Download CSV</button>
+            </div>
+            <p class="hint" id="omrMeta"></p>
+          </div>
+          <div class="card">
+            <h2 data-i18n="detected">Detected marks</h2>
+            <div class="omr-preview"><canvas id="omrOverlay"></canvas></div>
+            <p class="hint" data-i18n="overlayHint">Green = read as filled, red = ambiguous. If the boxes are off, straighten the photo and retry.</p>
+          </div>
+        </div>
+        <div class="card" id="omrResultCard" hidden>
+          <div class="card-head"><h2 data-i18n="result">Result</h2><span class="pill" id="omrScore">—</span></div>
+          <div class="table-wrap"><table class="table" id="omrTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SOLVE ============ -->
+    <section class="view" id="view-solve">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="solveUpload">Upload a photo of the questions</h2>
+          <p class="muted" data-i18n="solveHelp">A page of a question paper, a worksheet or a textbook exercise. Up to 4 photos.</p>
+          <label class="file-drop">
+            <input type="file" id="solveFile" accept="image/*" multiple />
+            <span data-i18n="chooseImage">Choose photo of the sheet</span>
+          </label>
+          <div class="row4">
+            <label class="field"><span data-i18n="answerIn">Answer in</span>
+              <select id="solveLang"><option value="en">English</option><option value="hi">हिंदी</option><option value="both">English + हिंदी</option></select>
+            </label>
+            <label class="field"><span data-i18n="detail">Detail</span>
+              <select id="solveDetail"><option value="short">Short answers</option><option value="steps">With steps</option></select>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="solveBtn" data-i18n="readAnswer">Read &amp; answer</button>
+            <button class="btn ghost" id="solvePrint" data-i18n="print" disabled>Print</button>
+          </div>
+          <p class="hint" id="solveStatus"></p>
+        </div>
+        <div class="card">
+          <h2 data-i18n="answers">Answers</h2>
+          <div class="solve-out" id="solveOut"><p class="muted" data-i18n="solveEmpty">Answers will appear here.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="view" id="view-settings">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="instituteProfile">Institute profile</h2>
+          <div class="form">
+            <label class="field"><span data-i18n="iName">Institute name</span><input id="setName" /></label>
+            <label class="field"><span data-i18n="iTagline">Tagline</span><input id="setTagline" /></label>
+            <label class="field"><span data-i18n="iKB">What the assistant should know</span>
+              <textarea id="setKB" rows="12" placeholder="Courses, fees, admission dates, faculty, timings, contact numbers, hostel, transport…"></textarea>
+            </label>
+            <label class="field"><span data-i18n="iContact">Contact line shown in chat</span><input id="setContact" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="aiSettings">AI provider</h2>
+          <div class="form">
+            <label class="field"><span data-i18n="provider">Provider</span>
+              <select id="setProvider">
+                <option value="demo">Demo — no key needed (limited)</option>
+                <option value="proxy">My own server proxy (recommended)</option>
+                <option value="sarvam">Sarvam AI — sarvam-105b</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="openai">OpenAI</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="proxyUrl">Proxy URL</span><input id="setProxy" placeholder="/api/chat" /></label>
+            <label class="field"><span data-i18n="apiKey">API key (testing only)</span><input id="setKey" type="password" placeholder="paste key — stored in this browser only" /></label>
+            <label class="field"><span data-i18n="model">Model</span><input id="setModel" placeholder="leave blank for the default" /></label>
+            <p class="hint" id="modeHint"></p>
+            <div class="btn-row">
+              <button class="btn primary" id="saveSettings" data-i18n="save">Save</button>
+              <button class="btn ghost" id="resetSettings" data-i18n="reset">Reset</button>
+            </div>
+            <hr />
+            <div class="btn-row">
+              <button class="btn ghost sm" id="exportCfg" data-i18n="exportCfg">Export config</button>
+              <label class="btn ghost sm file-inline"><span data-i18n="importCfg">Import config</span><input type="file" id="cfgFile" accept=".json" /></label>
+            </div>
+            <p class="hint" data-i18n="cfgHint">Export config moves the institute profile and question bank to another browser or a live server.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span id="footNote"></span>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* Institute Assistant — core: state, i18n, navigation, chat, settings, provider calls */
+(function () {
+  'use strict';
+
+  const BUILD = 'v1.0 · 10 Dec 2026';
+  const LS_KEY = 'institute_assistant_v1';
+
+  /* ------------------------------------------------------------------ utils */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+  let toastTimer = null;
+  function toast(msg, bad) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.hidden = false;
+    t.classList.toggle('is-bad', !!bad);
+    requestAnimationFrame(() => t.classList.add('is-on'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.classList.remove('is-on');
+      setTimeout(() => { t.hidden = true; }, 220);
+    }, 3200);
+  }
+
+  function download(filename, content, type) {
+    const blob = content instanceof Blob ? content : new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  function printNode(html) {
+    const w = window.open('', '_blank');
+    if (!w) { toast('Allow pop-ups for this site to print', true); return; }
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    setTimeout(() => { try { w.print(); } catch (e) {} }, 350);
+  }
+
+  /* -------------------------------------------------------------------- i18n */
+  const I18N = {
+    en: {
+      brand: 'Institute Assistant', brandSub: 'Autonomous AI agent',
+      navAssistant: 'Assistant', navPaper: 'Question paper', navOmr: 'OMR checker',
+      navSolve: 'Photo to answers', navSettings: 'Settings',
+      chatPh: 'Type your question…', send: 'Send', clearChat: 'Clear chat',
+      tabBank: 'Question bank', tabBuild: 'Build paper',
+      addQuestion: 'Add a question', fQuestion: 'Question', fAnswer: 'Answer', fMarks: 'Marks',
+      fDifficulty: 'Difficulty', fType: 'Type', fSubject: 'Subject', fTopic: 'Topic', fCount: 'How many',
+      addBtn: 'Add to bank', bulkAdd: 'Upload or generate',
+      bulkHelp: 'Upload a CSV with columns: question, a, b, c, d, answer, marks, difficulty, subject, topic.',
+      chooseFile: 'Choose CSV / JSON file', aiGenerate: 'Generate with AI', generate: 'Generate',
+      bankTitle: 'Question bank', exportCsv: 'Export CSV', clearAll: 'Clear all',
+      paperSetup: 'Paper setup', pExam: 'Exam name', pSubject: 'Subject', pClass: 'Class / Batch',
+      pDuration: 'Duration', pShuffle: 'Shuffle questions', pShuffleOpt: 'Shuffle options',
+      pWithKey: 'Print answer key', pLang: 'Paper language', sections: 'Sections',
+      addSection: '+ Add section', buildPaper: 'Build paper', preview: 'Preview', print: 'Print',
+      downloadHtml: 'Download HTML',
+      tabOmrPrint: 'Print sheet', tabOmrCheck: 'Check sheet', omrSetup: 'OMR sheet setup',
+      omrCount: 'Questions', omrOptions: 'Options', omrTitle: 'Sheet title', omrName: 'Name / Roll line',
+      printSheet: 'Print sheet', downloadPng: 'Download PNG',
+      omrPrintHint: 'Print, fill the bubbles with a dark pen, then photograph the sheet from above.',
+      uploadSheet: 'Upload the filled sheet', chooseImage: 'Choose photo of the sheet',
+      answerKey: 'Answer key', marksPerQ: 'Marks per question', negative: 'Negative marking',
+      checkSheet: 'Check sheet', downloadCsv: 'Download CSV', detected: 'Detected marks',
+      overlayHint: 'Green = read as filled, red = ambiguous. If the boxes are off, straighten the photo and retry.',
+      result: 'Result',
+      solveUpload: 'Upload a photo of the questions',
+      solveHelp: 'A page of a question paper, a worksheet or a textbook exercise. Up to 4 photos.',
+      answerIn: 'Answer in', detail: 'Detail', readAnswer: 'Read & answer', answers: 'Answers',
+      solveEmpty: 'Answers will appear here.',
+      instituteProfile: 'Institute profile', iName: 'Institute name', iTagline: 'Tagline',
+      iKB: 'What the assistant should know', iContact: 'Contact line shown in chat',
+      aiSettings: 'AI provider', provider: 'Provider', proxyUrl: 'Proxy URL', apiKey: 'API key (testing only)',
+      model: 'Model', save: 'Save', reset: 'Reset', exportCfg: 'Export config', importCfg: 'Import config',
+      cfgHint: 'Export config moves the institute profile and question bank to another browser or a live server.',
+      modeDemo: 'Demo mode — no AI key', modeProxy: 'Live via your server', modeSarvam: 'Live — Sarvam AI',
+      modeGemini: 'Live — Gemini', modeOpenai: 'Live — OpenAI',
+      hintDemo: 'Demo mode — keyword answers from your institute information',
+      hintLive: 'Live AI — replies come from your provider',
+      tSaved: 'Settings saved', tReset: 'Settings reset', tImported: 'Config imported',
+      titles: {
+        assistant: ['Assistant', 'Ask anything about the institute'],
+        paper: ['Question paper', 'Bank questions, assemble a paper, print with answer key'],
+        omr: ['OMR checker', 'Print a sheet, photograph it, get the score'],
+        solve: ['Photo to answers', 'Upload questions, get written answers'],
+        settings: ['Settings', 'Institute profile, AI provider, backup']
+      }
+    },
+    hi: {
+      brand: 'इंस्टीट्यूट असिस्टेंट', brandSub: 'स्वायत्त एआई एजेंट',
+      navAssistant: 'असिस्टेंट', navPaper: 'प्रश्न पत्र', navOmr: 'ओएमआर जाँच',
+      navSolve: 'फोटो से उत्तर', navSettings: 'सेटिंग्स',
+      chatPh: 'अपना प्रश्न लिखें…', send: 'भेजें', clearChat: 'चैट साफ़ करें',
+      tabBank: 'प्रश्न बैंक', tabBuild: 'पेपर बनाएँ',
+      addQuestion: 'प्रश्न जोड़ें', fQuestion: 'प्रश्न', fAnswer: 'उत्तर', fMarks: 'अंक',
+      fDifficulty: 'कठिनाई', fType: 'प्रकार', fSubject: 'विषय', fTopic: 'टॉपिक', fCount: 'कितने',
+      addBtn: 'बैंक में जोड़ें', bulkAdd: 'अपलोड या जनरेट करें',
+      bulkHelp: 'CSV अपलोड करें, कॉलम: question, a, b, c, d, answer, marks, difficulty, subject, topic.',
+      chooseFile: 'CSV / JSON फ़ाइल चुनें', aiGenerate: 'एआई से बनाएँ', generate: 'बनाएँ',
+      bankTitle: 'प्रश्न बैंक', exportCsv: 'CSV निकालें', clearAll: 'सब हटाएँ',
+      paperSetup: 'पेपर सेटअप', pExam: 'परीक्षा का नाम', pSubject: 'विषय', pClass: 'कक्षा / बैच',
+      pDuration: 'समय', pShuffle: 'प्रश्न मिलाएँ', pShuffleOpt: 'विकल्प मिलाएँ',
+      pWithKey: 'उत्तर कुंजी छापें', pLang: 'पेपर की भाषा', sections: 'खंड',
+      addSection: '+ खंड जोड़ें', buildPaper: 'पेपर बनाएँ', preview: 'पूर्वावलोकन', print: 'प्रिंट',
+      downloadHtml: 'HTML डाउनलोड',
+      tabOmrPrint: 'शीट छापें', tabOmrCheck: 'शीट जाँचें', omrSetup: 'ओएमआर शीट सेटअप',
+      omrCount: 'प्रश्न', omrOptions: 'विकल्प', omrTitle: 'शीट शीर्षक', omrName: 'नाम / रोल पंक्ति',
+      printSheet: 'शीट छापें', downloadPng: 'PNG डाउनलोड',
+      omrPrintHint: 'प्रिंट करें, गहरे पेन से गोले भरें, फिर शीट की सीधी फोटो लें।',
+      uploadSheet: 'भरी हुई शीट अपलोड करें', chooseImage: 'शीट की फोटो चुनें',
+      answerKey: 'उत्तर कुंजी', marksPerQ: 'प्रति प्रश्न अंक', negative: 'नकारात्मक अंकन',
+      checkSheet: 'शीट जाँचें', downloadCsv: 'CSV डाउनलोड', detected: 'पहचाने गए गोले',
+      overlayHint: 'हरा = भरा हुआ, लाल = अस्पष्ट। बॉक्स आगे-पीछे हों तो फोटो सीधी लेकर दोबारा कोशिश करें।',
+      result: 'परिणाम',
+      solveUpload: 'प्रश्नों की फोटो अपलोड करें',
+      solveHelp: 'प्रश्न पत्र का पेज, वर्कशीट या किताब का अभ्यास। अधिकतम 4 फोटो।',
+      answerIn: 'उत्तर की भाषा', detail: 'विस्तार', readAnswer: 'पढ़ें और उत्तर दें', answers: 'उत्तर',
+      solveEmpty: 'उत्तर यहाँ दिखेंगे।',
+      instituteProfile: 'संस्थान प्रोफ़ाइल', iName: 'संस्थान का नाम', iTagline: 'टैगलाइन',
+      iKB: 'असिस्टेंट को क्या पता होना चाहिए', iContact: 'चैट में दिखने वाला संपर्क',
+      aiSettings: 'एआई प्रोवाइडर', provider: 'प्रोवाइडर', proxyUrl: 'प्रॉक्सी URL',
+      apiKey: 'एपीआई कुंजी (केवल परीक्षण)', model: 'मॉडल', save: 'सेव', reset: 'रीसेट',
+      exportCfg: 'कॉन्फ़िग निकालें', importCfg: 'कॉन्फ़िग लाएँ',
+      cfgHint: 'कॉन्फ़िग निर्यात से प्रोफ़ाइल और प्रश्न बैंक दूसरे ब्राउज़र या सर्वर पर जाते हैं।',
+      modeDemo: 'डेमो मोड — एआई कुंजी नहीं', modeProxy: 'लाइव — आपके सर्वर से', modeSarvam: 'लाइव — सार्वम एआई',
+      modeGemini: 'लाइव — जेमिनी', modeOpenai: 'लाइव — ओपनएआई',
+      hintDemo: 'डेमो मोड — संस्थान की जानकारी से उत्तर',
+      hintLive: 'लाइव एआई — उत्तर आपके प्रोवाइडर से आते हैं',
+      tSaved: 'सेटिंग्स सेव हो गईं', tReset: 'सेटिंग्स रीसेट हो गईं', tImported: 'कॉन्फ़िग आयात हुआ',
+      titles: {
+        assistant: ['असिस्टेंट', 'संस्थान के बारे में कुछ भी पूछें'],
+        paper: ['प्रश्न पत्र', 'प्रश्न बैंक से पेपर बनाएँ और उत्तर कुंजी सहित छापें'],
+        omr: ['ओएमआर जाँच', 'शीट छापें, फोटो लें, अंक पाएँ'],
+        solve: ['फोटो से उत्तर', 'प्रश्न अपलोड करें, लिखित उत्तर पाएँ'],
+        settings: ['सेटिंग्स', 'संस्थान प्रोफ़ाइल, एआई प्रोवाइडर, बैकअप']
+      }
+    }
+  };
+
+  /* ------------------------------------------------------------------- state */
+  const DEFAULTS = {
+    institute: {
+      name: 'UTKARSH Coaching Institute',
+      tagline: 'Class 6 to 12 · CBSE & CGBSE · Navodaya',
+      contact: 'Office: Monday to Saturday, 7:00 AM to 8:00 PM. Address and phone are on the Contact section of the website.',
+      kb: [
+        'Institute: UTKARSH Coaching Institute. Classes 6 to 12. Boards: CBSE and CGBSE. Also prepares students for the Navodaya entrance examination.',
+        'Teaching: small batches, every chapter ends with a test, and every test ends with a written report that parents can read. Teaching is in Hindi and English medium.',
+        'Courses: Class 6, 7 and 8 foundation in Maths, Science and English. Class 8 also starts Navodaya groundwork. Class 9 covers all subjects on the board pattern. Class 10 is board focus for CBSE and CGBSE. Class 11 has Science and Commerce streams. Class 12 is board plus entrance preparation.',
+        'Navodaya preparation: mental ability and reasoning practised daily, timed arithmetic drills so the 100-question paper stops being a speed problem, and Hindi and English comprehension in the medium the child is comfortable with.',
+        'Tests: chapter tests and full-length papers, attempted online or on paper, marked the same week. Scores appear instantly in the student login and in the parent login. Answer sheets can be uploaded as photos and question papers go out as PDFs.',
+        'Faculty: Utkarsh Sir teaches Mathematics for Classes 9 to 12. A Physics teacher for Classes 11 and 12, a Science teacher for Classes 6 to 10, and an English and Hindi teacher for all classes.',
+        'Logins: separate student, teacher and admin logins. Parents get their own login to see fees, attendance and results without asking anyone. Study materials, online tests, homework, notifications and fee records are all inside the app.',
+        'Timings: Monday to Saturday, 7:00 AM to 8:00 PM.',
+        'Admissions: fill the admission enquiry form on the website with the student name, phone, class and board, and the institute calls back the same day. A free demo class can be booked from the website.',
+        'Fees: the fee amount is not published on the website. Ask the office for the current fee for the class you want.',
+        'Address and phone number: shown in the Contact section of the website.'
+      ].join('\n')
+    },
+    provider: 'demo',
+    proxyUrl: '/api/chat',
+    apiKey: '',
+    model: '',
+    lang: 'en'
+  };
+
+  const state = {
+    cfg: null,
+    bank: [],
+    chat: [],
+    omr: { key: '', marks: 1, neg: 0 }
+  };
+
+  function load() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { saved = null; }
+    const cfg = Object.assign({}, DEFAULTS, (saved && saved.cfg) || {});
+    cfg.institute = Object.assign({}, DEFAULTS.institute, (saved && saved.cfg && saved.cfg.institute) || {});
+    state.cfg = cfg;
+    state.bank = (saved && Array.isArray(saved.bank)) ? saved.bank : [];
+    state.chat = (saved && Array.isArray(saved.chat)) ? saved.chat.slice(-40) : [];
+  }
+  function save() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({ cfg: state.cfg, bank: state.bank, chat: state.chat.slice(-40) }));
+    } catch (e) { /* storage full or blocked — app still works for this session */ }
+  }
+
+  const t = (k) => {
+    const d = I18N[state.cfg && state.cfg.lang] || I18N.en;
+    return d[k] != null ? d[k] : (I18N.en[k] != null ? I18N.en[k] : k);
+  };
+
+  function applyLang() {
+    const dict = I18N[state.cfg.lang] || I18N.en;
+    $$('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k] != null) el.textContent = dict[k];
+    });
+    $$('[data-i18n-ph]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-ph');
+      if (dict[k] != null) el.setAttribute('placeholder', dict[k]);
+    });
+    $$('.lang-toggle button').forEach((b) => b.classList.toggle('is-active', b.dataset.lang === state.cfg.lang));
+    document.documentElement.lang = state.cfg.lang;
+    setView(currentView, true);
+    renderSuggestions();
+    renderChat(true);
+    if (typeof updateModeChip === 'function') updateModeChip();
+  }
+
+  /* -------------------------------------------------------------- navigation */
+  let currentView = 'assistant';
+  function setView(name, silent) {
+    if (!I18N.en.titles[name]) name = 'assistant';
+    currentView = name;
+    $$('.view').forEach((v) => v.classList.toggle('is-active', v.id === 'view-' + name));
+    $$('.nav-item').forEach((b) => b.classList.toggle('is-active', b.dataset.view === name));
+    const meta = t('titles')[name] || I18N.en.titles[name];
+    $('#viewTitle').textContent = meta[0];
+    $('#viewSub').textContent = meta[1];
+    $('#sidebar').classList.remove('is-open');
+    $('#scrim').hidden = true;
+    if (!silent) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------------------------------------------------------------- provider */
+  const PROVIDER_MODEL = {
+    sarvam: 'sarvam-105b',
+    gemini: 'gemini-2.5-flash',
+    openai: 'gpt-4o-mini'
+  };
+
+  function activeProvider() {
+    const c = state.cfg;
+    if (c.provider === 'demo') return 'demo';
+    if (c.provider === 'proxy') return c.proxyUrl ? 'proxy' : 'demo';
+    return c.apiKey ? c.provider : 'demo';
+  }
+
+  class ProviderError extends Error {
+    constructor(msg, status) { super(msg); this.status = status; }
+  }
+
+  /* One call for every provider. Returns plain text.
+     opts: { system, messages:[{role,content}], image:{dataUrl}, json } */
+  async function llm(opts) {
+    const prov = activeProvider();
+    if (prov === 'demo') throw new ProviderError('demo', 0);
+    const model = (state.cfg.model || '').trim() || PROVIDER_MODEL[prov];
+    const system = opts.system || '';
+    const messages = opts.messages || [];
+
+    if (prov === 'proxy') {
+      const res = await fetch(state.cfg.proxyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ system, messages, image: opts.image ? opts.image.dataUrl : null, json: !!opts.json, model: model || null })
+      });
+      const body = await res.text();
+      if (!res.ok) throw new ProviderError('Proxy returned ' + res.status + ': ' + body.slice(0, 300), res.status);
+      let data;
+      try { data = JSON.parse(body); } catch (e) { return body; }
+      if (typeof data === 'string') return data;
+      if (data.text) return data.text;
+      if (data.choices && data.choices[0]) return (data.choices[0].message || {}).content || '';
+      throw new ProviderError('Proxy reply had no text field', res.status);
+    }
+
+    if (prov === 'sarvam') {
+      const msgs = [];
+      if (system) msgs.push({ role: 'system', content: system });
+      messages.forEach((m) => msgs.push({ role: m.role, content: m.content }));
+      const res = await fetch('https://api.sarvam.ai/v2/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'api-subscription-key': state.cfg.apiKey },
+        body: JSON.stringify({ model, messages: msgs, temperature: 0.4 })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new ProviderError('Sarvam ' + res.status + ': ' + ((data.error && data.error.message) || JSON.stringify(data).slice(0, 200)), res.status);
+      return ((data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '').trim();
+    }
+
+    if (prov === 'openai') {
+      const msgs = [];
+      if (system) msgs.push({ role: 'system', content: system });
+      messages.forEach((m, i) => {
+        const isLast = i === messages.length - 1;
+        if (opts.image && isLast && m.role === 'user') {
+          msgs.push({
+            role: 'user',
+            content: [
+              { type: 'text', text: m.content },
+              { type: 'image_url', image_url: { url: opts.image.dataUrl } }
+            ]
+          });
+        } else {
+          msgs.push({ role: m.role, content: m.content });
+        }
+      });
+      const body = { model, messages: msgs, temperature: 0.4 };
+      if (opts.json) body.response_format = { type: 'json_object' };
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.cfg.apiKey },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new ProviderError('OpenAI ' + res.status + ': ' + ((data.error && data.error.message) || ''), res.status);
+      return ((data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '').trim();
+    }
+
+    if (prov === 'gemini') {
+      const parts = [];
+      messages.forEach((m) => parts.push({ text: (m.role === 'assistant' ? 'Assistant: ' : '') + m.content }));
+      if (opts.image) {
+        const m = /^data:([^;]+);base64,(.*)$/.exec(opts.image.dataUrl);
+        if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+      }
+      const body = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: 0.4 }
+      };
+      if (opts.json) body.generationConfig.responseMimeType = 'application/json';
+      if (system) body.systemInstruction = { parts: [{ text: system }] };
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) +
+        ':generateContent?key=' + encodeURIComponent(state.cfg.apiKey);
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new ProviderError('Gemini ' + res.status + ': ' + ((data.error && data.error.message) || ''), res.status);
+      const cand = (data.candidates || [])[0];
+      const txt = cand && cand.content && (cand.content.parts || []).map((p) => p.text || '').join('');
+      return (txt || '').trim();
+    }
+
+    throw new ProviderError('Unknown provider', 0);
+  }
+
+  function providerErrorMessage(err) {
+    if (err instanceof ProviderError) {
+      if (err.status === 0) return null;
+      if (err.status === 401 || err.status === 403) return 'The API key was rejected. Check the key in Settings.';
+      if (err.status === 429) return 'The provider is rate-limiting this key. Wait a minute and try again.';
+      if (err.status >= 500) return 'The provider is having trouble right now. Try again shortly.';
+      return err.message;
+    }
+    if (err && /Failed to fetch|NetworkError|Load failed/i.test(err.message || '')) {
+      return 'Could not reach the AI service from the browser (network or CORS). Use the server proxy described in the README.';
+    }
+    return (err && err.message) || 'Something went wrong';
+  }
+
+  /* ------------------------------------------------------------ demo answers */
+  function kbChunks() {
+    return (state.cfg.institute.kb || '')
+      .split(/\n+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 3);
+  }
+  const STOP = new Set('the a an of to in on for is are was were what how when where who why do does can i my we our you your and or with about tell give me please kya kaise kab kahan kitna hai hain'.split(' '));
+
+  function words(s) {
+    return String(s).toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/g, ' ').split(/\s+/)
+      .filter((w) => w.length > 2 && !STOP.has(w));
+  }
+
+  function localAnswer(q) {
+    const qw = words(q);
+    const chunks = kbChunks();
+    if (!qw.length || !chunks.length) return null;
+    const chunkWords = chunks.map((c) => new Set(words(c)));
+    const df = {};
+    qw.forEach((w) => {
+      df[w] = 0;
+      chunkWords.forEach((cw) => { if (cw.has(w)) df[w] += 1; });
+    });
+    const idf = (w) => 1 / (1 + (df[w] || 0));
+    const scored = chunks.map((c, i) => {
+      const cw = chunkWords[i];
+      let score = 0;
+      qw.forEach((w) => {
+        if (cw.has(w)) score += idf(w);
+        else {
+          for (const c2 of cw) {
+            if (c2.length > 4 && (c2.indexOf(w) === 0 || w.indexOf(c2) === 0)) { score += idf(w) * 0.5; break; }
+          }
+        }
+      });
+      return { c: c, score: score };
+    }).sort((a, b) => b.score - a.score);
+    const best = scored[0];
+    if (!best || best.score < 0.34) return null;
+    const picked = [best.c];
+    if (scored[1] && scored[1].score >= best.score * 0.8) picked.push(scored[1].c);
+    return picked.join('\n\n');
+  }
+
+  const GREET = {
+    en: 'Namaste. I am the assistant for {name}. Ask me about courses, fees, admissions, timings or facilities.',
+    hi: 'नमस्ते। मैं {name} का सहायक हूँ। कोर्स, फीस, प्रवेश, समय या सुविधाओं के बारे में पूछें।'
+  };
+
+  /* --------------------------------------------------------------- chat view */
+  function renderChat(full) {
+    const log = $('#chatLog');
+    if (full) log.innerHTML = '';
+    if (!state.chat.length) {
+      const name = state.cfg.institute.name || 'the institute';
+      pushBubble('bot', GREET[state.cfg.lang].replace('{name}', name) + contactLine(), false);
+      return;
+    }
+    state.chat.forEach((m) => pushBubble(m.role, m.text, false));
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function contactLine() {
+    const c = state.cfg.institute.contact;
+    return c ? '\n\n' + c : '';
+  }
+
+  function pushBubble(role, text, store) {
+    const log = $('#chatLog');
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+    wrap.innerHTML = '<div class="avatar">' + (role === 'user' ? 'You' : 'IA') + '</div><div class="bubble"></div>';
+    $('.bubble', wrap).textContent = text;
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+    if (store !== false) { state.chat.push({ role, text }); save(); }
+    return wrap;
+  }
+
+  function typingBubble() {
+    const log = $('#chatLog');
+    const wrap = document.createElement('div');
+    wrap.className = 'msg bot';
+    wrap.innerHTML = '<div class="avatar">IA</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+    return wrap;
+  }
+
+  function renderSuggestions() {
+    const hi = state.cfg.lang === 'hi';
+    const list = hi
+      ? ['फीस कितनी है?', 'प्रवेश कब खुलते हैं?', 'कौन से कोर्स हैं?', 'कक्षा के समय क्या हैं?']
+      : ['What are the fees?', 'When do admissions open?', 'Which courses do you offer?', 'What are the class timings?'];
+    $('#suggestions').innerHTML = list.map((s) => '<button class="chip" type="button">' + esc(s) + '</button>').join('');
+  }
+
+  /* routes a request to the right tool when the message is clearly about one */
+  function detectIntent(text) {
+    const s = text.toLowerCase();
+    if (/(question paper|paper banao|paper ban|प्रश्न ?पत्र|test paper|exam paper|model paper)/.test(s)) return 'paper';
+    if (/(omr|bubble sheet|answer sheet check|ओएमआर)/.test(s)) return 'omr';
+    if (/(photo|image|picture|scan).*(answer|solve)|solve this|answer this|उत्तर दो/.test(s)) return 'solve';
+    return null;
+  }
+
+  async function handleSend(text) {
+    const q = String(text || '').trim();
+    if (!q) return;
+    pushBubble('user', q, true);
+    $('#chatInput').value = '';
+    const bubble = typingBubble();
+    const prov = activeProvider();
+
+    if (prov === 'demo') {
+      await new Promise((r) => setTimeout(r, 380));
+      const hit = localAnswer(q);
+      bubble.remove();
+      if (hit) pushBubble('bot', hit + contactLine(), true);
+      else pushBubble('bot', (state.cfg.lang === 'hi'
+        ? 'यह जानकारी मेरे पास नहीं है। कृपया ऑफ़िस से संपर्क करें, या सेटिंग्स में संस्थान की जानकारी भरें।'
+        : 'I do not have that in the institute information yet. Please check with the office, or add it under Settings → Institute profile.') + contactLine(), true);
+      const intent = detectIntent(q);
+      if (intent) pushBubble('bot', (state.cfg.lang === 'hi' ? 'इसके लिए ' : 'For that, open ') + t('titles')[intent][0] + (state.cfg.lang === 'hi' ? ' खोलें।' : ' from the menu.'), true);
+      return;
+    }
+
+    const sys = [
+      'You are the assistant on the website of ' + (state.cfg.institute.name || 'an institute') + '.',
+      state.cfg.institute.tagline ? 'Tagline: ' + state.cfg.institute.tagline : '',
+      'Answer only from the institute information below. If something is not there, say you do not have it and suggest contacting the office. Never invent fees, dates or names.',
+      state.cfg.lang === 'hi' ? 'Reply in Hindi (Devanagari), in simple sentences.' : 'Reply in clear English. Use short paragraphs.',
+      'Keep replies under 120 words unless the visitor asks for detail.',
+      '',
+      'INSTITUTE INFORMATION:',
+      state.cfg.institute.kb || '(none)',
+      state.cfg.institute.contact ? '\nCONTACT: ' + state.cfg.institute.contact : ''
+    ].filter(Boolean).join('\n');
+
+    const history = state.chat.slice(-9, -1).map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
+    try {
+      const out = await llm({ system: sys, messages: history.concat([{ role: 'user', content: q }]) });
+      bubble.remove();
+      pushBubble('bot', out || 'I could not produce a reply. Please try again.', true);
+    } catch (err) {
+      bubble.remove();
+      const msg = providerErrorMessage(err) || 'The AI provider is not configured.';
+      pushBubble('bot', msg, true);
+    }
+  }
+
+  /* ----------------------------------------------------------- settings view */
+  function fillSettings() {
+    const c = state.cfg;
+    $('#setName').value = c.institute.name || '';
+    $('#setTagline').value = c.institute.tagline || '';
+    $('#setKB').value = c.institute.kb || '';
+    $('#setContact').value = c.institute.contact || '';
+    $('#setProvider').value = c.provider || 'demo';
+    $('#setProxy').value = c.proxyUrl || '/api/chat';
+    $('#setKey').value = c.apiKey || '';
+    $('#setModel').value = c.model || '';
+    updateModeChip();
+  }
+
+  function updateModeChip() {
+    const prov = activeProvider();
+    const chip = $('#modeChip');
+    const labels = {
+      demo: t('modeDemo'),
+      proxy: t('modeProxy'),
+      sarvam: t('modeSarvam'),
+      gemini: t('modeGemini'),
+      openai: t('modeOpenai')
+    };
+    $('#modeLabel').textContent = labels[prov] || prov;
+    chip.classList.toggle('is-live', prov !== 'demo');
+    const hint = $('#modeHint');
+    if (hint) {
+      hint.textContent = prov === 'demo'
+        ? 'Demo mode answers from the institute information you typed, with keyword matching. Add a provider for real conversation, paper generation and photo answers.'
+        : 'Requests go straight from the browser. For a public website use the server proxy so the key stays on the server.';
+      hint.classList.toggle('is-ok', prov !== 'demo');
+    }
+    const h = $('#chatHint');
+    if (h) h.textContent = prov === 'demo' ? t('hintDemo') : t('hintLive');
+    $('#footNote').textContent = (state.cfg.institute.name || '') + ' · ' + BUILD;
+    $('#buildStamp').textContent = BUILD;
+  }
+
+  /* ------------------------------------------------------------------- init */
+  function init() {
+    load();
+    applyLang();
+    fillSettings();
+    renderSuggestions();
+    renderChat(true);
+
+    $('#buildStamp').textContent = BUILD;
+
+    // nav
+    $('#nav').addEventListener('click', (e) => {
+      const b = e.target.closest('.nav-item');
+      if (b) setView(b.dataset.view);
+    });
+    $('#menuBtn').addEventListener('click', () => {
+      $('#sidebar').classList.add('is-open');
+      $('#scrim').hidden = false;
+    });
+    $('#scrim').addEventListener('click', () => {
+      $('#sidebar').classList.remove('is-open');
+      $('#scrim').hidden = true;
+    });
+
+    // language
+    $$('.lang-toggle button').forEach((b) => b.addEventListener('click', () => {
+      state.cfg.lang = b.dataset.lang;
+      save();
+      applyLang();
+      renderChat(true);
+    }));
+
+    // subtabs
+    document.addEventListener('click', (e) => {
+      const st = e.target.closest('.subtab');
+      if (!st) return;
+      const group = st.parentElement;
+      $$('.subtab', group).forEach((x) => x.classList.toggle('is-active', x === st));
+      const ids = { bank: 'sub-bank', build: 'sub-build', omrprint: 'sub-omrprint', omrcheck: 'sub-omrcheck' };
+      const target = ids[st.dataset.sub];
+      if (target) {
+        const view = st.closest('.view');
+        $$('.subview', view).forEach((v) => v.classList.toggle('is-active', v.id === target));
+      }
+    });
+
+    // chat
+    $('#chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSend($('#chatInput').value);
+    });
+    $('#suggestions').addEventListener('click', (e) => {
+      const c = e.target.closest('.chip');
+      if (c) handleSend(c.textContent);
+    });
+    $('#clearChat').addEventListener('click', () => {
+      state.chat = [];
+      save();
+      renderChat(true);
+    });
+
+    // settings
+    $('#saveSettings').addEventListener('click', () => {
+      state.cfg.institute.name = $('#setName').value.trim();
+      state.cfg.institute.tagline = $('#setTagline').value.trim();
+      state.cfg.institute.kb = $('#setKB').value;
+      state.cfg.institute.contact = $('#setContact').value.trim();
+      state.cfg.provider = $('#setProvider').value;
+      state.cfg.proxyUrl = $('#setProxy').value.trim() || '/api/chat';
+      state.cfg.apiKey = $('#setKey').value.trim();
+      state.cfg.model = $('#setModel').value.trim();
+      save();
+      updateModeChip();
+      renderChat(true);
+      toast(t('tSaved'));
+    });
+    $('#resetSettings').addEventListener('click', () => {
+      if (!confirm('Reset the institute profile and AI settings to the defaults? The question bank is kept.')) return;
+      state.cfg = JSON.parse(JSON.stringify(DEFAULTS));
+      save();
+      fillSettings();
+      applyLang();
+      renderChat(true);
+      toast(t('tReset'));
+    });
+    $('#exportCfg').addEventListener('click', () => {
+      download('institute-assistant-config.json',
+        JSON.stringify({ cfg: state.cfg, bank: state.bank, exported: new Date().toISOString() }, null, 2),
+        'application/json');
+    });
+    $('#cfgFile').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (d.cfg) {
+            state.cfg = Object.assign({}, DEFAULTS, d.cfg);
+            state.cfg.institute = Object.assign({}, DEFAULTS.institute, d.cfg.institute || {});
+          }
+          if (Array.isArray(d.bank)) state.bank = d.bank;
+          save();
+          fillSettings();
+          applyLang();
+          renderChat(true);
+          if (window.IA.onBankChange) window.IA.onBankChange();
+          toast(t('tImported'));
+        } catch (err) { toast('That file is not a valid config', true); }
+      };
+      r.readAsText(f);
+    });
+
+    (window.IA._ready || []).forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
+  }
+
+  /* ------------------------------------------------------------------ export */
+  window.IA = {
+    BUILD, state, $, $$, esc, uid, clamp, toast, download, printNode, t, llm,
+    ProviderError, providerErrorMessage, activeProvider, save, setView, detectIntent,
+    pushBubble, localAnswer, kbChunks, words, updateModeChip, renderChat
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+
+/* Institute Assistant — question bank + paper builder */
+(function () {
+  'use strict';
+  const IA = window.IA;
+  const { $, $$, esc, uid, toast, download, printNode, t, state, save } = IA;
+
+  /* ------------------------------------------------------------ csv helpers */
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQ = false;
+        } else field += ch;
+      } else if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = '';
+        if (row.some((c) => c.trim() !== '')) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    row.push(field);
+    if (row.some((c) => c.trim() !== '')) rows.push(row);
+    return rows;
+  }
+
+  function toCSV(rows) {
+    return rows.map((r) => r.map((c) => {
+      const s = String(c == null ? '' : c);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(',')).join('\r\n');
+  }
+
+  const ANSWER_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+  function normalizeQ(o) {
+    const opts = (o.options || []).map((x) => String(x || '').trim()).filter(Boolean);
+    let ans = String(o.answer || '').trim().toUpperCase();
+    if (/^[1-5]$/.test(ans)) ans = ANSWER_LETTERS[Number(ans) - 1];
+    return {
+      id: o.id || uid(),
+      text: String(o.text || '').trim(),
+      options: opts.slice(0, 5),
+      answer: ANSWER_LETTERS.includes(ans) ? ans : '',
+      marks: Number(o.marks) > 0 ? Number(o.marks) : 1,
+      difficulty: ['easy', 'medium', 'hard'].includes(o.difficulty) ? o.difficulty : 'medium',
+      type: ['mcq', 'short', 'long'].includes(o.type) ? o.type : (opts.length >= 2 ? 'mcq' : 'short'),
+      subject: String(o.subject || '').trim(),
+      topic: String(o.topic || '').trim()
+    };
+  }
+
+  function addQuestions(list) {
+    let added = 0;
+    list.forEach((q) => {
+      const n = normalizeQ(q);
+      if (!n.text) return;
+      state.bank.push(n);
+      added++;
+    });
+    save();
+    renderBank();
+    if (added) toast(added + ' question' + (added > 1 ? 's' : '') + ' added');
+    return added;
+  }
+
+  /* -------------------------------------------------------------- bank table */
+  function renderBank() {
+    const wrap = $('#bankTable');
+    if (!wrap) return;
+    $('#bankCount').textContent = String(state.bank.length);
+    if (!state.bank.length) {
+      wrap.innerHTML = '<tbody><tr><td class="muted">No questions yet. Add one, upload a CSV, or generate with AI.</td></tr></tbody>';
+      return;
+    }
+    const head = '<thead><tr><th>#</th><th>Question</th><th>Type</th><th>Marks</th><th>Ans</th><th>Subject</th><th></th></tr></thead>';
+    const body = state.bank.map((q, i) =>
+      '<tr><td class="num">' + (i + 1) + '</td>' +
+      '<td>' + esc(q.text.length > 110 ? q.text.slice(0, 110) + '…' : q.text) + '</td>' +
+      '<td>' + esc(q.type) + '</td>' +
+      '<td class="num">' + q.marks + '</td>' +
+      '<td>' + esc(q.answer || '—') + '</td>' +
+      '<td>' + esc(q.subject || '—') + '</td>' +
+      '<td><button class="link-btn" data-del="' + q.id + '">delete</button></td></tr>'
+    ).join('');
+    wrap.innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  /* ------------------------------------------------------------------- form */
+  function readForm() {
+    return normalizeQ({
+      text: $('#qText').value,
+      options: [$('#qOptA').value, $('#qOptB').value, $('#qOptC').value, $('#qOptD').value],
+      answer: $('#qAnswer').value,
+      marks: $('#qMarks').value,
+      difficulty: $('#qDifficulty').value,
+      type: $('#qType').value,
+      subject: $('#qSubject').value,
+      topic: $('#qTopic').value
+    });
+  }
+
+  /* --------------------------------------------------------------- file load */
+  function loadFile(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      const text = String(r.result || '');
+      try {
+        if (/\.json$/i.test(file.name)) {
+          const data = JSON.parse(text);
+          const arr = Array.isArray(data) ? data : (data.questions || []);
+          addQuestions(arr.map((o) => ({
+            text: o.text || o.question,
+            options: o.options || [o.a, o.b, o.c, o.d],
+            answer: o.answer, marks: o.marks, difficulty: o.difficulty,
+            type: o.type, subject: o.subject, topic: o.topic
+          })));
+          return;
+        }
+        const rows = parseCSV(text);
+        if (rows.length < 2) { toast('That file has no data rows', true); return; }
+        const head = rows[0].map((h) => h.trim().toLowerCase());
+        const idx = (names) => {
+          for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; }
+          return -1;
+        };
+        const cQ = idx(['question', 'q', 'text']);
+        if (cQ < 0) { toast('CSV needs a "question" column', true); return; }
+        const cA = idx(['a', 'optiona', 'option1']);
+        const cB = idx(['b', 'optionb', 'option2']);
+        const cC = idx(['c', 'optionc', 'option3']);
+        const cD = idx(['d', 'optiond', 'option4']);
+        const cAns = idx(['answer', 'ans', 'correct']);
+        const cM = idx(['marks', 'mark']);
+        const cDf = idx(['difficulty', 'level']);
+        const cTy = idx(['type']);
+        const cS = idx(['subject']);
+        const cT = idx(['topic', 'chapter']);
+        const list = rows.slice(1).map((row) => ({
+          text: row[cQ],
+          options: [cA, cB, cC, cD].map((i) => (i >= 0 ? row[i] : '')).filter((x) => x && x.trim()),
+          answer: cAns >= 0 ? row[cAns] : '',
+          marks: cM >= 0 ? row[cM] : 1,
+          difficulty: cDf >= 0 ? String(row[cDf] || '').toLowerCase() : 'medium',
+          type: cTy >= 0 ? String(row[cTy] || '').toLowerCase() : '',
+          subject: cS >= 0 ? row[cS] : '',
+          topic: cT >= 0 ? row[cT] : ''
+        }));
+        addQuestions(list);
+      } catch (e) {
+        toast('Could not read that file: ' + e.message, true);
+      }
+    };
+    r.readAsText(file);
+  }
+
+  /* ------------------------------------------------------------ AI generate */
+  async function generateQuestions() {
+    const status = $('#genStatus');
+    const topic = $('#genTopic').value.trim();
+    const count = IA.clamp(Number($('#genCount').value) || 5, 1, 20);
+    const marks = Number($('#genMarks').value) || 1;
+    const difficulty = $('#genDifficulty').value;
+    const type = $('#genType').value;
+    if (!topic) { toast('Enter a topic first', true); return; }
+    if (IA.activeProvider() === 'demo') {
+      status.textContent = 'Add an AI provider in Settings to generate questions.';
+      status.className = 'hint is-bad';
+      return;
+    }
+    status.textContent = 'Generating…';
+    status.className = 'hint';
+    $('#genBtn').disabled = true;
+    const hindi = state.cfg.lang === 'hi';
+    const sys = 'You write exam questions for an Indian institute. Reply with JSON only.';
+    const prompt = [
+      'Write ' + count + ' ' + (type === 'mcq' ? 'multiple-choice' : type) + ' questions on the topic "' + topic + '"' +
+      (marks ? ', worth ' + marks + ' mark(s) each' : '') + ', difficulty ' + difficulty + '.',
+      'Language: ' + (hindi ? 'Hindi (Devanagari)' : 'English') + '.',
+      type === 'mcq'
+        ? 'Each item: {"text":"...","options":["...","...","...","..."],"answer":"A|B|C|D","marks":' + marks + ',"difficulty":"' + difficulty + '","type":"mcq","topic":"' + topic.replace(/"/g, '') + '"}'
+        : 'Each item: {"text":"...","marks":' + marks + ',"difficulty":"' + difficulty + '","type":"' + type + '","topic":"' + topic.replace(/"/g, '') + '"}',
+      'Return {"questions":[...]} and nothing else.'
+    ].join('\n');
+    try {
+      const out = await IA.llm({ system: sys, messages: [{ role: 'user', content: prompt }], json: true });
+      const json = extractJson(out);
+      const arr = (json && (json.questions || (Array.isArray(json) ? json : null))) || [];
+      if (!arr.length) throw new Error('The model returned no questions');
+      const added = addQuestions(arr.map((q) => Object.assign({ subject: $('#qSubject').value.trim(), topic }, q)));
+      status.textContent = added + ' questions added to the bank.';
+      status.className = 'hint is-ok';
+    } catch (err) {
+      const msg = IA.providerErrorMessage(err);
+      status.textContent = msg || 'Generation failed';
+      status.className = 'hint is-bad';
+    } finally {
+      $('#genBtn').disabled = false;
+    }
+  }
+
+  function extractJson(text) {
+    const s = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    try { return JSON.parse(s); } catch (e) { /* try a substring */ }
+    const a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch (e2) {} }
+    const c = s.indexOf('['), d = s.lastIndexOf(']');
+    if (c >= 0 && d > c) { try { return JSON.parse(s.slice(c, d + 1)); } catch (e3) {} }
+    throw new Error('The model did not return valid JSON');
+  }
+
+  /* --------------------------------------------------------------- sections */
+  const DEFAULT_SECTIONS = [
+    { name: 'Section A', type: 'mcq', count: 5, marks: 1, difficulty: 'any' },
+    { name: 'Section B', type: 'short', count: 3, marks: 2, difficulty: 'any' },
+    { name: 'Section C', type: 'long', count: 2, marks: 5, difficulty: 'any' }
+  ];
+
+  function sectionRow(sec) {
+    const row = document.createElement('div');
+    row.className = 'sec-row';
+    row.innerHTML =
+      '<label class="field"><span>Name</span><input data-f="name" value="' + esc(sec.name) + '"></label>' +
+      '<label class="field"><span>Type</span><select data-f="type">' +
+        ['mcq', 'short', 'long'].map((x) => '<option value="' + x + '"' + (sec.type === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+      '</select></label>' +
+      '<label class="field"><span>Count</span><input data-f="count" type="number" min="1" max="50" value="' + sec.count + '"></label>' +
+      '<label class="field"><span>Marks each</span><input data-f="marks" type="number" min="1" max="20" value="' + sec.marks + '"></label>' +
+      '<label class="field"><span>Difficulty</span><select data-f="difficulty">' +
+        ['any', 'easy', 'medium', 'hard'].map((x) => '<option value="' + x + '"' + (sec.difficulty === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+      '</select></label>' +
+      '<button type="button" class="sec-del" title="Remove section">✕</button>';
+    row.querySelector('.sec-del').addEventListener('click', () => {
+      if ($$('.sec-row', $('#sectionsWrap')).length <= 1) { toast('Keep at least one section', true); return; }
+      row.remove();
+    });
+    return row;
+  }
+
+  function readSections() {
+    return $$('.sec-row', $('#sectionsWrap')).map((row) => ({
+      name: row.querySelector('[data-f="name"]').value.trim() || 'Section',
+      type: row.querySelector('[data-f="type"]').value,
+      count: IA.clamp(Number(row.querySelector('[data-f="count"]').value) || 1, 1, 50),
+      marks: IA.clamp(Number(row.querySelector('[data-f="marks"]').value) || 1, 1, 20),
+      difficulty: row.querySelector('[data-f="difficulty"]').value
+    }));
+  }
+
+  /* ------------------------------------------------------------- build paper */
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  };
+
+  function pickForSection(sec, used, doShuffle) {
+    let pool = state.bank.filter((q) => !used.has(q.id) && q.type === sec.type);
+    if (sec.difficulty !== 'any') {
+      const strict = pool.filter((q) => q.difficulty === sec.difficulty);
+      if (strict.length >= sec.count) pool = strict;
+      else if (strict.length) pool = strict.concat(pool.filter((q) => q.difficulty !== sec.difficulty));
+    }
+    pool = doShuffle ? shuffle(pool) : pool;
+    const picked = pool.slice(0, sec.count);
+    picked.forEach((q) => used.add(q.id));
+    return picked;
+  }
+
+  function shuffleOptions(q) {
+    if (q.type !== 'mcq' || q.options.length < 2 || !q.answer) return q;
+    const letters = ANSWER_LETTERS.slice(0, q.options.length);
+    const correctText = q.options[letters.indexOf(q.answer)];
+    if (correctText == null) return q;
+    const opts = shuffle(q.options);
+    return Object.assign({}, q, { options: opts, answer: letters[opts.indexOf(correctText)] });
+  }
+
+  async function translateItems(items, target) {
+    const numbered = items.map((q, i) => (i + 1) + '. ' + q.text).join('\n');
+    const out = await IA.llm({
+      system: 'You translate exam questions. Reply with JSON only.',
+      messages: [{
+        role: 'user',
+        content: 'Translate each numbered question into ' + (target === 'hi' ? 'Hindi (Devanagari)' : 'English') +
+          '. Keep technical terms and numbers as they are. Return {"items":[{"n":1,"text":"..."}]}.\n\n' + numbered
+      }],
+      json: true
+    });
+    const data = extractJson(out);
+    const map = {};
+    (data.items || []).forEach((it) => { map[Number(it.n)] = String(it.text || ''); });
+    return items.map((q, i) => Object.assign({}, q, { textHi: map[i + 1] || '' }));
+  }
+
+  function paperHtml(paper, withKey) {
+    const inst = state.cfg.institute;
+    const total = paper.sections.reduce((s, sec) => s + sec.items.reduce((a, q) => a + q.marks, 0), 0);
+    const both = paper.lang === 'both';
+    let n = 0;
+    const secHtml = paper.sections.map((sec) => {
+      const desc = {
+        mcq: 'Multiple choice questions. Choose the correct option.',
+        short: 'Short answer questions. Answer in 2–3 sentences.',
+        long: 'Long answer questions. Answer in detail.'
+      }[sec.type] || '';
+      const qs = sec.items.map((q) => {
+        n++;
+        const opts = q.type === 'mcq' && q.options.length
+          ? '<div class="opts">' + q.options.map((o, i) => '<div>(' + String.fromCharCode(97 + i) + ') ' + esc(o) + '</div>').join('') + '</div>'
+          : '';
+        const hiLine = (paper.lang === 'hi' || both) && q.textHi ? '<div style="font-style:italic">' + esc(q.textHi) + '</div>' : '';
+        return '<li><span class="mk">[' + q.marks + ']</span>' + esc(q.text) + hiLine + opts + '</li>';
+      }).join('');
+      return '<h3 class="p-sec">' + esc(sec.name) + ' <span style="text-transform:none;font-weight:400;font-size:10.5pt">(' + sec.count + ' × ' + sec.marks + ' = ' + (sec.count * sec.marks) + ' marks' + (desc ? ' — ' + desc : '') + ')</span></h3><ol>' + qs + '</ol>';
+    }).join('');
+
+    const keyItems = [];
+    paper.sections.forEach((sec) => sec.items.forEach((q) => keyItems.push(q)));
+    const keyHtml = withKey
+      ? '<div class="page-break"></div><h3 class="p-sec">Answer key</h3><div class="key-grid">' +
+        keyItems.map((q, i) => '<div>' + (i + 1) + '. <b>' + (q.type === 'mcq' ? esc(q.answer || '—') : '—') + '</b></div>').join('') +
+        '</div>'
+      : '';
+
+    return '' +
+      '<div class="p-head">' +
+        '<div style="font-size:15pt;font-weight:700;letter-spacing:.02em">' + esc(inst.name || 'Institute') + '</div>' +
+        (inst.tagline ? '<div style="font-size:10pt">' + esc(inst.tagline) + '</div>' : '') +
+        '<div style="margin-top:6px;font-size:12.5pt;font-weight:600">' + esc(paper.exam) + '</div>' +
+        '<div style="font-size:11pt">' + [paper.subject, paper.cls].filter(Boolean).map(esc).join(' · ') + '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:11pt;margin-bottom:8px">' +
+        '<span>Time allowed: <b>' + esc(paper.duration || '—') + '</b></span>' +
+        '<span>Maximum marks: <b>' + total + '</b></span>' +
+      '</div>' +
+      '<div class="p-inst"><b>General instructions:</b><ol>' +
+        '<li>All questions are compulsory.</li>' +
+        '<li>The question paper has ' + paper.sections.length + ' sections. Marks are shown against each question.</li>' +
+        '<li>Write your roll number on every page.</li>' +
+        '<li>Use of a calculator is not permitted unless stated.</li>' +
+      '</ol></div>' +
+      secHtml + keyHtml;
+  }
+
+  function paperDoc(paper, withKey) {
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(paper.exam || 'Question paper') + '</title>' +
+      '<style>' +
+      '@page{size:A4;margin:16mm 15mm}' +
+      'body{font-family:"Times New Roman",Georgia,serif;font-size:12.2pt;line-height:1.5;color:#111;margin:0}' +
+      '.p-head{text-align:center;border-bottom:1.5px solid #111;padding-bottom:8px;margin-bottom:12px}' +
+      '.p-inst{font-size:11pt;margin-bottom:14px}' +
+      'h3.p-sec{text-align:center;text-transform:uppercase;font-size:12pt;margin:16px 0 8px;letter-spacing:.04em}' +
+      'ol{margin:0;padding-left:26px} li{margin:0 0 9px}' +
+      '.opts{display:grid;grid-template-columns:1fr 1fr;gap:1px 16px;margin-top:3px;font-size:11.6pt}' +
+      '.mk{float:right;font-size:10.5pt;color:#333}' +
+      '.key-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:10.5pt}' +
+      '.key-grid div{border:1px solid #bbb;padding:3px 5px}' +
+      '.page-break{page-break-before:always;break-before:page}' +
+      '</style></head><body>' + paperHtml(paper, withKey) + '</body></html>';
+  }
+
+  let lastPaper = null;
+
+  async function buildPaper() {
+    const status = $('#buildStatus');
+    const sections = readSections();
+    if (!state.bank.length) {
+      status.textContent = 'The question bank is empty — add questions first.';
+      status.className = 'hint is-bad';
+      return;
+    }
+    const doShuffle = $('#bpShuffle').value === 'yes';
+    const shuffleOpt = $('#bpShuffleOpt').value === 'yes';
+    const used = new Set();
+    const built = [];
+    let shortage = 0;
+    sections.forEach((sec) => {
+      let items = pickForSection(sec, used, doShuffle);
+      if (items.length < sec.count) shortage += sec.count - items.length;
+      if (shuffleOpt) items = items.map(shuffleOptions);
+      if (!items.length) return;
+      built.push({ name: sec.name, type: sec.type, count: items.length, marks: sec.marks, items });
+    });
+    if (!built.length) {
+      status.textContent = 'No questions in the bank match these sections. Change the type or add questions.';
+      status.className = 'hint is-bad';
+      return;
+    }
+
+    const paper = {
+      exam: $('#bpExam').value.trim() || 'Examination',
+      subject: $('#bpSubject').value.trim(),
+      cls: $('#bpClass').value.trim(),
+      duration: $('#bpDuration').value.trim(),
+      lang: $('#bpLang').value,
+      sections: built
+    };
+
+    const withKey = $('#bpWithKey').value === 'yes';
+    status.textContent = 'Building…';
+    status.className = 'hint';
+
+    if (paper.lang !== 'en') {
+      if (IA.activeProvider() === 'demo') {
+        status.textContent = 'Hindi translation needs an AI provider — the paper is in English.';
+        status.className = 'hint is-bad';
+        paper.lang = 'en';
+      } else {
+        try {
+          const all = [];
+          paper.sections.forEach((s) => s.items.forEach((q) => all.push(q)));
+          const translated = await translateItems(all, paper.lang === 'hi' ? 'hi' : 'hi');
+          let k = 0;
+          paper.sections.forEach((s) => { s.items = s.items.map(() => translated[k++]); });
+          if (paper.lang === 'hi') paper.sections.forEach((s) => { s.items = s.items.map((q) => Object.assign({}, q, { text: q.textHi || q.text })); });
+          status.textContent = 'Paper built, translated.';
+          status.className = 'hint is-ok';
+        } catch (err) {
+          paper.lang = 'en';
+          status.textContent = 'Translation failed: ' + (IA.providerErrorMessage(err) || 'unknown error') + ' — built in English.';
+          status.className = 'hint is-bad';
+        }
+      }
+    } else {
+      status.textContent = shortage
+        ? 'Paper built. ' + shortage + ' question(s) short — the bank does not have enough for every section.'
+        : 'Paper built.';
+      status.className = shortage ? 'hint is-bad' : 'hint is-ok';
+    }
+
+    lastPaper = { paper, withKey };
+    $('#paperOut').innerHTML = paperHtml(paper, withKey);
+    $('#paperCard').hidden = false;
+    $('#paperCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ------------------------------------------------------------------- init */
+  IA._ready = IA._ready || [];
+  IA._ready.push(function () {
+    // default sections
+    const wrap = $('#sectionsWrap');
+    DEFAULT_SECTIONS.forEach((s) => wrap.appendChild(sectionRow(s)));
+    renderBank();
+
+    $('#bankForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = readForm();
+      if (!q.text) { toast('Write the question first', true); return; }
+      if (q.type === 'mcq' && q.options.length < 2) { toast('MCQ needs at least two options', true); return; }
+      addQuestions([q]);
+      $('#qText').value = '';
+      ['#qOptA', '#qOptB', '#qOptC', '#qOptD'].forEach((s) => { $(s).value = ''; });
+      $('#qAnswer').value = '';
+    });
+
+    $('#bankTable').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-del]');
+      if (!b) return;
+      state.bank = state.bank.filter((q) => q.id !== b.dataset.del);
+      save();
+      renderBank();
+    });
+
+    $('#bankFile').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const drop = e.target.closest('.file-drop');
+      drop.classList.add('has-file');
+      loadFile(f);
+    });
+
+    $('#genBtn').addEventListener('click', generateQuestions);
+
+    $('#bankClear').addEventListener('click', () => {
+      if (!state.bank.length) return;
+      if (!confirm('Delete all ' + state.bank.length + ' questions from the bank?')) return;
+      state.bank = [];
+      save();
+      renderBank();
+      toast('Bank cleared');
+    });
+
+    $('#bankExport').addEventListener('click', () => {
+      if (!state.bank.length) { toast('The bank is empty', true); return; }
+      const rows = [['question', 'a', 'b', 'c', 'd', 'answer', 'marks', 'difficulty', 'subject', 'topic', 'type']];
+      state.bank.forEach((q) => rows.push([
+        q.text, q.options[0] || '', q.options[1] || '', q.options[2] || '', q.options[3] || '',
+        q.answer, q.marks, q.difficulty, q.subject, q.topic, q.type
+      ]));
+      download('question-bank.csv', toCSV(rows), 'text/csv;charset=utf-8');
+    });
+
+    $('#addSection').addEventListener('click', () => {
+      const n = $$('.sec-row', wrap).length + 1;
+      wrap.appendChild(sectionRow({ name: 'Section ' + String.fromCharCode(64 + n), type: 'short', count: 3, marks: 2, difficulty: 'any' }));
+    });
+
+    $('#buildBtn').addEventListener('click', buildPaper);
+
+    $('#printPaper').addEventListener('click', () => {
+      if (!lastPaper) { toast('Build a paper first', true); return; }
+      printNode(paperDoc(lastPaper.paper, lastPaper.withKey));
+    });
+    $('#downloadPaper').addEventListener('click', () => {
+      if (!lastPaper) { toast('Build a paper first', true); return; }
+      download('question-paper.html', paperDoc(lastPaper.paper, lastPaper.withKey), 'text/html;charset=utf-8');
+    });
+
+    IA.onBankChange = renderBank;
+    IA.paperApi = { paperHtml, paperDoc, parseCSV, toCSV, addQuestions, renderBank };
+  });
+})();
+
+
+/* Institute Assistant — OMR sheet: render, print, photo analysis */
+(function () {
+  'use strict';
+  const IA = window.IA;
+  const { $, $$, esc, toast, download, printNode, state, save } = IA;
+
+  /* --------------------------------------------------------- sheet geometry */
+  const TW = 1000, TH = 1414;            // template space (A4 ratio)
+  const MARK = { size: 30, inset: 34 };  // corner registration squares
+  const OPT_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+  function layout(n, options) {
+    const MAX_ROWS = 30;
+    let cols = Math.max(1, Math.ceil(n / MAX_ROWS));
+    if (cols === 1 && n > 10) cols = 2;
+    const rowsPerCol = Math.ceil(n / cols);
+    const pitch = 225;
+    const optSpan = 46 + (options - 1) * 34 + 10;
+    const totalW = (cols - 1) * pitch + optSpan + 30;
+    const startX = Math.round((TW - totalW) / 2) + 30;
+    const topY = Math.max(300, Math.round(300 + (740 - rowsPerCol * 34) / 2));
+    const cells = [], columns = [];
+    for (let c = 0; c < cols; c++) {
+      const colX = startX + c * pitch;
+      const rows = Math.min(rowsPerCol, n - c * rowsPerCol);
+      if (rows <= 0) continue;
+      columns.push({ x: colX, rows: rows });
+      for (let r = 0; r < rows; r++) {
+        const q = c * rowsPerCol + r + 1;
+        const y = topY + r * 34;
+        for (let o = 0; o < options; o++) {
+          cells.push({ q: q, opt: o, x: colX + 46 + o * 34, y: y });
+        }
+      }
+    }
+    return { cells: cells, columns: columns, rowsPerCol: rowsPerCol, cols: cols, radius: 10, topY: topY };
+  }
+
+  const cornerCenters = () => {
+    const i = MARK.inset + MARK.size / 2;
+    return [
+      { x: i, y: i },                 // TL
+      { x: TW - i, y: i },            // TR
+      { x: i, y: TH - i },            // BL
+      { x: TW - i, y: TH - i }        // BR
+    ];
+  };
+
+  /* ------------------------------------------------------------- sheet draw */
+  function drawSheet(canvas, n, options, title, showName, scale) {
+    const s = scale || 2;
+    canvas.width = TW * s;
+    canvas.height = TH * s;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.save();
+    g.scale(s, s);
+    g.fillStyle = '#111';
+    g.strokeStyle = '#111';
+
+    // registration squares
+    const m = MARK.inset, ms = MARK.size;
+    [[m, m], [TW - m - ms, m], [m, TH - m - ms], [TW - m - ms, TH - m - ms]].forEach((p) => {
+      g.fillRect(p[0], p[1], ms, ms);
+    });
+    // orientation square (top-left only, right of the corner mark)
+    g.fillRect(m + ms + 34, m + 4, 14, 22);
+
+    g.textAlign = 'center';
+    g.font = 'bold 26px "Times New Roman", serif';
+    g.fillText(state.cfg.institute.name || 'Institute', TW / 2, 92);
+    g.font = '17px "Times New Roman", serif';
+    g.fillText(title || 'Objective test — OMR answer sheet', TW / 2, 122);
+
+    if (showName) {
+      g.textAlign = 'left';
+      g.font = '15px "Times New Roman", serif';
+      g.fillText('Name: ______________________________', 96, 168);
+      g.fillText('Roll no: ____________________________', 540, 168);
+      g.fillText('Subject: ____________________    Date: ______________', 96, 196);
+      g.strokeStyle = '#888';
+      g.lineWidth = 1;
+      g.strokeRect(84, 212, TW - 168, 1);
+    }
+
+    g.textAlign = 'left';
+    g.font = '13px "Helvetica", Arial, sans-serif';
+    g.fillStyle = '#444';
+    g.fillText('Fill one bubble per question with a dark pen. Do not fold or staple the sheet.', 96, 236);
+
+    const L = layout(n, options);
+    g.fillStyle = '#111';
+    L.columns.forEach((col) => {
+      for (let o = 0; o < options; o++) {
+        g.font = 'bold 11px "Helvetica", Arial, sans-serif';
+        g.textAlign = 'center';
+        g.fillStyle = '#555';
+        g.fillText(OPT_LETTERS[o], col.x + 46 + o * 34, L.topY - 20);
+      }
+    });
+    for (let i = 0; i < n; i++) {
+      const cell = L.cells.find((c) => c.q === i + 1 && c.opt === 0);
+      if (!cell) continue;
+      g.font = 'bold 14px "Helvetica", Arial, sans-serif';
+      g.fillStyle = '#111';
+      g.textAlign = 'right';
+      g.fillText(String(i + 1), cell.x - 20, cell.y + 5);
+    }
+    L.cells.forEach((c) => {
+      g.beginPath();
+      g.arc(c.x, c.y, L.radius, 0, Math.PI * 2);
+      g.lineWidth = 1.6;
+      g.strokeStyle = '#333';
+      g.stroke();
+    });
+
+    g.fillStyle = '#666';
+    g.font = '12px "Helvetica", Arial, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('Sheet generated by Institute Assistant · ' + n + ' questions · ' + options + ' options', TW / 2, TH - 46);
+    g.restore();
+  }
+
+  /* ------------------------------------------------------------- homography */
+  function solve8(A, b) {
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      let piv = i;
+      for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[piv][i])) piv = r;
+      if (Math.abs(A[piv][i]) < 1e-12) return null;
+      const tA = A[i]; A[i] = A[piv]; A[piv] = tA;
+      const tb = b[i]; b[i] = b[piv]; b[piv] = tb;
+      for (let r = 0; r < n; r++) {
+        if (r === i) continue;
+        const f = A[r][i] / A[i][i];
+        if (!f) continue;
+        for (let c = i; c < n; c++) A[r][c] -= f * A[i][c];
+        b[r] -= f * b[i];
+      }
+    }
+    return b.map((v, i) => v / A[i][i]);
+  }
+
+  function homography(src, dst) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const u = src[i].x, v = src[i].y, x = dst[i].x, y = dst[i].y;
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
+    }
+    const h = solve8(A, b);
+    if (!h) return null;
+    return (p) => {
+      const d = h[6] * p.x + h[7] * p.y + 1;
+      if (Math.abs(d) < 1e-9) return { x: -1, y: -1 };
+      return { x: (h[0] * p.x + h[1] * p.y + h[2]) / d, y: (h[3] * p.x + h[4] * p.y + h[5]) / d };
+    };
+  }
+
+  /* ------------------------------------------------------- image → grayscale */
+  function toGray(img, maxSide) {
+    const ratio = Math.min(1, (maxSide || 1500) / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width * ratio));
+    const h = Math.max(1, Math.round(img.height * ratio));
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d');
+    g.drawImage(img, 0, 0, w, h);
+    const data = g.getImageData(0, 0, w, h).data;
+    const gray = new Uint8Array(w * h);
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      gray[p] = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) | 0;
+    }
+    return { gray: gray, w: w, h: h, canvas: cv };
+  }
+
+  function otsu(gray) {
+    const hist = new Array(256).fill(0);
+    for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+    const total = gray.length;
+    let sum = 0;
+    for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sumB = 0, wB = 0, best = 0, thr = 127;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t];
+      if (!wB) continue;
+      const wF = total - wB;
+      if (!wF) break;
+      sumB += t * hist[t];
+      const mB = sumB / wB, mF = (sum - sumB) / wF;
+      const between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > best) { best = between; thr = t; }
+    }
+    return thr;
+  }
+
+  /* ------------------------------------------------ find registration marks */
+  function findMarkers(gray, w, h, thr) {
+    const total = w * h;
+    const bin = new Uint8Array(total);
+    for (let i = 0; i < total; i++) bin[i] = gray[i] < thr ? 1 : 0;
+    const seen = new Uint8Array(total);
+    const stack = new Int32Array(total);
+    const minArea = Math.max(40, total * 0.00004);
+    const maxArea = total * 0.02;
+    const found = [];
+    for (let start = 0; start < total; start++) {
+      if (!bin[start] || seen[start]) continue;
+      let sp = 0;
+      stack[sp++] = start;
+      seen[start] = 1;
+      let area = 0, minx = w, maxx = -1, miny = h, maxy = -1;
+      while (sp) {
+        const p = stack[--sp];
+        area++;
+        const y = (p / w) | 0;
+        const x = p - y * w;
+        if (x < minx) minx = x;
+        if (x > maxx) maxx = x;
+        if (y < miny) miny = y;
+        if (y > maxy) maxy = y;
+        if (x > 0 && bin[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack[sp++] = p - 1; }
+        if (x < w - 1 && bin[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack[sp++] = p + 1; }
+        if (y > 0 && bin[p - w] && !seen[p - w]) { seen[p - w] = 1; stack[sp++] = p - w; }
+        if (y < h - 1 && bin[p + w] && !seen[p + w]) { seen[p + w] = 1; stack[sp++] = p + w; }
+      }
+      if (area < minArea || area > maxArea) continue;
+      const bw = maxx - minx + 1, bh = maxy - miny + 1;
+      const aspect = bw / bh;
+      const solidity = area / (bw * bh);
+      if (aspect < 0.55 || aspect > 1.85) continue;
+      if (solidity < 0.7) continue;
+      found.push({ x: (minx + maxx) / 2, y: (miny + maxy) / 2, area: area, bw: bw, bh: bh });
+    }
+    // nearest component to each image corner
+    const corners = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: 0, y: h }, { x: w, y: h }];
+    const picked = corners.map((c) => {
+      let best = null, bd = Infinity;
+      found.forEach((f) => {
+        const d = (f.x - c.x) * (f.x - c.x) + (f.y - c.y) * (f.y - c.y);
+        if (d < bd) { bd = d; best = f; }
+      });
+      return best;
+    });
+    if (picked.some((p) => !p)) return null;
+    const uniq = new Set(picked.map((p) => p.x.toFixed(1) + ':' + p.y.toFixed(1)));
+    if (uniq.size < 4) return null;
+    return picked;
+  }
+
+  function sampleDisc(gray, w, h, cx, cy, r) {
+    let sum = 0, cnt = 0;
+    const r2 = r * r;
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (dx * dx + dy * dy > r2) continue;
+        const x = Math.round(cx + dx), y = Math.round(cy + dy);
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        sum += gray[y * w + x];
+        cnt++;
+      }
+    }
+    return cnt ? sum / cnt : 255;
+  }
+
+  /* ------------------------------------------------------------ read bubbles */
+  function analyze(img, n, options) {
+    const G = toGray(img, 1500);
+    const gray = G.gray, w = G.w, h = G.h;
+    const thr = otsu(gray);
+    let markers = findMarkers(gray, w, h, thr);
+    let auto = false;
+    let map = null;
+    let scale = 1;
+
+    const tc = cornerCenters();
+    if (markers) {
+      // try both corner pairings; keep the one where the orientation square is dark
+      const tries = [
+        markers,
+        [markers[3], markers[2], markers[1], markers[0]]
+      ];
+      for (const dst of tries) {
+        const fn = homography(tc, dst);
+        if (!fn) continue;
+        const o = fn({ x: 160, y: 49 });
+        const d = 1 - sampleDisc(gray, w, h, o.x, o.y, 5) / 255;
+        const tl = fn({ x: 49, y: 49 });
+        const tr = fn({ x: 951, y: 49 });
+        const sc = Math.hypot(tr.x - tl.x, tr.y - tl.y) / 902;
+        if (d > 0.25) { map = fn; scale = sc; break; }
+        if (!map) { map = fn; scale = sc; }
+      }
+    }
+    if (!map) {
+      // no registration marks: fit the grid onto the dark content of the photo
+      auto = true;
+      let minx = w, miny = h, maxx = 0, maxy = 0;
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          if (gray[y * w + x] < thr) {
+            if (x < minx) minx = x; if (x > maxx) maxx = x;
+            if (y < miny) miny = y; if (y > maxy) maxy = y;
+          }
+        }
+      }
+      const box = { x0: minx, y0: miny, x1: maxx, y1: maxy };
+      const sx = (box.x1 - box.x0) / (TW - 160);
+      const sy = (box.y1 - box.y0) / (TH - 200);
+      map = (p) => ({ x: box.x0 + (p.x - 80) * sx, y: box.y0 + (p.y - 100) * sy });
+      scale = (sx + sy) / 2;
+    }
+
+    const L = layout(n, options);
+    const r = Math.max(3, Math.round(7 * scale));
+    const answers = [];
+    for (let q = 1; q <= n; q++) {
+      const cells = L.cells.filter((c) => c.q === q);
+      const reads = cells.map((c) => {
+        const p = map({ x: c.x, y: c.y });
+        const mean = sampleDisc(gray, w, h, p.x, p.y, r);
+        return { opt: c.opt, dark: 1 - mean / 255, p: p };
+      });
+      reads.sort((a, b) => b.dark - a.dark);
+      const best = reads[0], second = reads[1] || { dark: 0 };
+      let choice = -1, ambiguous = false;
+      if (best.dark > 0.30) {
+        if (best.dark - second.dark < 0.08) ambiguous = true;
+        choice = best.opt;
+      } else if (best.dark > 0.20) {
+        ambiguous = true;
+      }
+      answers.push({
+        q: q, choice: choice, dark: best.dark, second: second.dark,
+        ambiguous: ambiguous, points: reads.map((x) => ({ opt: x.opt, p: x.p }))
+      });
+    }
+    return { answers: answers, gray: G, auto: auto, scale: scale, markers: markers, radius: L.radius, layout: L };
+  }
+
+  /* ------------------------------------------------------------- answer keys */
+  function parseKey(text, n) {
+    const s = String(text || '').toUpperCase();
+    const pairs = [];
+    const re = /(\d{1,3})\s*[-–:.)]?\s*([A-E])/g;
+    let m;
+    while ((m = re.exec(s)) !== null) pairs.push([Number(m[1]), m[2]]);
+    if (pairs.length >= Math.max(1, n * 0.5)) {
+      const arr = new Array(n).fill('');
+      pairs.forEach((p) => { if (p[0] >= 1 && p[0] <= n) arr[p[0] - 1] = p[1]; });
+      return arr;
+    }
+    const letters = s.replace(/[^A-E]/g, '').split('');
+    const arr = new Array(n).fill('');
+    for (let i = 0; i < Math.min(n, letters.length); i++) arr[i] = letters[i];
+    return arr;
+  }
+
+  /* ----------------------------------------------------------------- overlay */
+  function drawOverlay(canvas, result, answers, key) {
+    const G = result.gray;
+    canvas.width = G.w;
+    canvas.height = G.h;
+    const g = canvas.getContext('2d');
+    g.drawImage(G.canvas, 0, 0);
+    const r = Math.max(5, Math.round(10 * result.scale));
+    answers.forEach((a, i) => {
+      const expected = key ? key[i] : '';
+      a.points.forEach((p) => {
+        const filled = a.choice === p.opt;
+        g.beginPath();
+        g.arc(p.p.x, p.p.y, r, 0, Math.PI * 2);
+        g.lineWidth = Math.max(1.5, r * 0.22);
+        if (filled) g.strokeStyle = a.ambiguous ? '#d97706' : (expected ? (expected === OPT_LETTERS[p.opt] ? '#0f9d58' : '#d92d20') : '#0f9d58');
+        else g.strokeStyle = 'rgba(120,140,180,.35)';
+        g.stroke();
+      });
+    });
+  }
+
+  /* -------------------------------------------------------------------- UI */
+  let lastResult = null;
+  let lastKey = [];
+  let pendingImage = null;
+
+  function renderSheetPreview() {
+    const n = IA.clamp(Number($('#omrCount').value) || 20, 5, 100);
+    const options = Number($('#omrOptions').value) || 4;
+    const title = $('#omrTitle').value.trim();
+    const showName = $('#omrName').value === 'yes';
+    drawSheet($('#omrCanvas'), n, options, title, showName, 1.4);
+  }
+
+  function sheetPrintDoc() {
+    const c = $('#omrCanvas');
+    const url = c.toDataURL('image/png');
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>OMR sheet</title>' +
+      '<style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block}</style>' +
+      '</head><body><img src="' + url + '"></body></html>';
+  }
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('That file is not a readable image'));
+        img.src = r.result;
+      };
+      r.onerror = () => reject(new Error('Could not read the file'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function runCheck() {
+    const meta = $('#omrMeta');
+    if (!pendingImage) { toast('Choose a photo of the sheet first', true); return; }
+    const n = IA.clamp(Number($('#omrCount').value) || 20, 5, 100);
+    const options = Number($('#omrOptions').value) || 4;
+    const marks = Number($('#omrMarks').value) || 1;
+    const neg = Number($('#omrNeg').value) || 0;
+    meta.className = 'hint';
+    meta.textContent = 'Reading the sheet…';
+    $('#omrAnalyze').disabled = true;
+    try {
+      await new Promise((r) => setTimeout(r, 30));
+      const result = analyze(pendingImage, n, options);
+      const key = parseKey($('#omrKey').value, n);
+      lastResult = result;
+      lastKey = key;
+      drawOverlay($('#omrOverlay'), result, result.answers, key);
+
+      let correct = 0, wrong = 0, blank = 0, amb = 0, score = 0;
+      const rows = result.answers.map((a, i) => {
+        const given = a.choice >= 0 ? OPT_LETTERS[a.choice] : '';
+        const expected = key[i] || '';
+        let stateTxt = '—', cls = '';
+        if (a.ambiguous) { amb++; stateTxt = 'ambiguous'; cls = 'warn'; }
+        else if (!given) { blank++; stateTxt = 'blank'; cls = 'muted'; }
+        else if (!expected) { stateTxt = 'no key'; cls = 'muted'; }
+        else if (given === expected) { correct++; score += marks; stateTxt = 'correct'; cls = 'ok'; }
+        else { wrong++; score -= neg; stateTxt = 'wrong'; cls = 'bad'; }
+        return '<tr class="' + (stateTxt === 'wrong' ? 'row-bad' : '') + '"><td class="num">' + (i + 1) + '</td>' +
+          '<td class="num">' + (given || '—') + '</td>' +
+          '<td class="num">' + (expected || '—') + '</td>' +
+          '<td class="' + cls + '">' + stateTxt + '</td>' +
+          '<td class="num">' + Math.round(a.dark * 100) + '%</td></tr>';
+      }).join('');
+
+      $('#omrTable').innerHTML = '<thead><tr><th>Q</th><th>Marked</th><th>Key</th><th>Result</th><th>Ink</th></tr></thead><tbody>' + rows + '</tbody>';
+      $('#omrScore').textContent = score.toFixed(2) + ' / ' + (n * marks) + '  ·  ' + correct + ' ✓  ' + wrong + ' ✗  ' + blank + ' blank';
+      $('#omrResultCard').hidden = false;
+      $('#omrCsv').disabled = false;
+      meta.className = result.auto ? 'hint is-bad' : 'hint is-ok';
+      meta.textContent = result.auto
+        ? 'Registration marks not found — the grid was fitted automatically. Check the overlay carefully, or print a fresh sheet from the Print sheet tab.'
+        : 'Read ' + n + ' questions (' + options + ' options). ' + amb + ' ambiguous mark(s).';
+    } catch (err) {
+      meta.className = 'hint is-bad';
+      meta.textContent = 'Could not read the sheet: ' + (err.message || err);
+    } finally {
+      $('#omrAnalyze').disabled = false;
+    }
+  }
+
+  /* ------------------------------------------------------------------- init */
+  IA._ready = IA._ready || [];
+  IA._ready.push(function () {
+    renderSheetPreview();
+    ['#omrCount', '#omrOptions', '#omrTitle', '#omrName'].forEach((s) => {
+      $(s).addEventListener('input', renderSheetPreview);
+      $(s).addEventListener('change', renderSheetPreview);
+    });
+
+    $('#omrPrint').addEventListener('click', () => printNode(sheetPrintDoc()));
+    $('#omrDownload').addEventListener('click', () => {
+      const c = $('#omrCanvas');
+      c.toBlob((blob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'omr-sheet.png';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }, 'image/png');
+    });
+
+    $('#omrFile').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const drop = e.target.closest('.file-drop');
+      try {
+        pendingImage = await loadImage(f);
+        drop.classList.add('has-file');
+        $('span', drop).textContent = f.name;
+        $('#omrMeta').className = 'hint';
+        $('#omrMeta').textContent = 'Photo loaded (' + pendingImage.width + ' × ' + pendingImage.height + '). Press Check sheet.';
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    $('#omrAnalyze').addEventListener('click', runCheck);
+
+    $('#omrCsv').addEventListener('click', () => {
+      if (!lastResult) return;
+      const marks = Number($('#omrMarks').value) || 1;
+      const neg = Number($('#omrNeg').value) || 0;
+      const rows = [['question', 'marked', 'key', 'result', 'ink_percent']];
+      let score = 0;
+      lastResult.answers.forEach((a, i) => {
+        const given = a.choice >= 0 ? OPT_LETTERS[a.choice] : '';
+        const expected = lastKey[i] || '';
+        let res = '';
+        if (a.ambiguous) res = 'ambiguous';
+        else if (!given) res = 'blank';
+        else if (!expected) res = 'no-key';
+        else if (given === expected) { res = 'correct'; score += marks; }
+        else { res = 'wrong'; score -= neg; }
+        rows.push([i + 1, given, expected, res, Math.round(a.dark * 100)]);
+      });
+      rows.push([]);
+      rows.push(['score', score.toFixed(2)]);
+      download('omr-result.csv', IA.paperApi.toCSV(rows), 'text/csv;charset=utf-8');
+    });
+
+    IA.omrApi = { analyze: analyze, parseKey: parseKey, drawSheet: drawSheet, layout: layout, get lastResult() { return lastResult; } };
+  });
+})();
+
+
+/* Institute Assistant — photo of questions → written answers */
+(function () {
+  'use strict';
+  const IA = window.IA;
+  const { $, esc, toast, printNode, state } = IA;
+
+  let images = [];
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve({ dataUrl: r.result, w: img.width, h: img.height, name: file.name });
+        img.onerror = () => reject(new Error('That file is not a readable image'));
+        img.src = r.result;
+      };
+      r.onerror = () => reject(new Error('Could not read ' + file.name));
+      r.readAsDataURL(file);
+    });
+  }
+
+  function miniMarkdown(text) {
+    const lines = String(text).split(/\n/);
+    let html = '';
+    let inList = false;
+    lines.forEach((raw) => {
+      const line = raw.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<b>$1</b>');
+      const li = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (li) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += '<li>' + esc(li[1]).replace(/&lt;b&gt;(.+?)&lt;\/b&gt;/g, '<b>$1</b>') + '</li>';
+        return;
+      }
+      if (inList) { html += '</ul>'; inList = false; }
+      const h = /^(#{1,4})\s+(.*)$/.exec(line);
+      if (h) { html += '<h4>' + esc(h[2]) + '</h4>'; return; }
+      if (!line.trim()) { html += '<p style="height:6px;margin:0"></p>'; return; }
+      html += '<p>' + esc(line).replace(/&lt;b&gt;(.+?)&lt;\/b&gt;/g, '<b>$1</b>') + '</p>';
+    });
+    if (inList) html += '</ul>';
+    return html;
+  }
+
+  function setStatus(msg, bad) {
+    const el = $('#solveStatus');
+    el.textContent = msg || '';
+    el.className = 'hint' + (bad ? ' is-bad' : '');
+  }
+
+  async function run() {
+    if (!images.length) { toast('Choose at least one photo first', true); return; }
+    const prov = IA.activeProvider();
+    if (prov === 'demo') {
+      setStatus('Reading a photo needs a vision model. Open Settings and choose Gemini or OpenAI (or your own proxy), then try again.', true);
+      return;
+    }
+    if (prov === 'sarvam') {
+      setStatus('Sarvam-105b is text-only, so it cannot read the photo. Use Gemini or OpenAI for photo answers, or the proxy.', true);
+      return;
+    }
+
+    const lang = $('#solveLang').value;
+    const detail = $('#solveDetail').value;
+    const langLine = lang === 'hi'
+      ? 'Write the answers in Hindi (Devanagari).'
+      : lang === 'both'
+        ? 'Write each answer in English, then the same answer in Hindi (Devanagari).'
+        : 'Write the answers in English.';
+
+    const sys = [
+      'You are a subject teacher at an Indian institute. You read a photo of questions and write model answers for students.',
+      langLine,
+      detail === 'steps'
+        ? 'Show the working: for numericals give the formula, substitution and final unit; for theory give points in order.'
+        : 'Keep each answer to 2-4 sentences unless the question carries more marks.',
+      'Number the answers exactly as the questions are numbered in the photo. If a question is unclear, say so briefly and answer the closest reading.',
+      'Never invent data that is not in the photo. Reply in plain text with short headings, no markdown tables.'
+    ].join('\n');
+
+    $('#solveBtn').disabled = true;
+    const out = $('#solveOut');
+    out.innerHTML = '<p class="muted">Reading ' + images.length + ' photo(s)…</p>';
+    let combined = '';
+    try {
+      for (let i = 0; i < images.length; i++) {
+        setStatus('Reading photo ' + (i + 1) + ' of ' + images.length + '…');
+        const text = await IA.llm({
+          system: sys,
+          messages: [{ role: 'user', content: 'Photo ' + (i + 1) + '. Read every question in it and answer each one.' }],
+          image: { dataUrl: images[i].dataUrl }
+        });
+        combined += (i ? '\n\n---\n\n' : '') + (text || '(no answer returned for this photo)');
+      }
+      out.innerHTML = miniMarkdown(combined);
+      $('#solvePrint').disabled = false;
+      setStatus('Done — ' + images.length + ' photo(s) answered. Check the answers before sharing.');
+    } catch (err) {
+      const msg = IA.providerErrorMessage(err) || 'Could not read the photo';
+      out.innerHTML = '<p class="hint is-bad">' + esc(msg) + '</p>';
+      setStatus(msg, true);
+    } finally {
+      $('#solveBtn').disabled = false;
+    }
+  }
+
+  function printAnswers() {
+    const body = $('#solveOut').innerHTML;
+    const inst = state.cfg.institute.name || 'Institute';
+    printNode('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Answers</title>' +
+      '<style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.55;margin:16mm 15mm;color:#111}' +
+      'h1{font-size:15pt;text-align:center;border-bottom:1.5px solid #111;padding-bottom:6px}' +
+      'h4{margin:14px 0 4px;font-size:12pt}p{margin:0 0 6px}ul{margin:0 0 8px;padding-left:22px}' +
+      '</style></head><body><h1>' + esc(inst) + ' — model answers</h1>' + body + '</body></html>');
+  }
+
+  IA._ready = IA._ready || [];
+  IA._ready.push(function () {
+    $('#solveFile').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      const drop = e.target.closest('.file-drop');
+      images = [];
+      for (const f of files) {
+        try { images.push(await loadImage(f)); } catch (err) { toast(err.message, true); }
+      }
+      if (images.length) {
+        drop.classList.add('has-file');
+        $('span', drop).textContent = images.map((i) => i.name).join(', ');
+        setStatus(images.length + ' photo(s) ready.');
+      }
+    });
+    $('#solveBtn').addEventListener('click', run);
+    $('#solvePrint').addEventListener('click', printAnswers);
+  });
+})();
+
+</script>
+</body>
+</html>
