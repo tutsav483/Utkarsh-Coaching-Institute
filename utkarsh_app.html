@@ -100,6 +100,190 @@
   .stat{flex:1 1 140px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:12px}
   .stat .k{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
   .stat .v{font-size:22px; font-weight:600; margin-top:4px}
+
+/* ================= liquid glass layer ================= */
+:root{
+  --glass: rgba(255,255,255,.58);
+  --glass-2: rgba(255,255,255,.34);
+  --glass-line: rgba(255,255,255,.72);
+  --glass-shadow: 0 22px 44px -22px rgba(16,24,40,.5), 0 2px 10px rgba(16,24,40,.06);
+  --grad-1:#6d5efc; --grad-2:#2fb8d8; --grad-3:#f79b6d;
+}
+body[data-theme="dark"]{
+  --glass: rgba(26,32,44,.62);
+  --glass-2: rgba(255,255,255,.06);
+  --glass-line: rgba(255,255,255,.13);
+  --glass-shadow: 0 22px 44px -22px rgba(0,0,0,.75), 0 2px 10px rgba(0,0,0,.35);
+}
+body{
+  background:
+    radial-gradient(60rem 40rem at 8% -6%, rgba(109,94,252,.30), transparent 62%),
+    radial-gradient(52rem 38rem at 100% 0%, rgba(47,184,216,.26), transparent 60%),
+    radial-gradient(46rem 34rem at 50% 108%, rgba(247,155,109,.20), transparent 62%),
+    var(--bg);
+  background-attachment: fixed;
+  transition: background-color .3s;
+}
+body[data-theme="dark"]{
+  background:
+    radial-gradient(60rem 40rem at 8% -6%, rgba(109,94,252,.22), transparent 62%),
+    radial-gradient(52rem 38rem at 100% 0%, rgba(47,184,216,.16), transparent 60%),
+    radial-gradient(46rem 34rem at 50% 108%, rgba(247,155,109,.12), transparent 62%),
+    #0b0e14;
+  background-attachment: fixed;
+}
+
+.card{
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--glass-shadow);
+  transition: transform .22s cubic-bezier(.2,.8,.25,1), box-shadow .22s;
+}
+@media (hover:hover){
+  .card:hover{ transform: translateY(-2px); box-shadow: 0 28px 52px -24px rgba(16,24,40,.55), 0 2px 10px rgba(16,24,40,.07); }
+}
+.hdr h1{
+  background: linear-gradient(100deg, var(--ink), var(--accent) 85%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+body[data-theme="dark"] .hdr h1{ background: linear-gradient(100deg,#fff,#9fc0ff 85%); -webkit-background-clip:text; background-clip:text; }
+
+input, select, textarea{
+  background: var(--glass-2);
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  transition: box-shadow .2s, border-color .2s, background .2s;
+}
+input:focus, select:focus, textarea:focus{
+  outline: none;
+  border-color: rgba(109,94,252,.65);
+  box-shadow: 0 0 0 4px rgba(109,94,252,.16);
+  background: var(--glass);
+}
+button{
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.34);
+  background: linear-gradient(180deg, #5f8bff, #3559d6);
+  box-shadow: 0 10px 20px -10px rgba(53,89,214,.9), inset 0 1px 0 rgba(255,255,255,.55);
+  transition: transform .16s cubic-bezier(.2,.9,.3,1.3), box-shadow .2s, filter .2s;
+}
+button:hover{ transform: translateY(-1px); filter: saturate(1.12); }
+button:active{ transform: scale(.97); }
+button.ghost{
+  background: var(--glass-2);
+  color: var(--ink);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 8px 16px -12px rgba(16,24,40,.6), inset 0 1px 0 rgba(255,255,255,.5);
+}
+button.ghost:hover{ background: var(--glass); }
+
+/* floating glass tab bar with a sliding pill */
+.tabs{
+  position: sticky; top: 8px; z-index: 8;
+  display: flex; gap: 2px; padding: 6px;
+  border-radius: 20px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--glass-shadow);
+  flex-wrap: nowrap;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar{ display: none; }
+.tab-pill{
+  position: absolute; left: 0; top: 0; height: 44px; width: 40px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--grad-1), #4d7cff 55%, var(--grad-2));
+  box-shadow: 0 8px 18px -8px rgba(77,124,255,.95), inset 0 1px 0 rgba(255,255,255,.55);
+  transition: transform .38s cubic-bezier(.22,1.1,.28,1), width .38s cubic-bezier(.22,1.1,.28,1);
+  pointer-events: none; z-index: 0;
+}
+.tabs button{
+  position: relative; z-index: 1;
+  background: transparent; border: 0; box-shadow: none;
+  color: var(--muted); font-weight: 500;
+  padding: 9px 14px; border-radius: 15px;
+  display: inline-flex; align-items: center; gap: 8px;
+  white-space: nowrap;
+  transition: color .25s;
+}
+.tabs button:hover{ transform: none; filter: none; color: var(--ink); }
+.tabs button.on{ color: #fff; font-weight: 600; }
+.tabs button.on .ico{ background: rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+.tabs button.on .ico svg{ stroke: #fff; }
+
+/* 3d-ish icon tiles */
+.ico{
+  width: 22px; height: 22px; border-radius: 8px;
+  display: inline-grid; place-items: center;
+  background: linear-gradient(160deg, rgba(255,255,255,.95), rgba(255,255,255,.45));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 3px 7px -3px rgba(16,24,40,.45);
+  transition: transform .3s cubic-bezier(.2,.9,.3,1.4), background .3s;
+}
+body[data-theme="dark"] .ico{ background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); }
+.tabs button:hover .ico{ transform: translateY(-1px) scale(1.06); }
+
+/* pane entrance */
+@keyframes paneIn{ from{ opacity: 0; transform: translateY(10px) scale(.995); } to{ opacity: 1; transform: none; } }
+.pane-in{ animation: paneIn .3s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes cardIn{ from{ opacity: 0; transform: translateY(14px); } to{ opacity: 1; transform: none; } }
+.card{ animation: cardIn .42s cubic-bezier(.2,.8,.25,1) both; }
+.card:nth-child(2){ animation-delay: .04s; }
+.card:nth-child(3){ animation-delay: .08s; }
+.card:nth-child(4){ animation-delay: .12s; }
+.card:nth-child(5){ animation-delay: .16s; }
+
+/* table polish */
+.table th, table th{
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  border-bottom: 1px solid var(--glass-line);
+}
+table td{ border-bottom: 1px solid rgba(120,140,180,.16); }
+.scroll table tbody tr{ transition: background .18s; }
+.scroll table tbody tr:hover{ background: var(--glass-2); }
+
+/* stat tiles get a glass glow */
+.stat{
+  background: linear-gradient(150deg, rgba(109,94,252,.16), rgba(47,184,216,.12));
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+/* toast */
+@keyframes toastIn{ from{ opacity: 0; transform: translateY(14px) scale(.96); } to{ opacity: 1; transform: none; } }
+.toast{ animation: toastIn .26s cubic-bezier(.2,.9,.3,1.2) both; border-radius: 14px; }
+
+/* search field with an inline icon */
+.search-wrap{ position: relative; margin-bottom: 12px; }
+.search-wrap input{ padding-left: 40px; }
+.search-wrap::before{
+  content: ""; position: absolute; left: 14px; top: 50%; width: 15px; height: 15px;
+  transform: translateY(-50%);
+  background: currentColor; opacity: .45;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>") center/contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>") center/contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .card, .pane-in, .toast, .tab-pill, .ico, button{ animation: none !important; transition: none !important; }
+}
+@media (max-width: 720px){
+  .tabs{ border-radius: 16px; }
+  .tabs button{ padding: 8px 11px; font-size: 13px; }
+  .tabs button .ico{ width: 20px; height: 20px; }
+  .card{ border-radius: 18px; }
+}
+
 </style>
 </head>
 <body>
@@ -296,6 +480,31 @@ const TAB_ICON = {
   assistant:  svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
 };
 
+/* the sliding glass pill under the active tab */
+function moveTabPill(instant) {
+  const bar = document.querySelector('.tabs');
+  if (!bar) return;
+  const active = bar.querySelector('button.on');
+  if (!active) return;
+  let pill = bar.querySelector('.tab-pill');
+  if (!pill) {
+    pill = document.createElement('div');
+    pill.className = 'tab-pill';
+    bar.appendChild(pill);
+  }
+  const left = active.offsetLeft;
+  const width = active.offsetWidth;
+  const top = active.offsetTop;
+  const height = active.offsetHeight;
+  if (instant) pill.style.transition = 'none';
+  pill.style.width = width + 'px';
+  pill.style.height = height + 'px';
+  pill.style.top = top + 'px';
+  pill.style.transform = 'translateX(' + left + 'px)';
+  try { active.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+  if (instant) requestAnimationFrame(() => { pill.style.transition = ''; });
+}
+
 function renderShell() {
   const isStaff  = ['admin','staff'].includes(profile.role);
   const isPortal = ['student','parent'].includes(profile.role);
@@ -337,8 +546,15 @@ function renderShell() {
     view = b.dataset.tab;
     renderShell();
   });
+  requestAnimationFrame(() => moveTabPill(true));
+  if (!window.__pillResize) {
+    window.__pillResize = true;
+    window.addEventListener('resize', () => moveTabPill(true));
+  }
 
   if (!tabs.length) return;
+  const paneEl = document.getElementById('pane');
+  if (paneEl) paneEl.classList.add('pane-in');
   ({
     batches: paneBatches, students: paneStudents, attendance: paneAttendance, fees: paneFees, tests: paneTests,
     notices: paneNotices, messages: paneMessages, approvals: paneApprovals,
@@ -424,6 +640,7 @@ function feeMessage(student, amount, dueDate, upi) {
 
 async function paneBatches() {
   const pane = document.getElementById('pane');
+  const admin = isAdmin();
   pane.innerHTML = `<div class="card"><h2>Add a batch</h2>
     <div class="row">
       <div><label>Name</label><input id="b-name" placeholder="Class 10 Maths - Morning"></div>
@@ -433,11 +650,14 @@ async function paneBatches() {
     <div class="row" style="margin-top:10px">
       <div><label>Schedule</label><input id="b-sch" placeholder="Mon/Wed/Fri 7:00 AM"></div>
       <div><label>Start date</label><input id="b-start" type="date"></div>
-      <div><label>Fee (₹)</label><input id="b-fee" type="number" min="0" step="0.01" placeholder="2500"></div>
+      <div><label>Monthly fee (₹)</label><input id="b-fee" type="number" min="0" step="0.01" placeholder="2500"></div>
     </div>
     <div style="margin-top:12px"><button id="b-add" style="width:auto">Add batch</button></div>
   </div>
-  <div class="card"><h2>Batches</h2><div id="b-list" class="empty">Loading…</div></div>`;
+  <div class="card"><h2>Batches</h2>
+    <p class="muted" style="margin-top:-6px">A student can be in more than one batch — the same student can attend
+    Maths in the morning and Science in the evening.</p>
+    <div id="b-list" class="empty">Loading…</div></div>`;
 
   document.getElementById('b-add').onclick = async () => {
     const name = document.getElementById('b-name').value.trim();
@@ -458,20 +678,87 @@ async function paneBatches() {
 
   try {
     cache.batches = await q(sb.from('batches')
-      .select('id, name, subject, faculty, schedule, fee_amount')
+      .select('id, name, subject, faculty, schedule, start_date, fee_amount')
       .order('created_at', { ascending: false }));
   } catch { return; }
+
+  let counts = {};
+  try {
+    const en = await q(sb.from('enrollments').select('batch_id, student_id'));
+    en.forEach(e => {
+      counts[e.batch_id] = counts[e.batch_id] || { n: 0, ids: new Set() };
+      counts[e.batch_id].ids.add(e.student_id);
+    });
+    Object.keys(counts).forEach(k => { counts[k].n = counts[k].ids.size; });
+  } catch {}
 
   const list = document.getElementById('b-list');
   if (!cache.batches.length) { list.textContent = 'No batches yet.'; return; }
   list.className = 'scroll';
   list.innerHTML = `<table><thead><tr>
-      <th>Name</th><th>Subject</th><th>Faculty</th><th>Schedule</th><th>Fee</th>
+      <th>Name</th><th>Subject</th><th>Faculty</th><th>Schedule</th><th>Fee</th><th>Students</th><th></th>
     </tr></thead><tbody>${cache.batches.map(b => `<tr>
-      <td>${esc(b.name)}</td><td>${esc(b.subject || '—')}</td><td>${esc(b.faculty || '—')}</td>
+      <td><b>${esc(b.name)}</b></td><td>${esc(b.subject || '—')}</td><td>${esc(b.faculty || '—')}</td>
       <td>${esc(b.schedule || '—')}</td><td>${inr(b.fee_amount)}</td>
+      <td>${(counts[b.id] && counts[b.id].n) || 0}</td>
+      <td style="white-space:nowrap">
+        <button class="ghost sm" data-bedit="${b.id}">Edit</button>
+        ${admin ? `<button class="ghost sm" data-bdel="${b.id}" style="color:var(--bad)">Delete</button>` : ''}
+      </td>
     </tr>`).join('')}</tbody></table>`;
+
+  list.querySelectorAll('[data-bedit]').forEach(btn => {
+    btn.onclick = () => editBatch(cache.batches.find(b => b.id === btn.dataset.bedit));
+  });
+  list.querySelectorAll('[data-bdel]').forEach(btn => {
+    btn.onclick = async () => {
+      const b = cache.batches.find(x => x.id === btn.dataset.bdel);
+      const n = (counts[b.id] && counts[b.id].n) || 0;
+      const msg = n
+        ? 'Delete "' + b.name + '"?\n\n' + n + ' student(s) are enrolled. Their enrollment in this batch is removed, ' +
+          'but the students themselves, their fees and their marks stay.'
+        : 'Delete "' + b.name + '"?';
+      if (!confirm(msg)) return;
+      try {
+        await q(sb.from('enrollments').delete().eq('batch_id', b.id));
+        await q(sb.from('batches').delete().eq('id', b.id));
+        toast('Batch deleted', 'ok');
+        paneBatches();
+      } catch (e) {
+        toast('Could not delete: ' + (e.message || 'the batch is used by other records'), 'err');
+      }
+    };
+  });
 }
+
+function editBatch(b) {
+  if (!b) return;
+  openModal('<h3>Edit batch</h3>' +
+    '<div class="row"><div><label>Name</label><input id="mb-name" value="' + esc(b.name || '') + '"></div>' +
+    '<div><label>Subject</label><input id="mb-sub" value="' + esc(b.subject || '') + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Faculty</label><input id="mb-fac" value="' + esc(b.faculty || '') + '"></div>' +
+    '<div><label>Monthly fee (₹)</label><input id="mb-fee" type="number" value="' + (b.fee_amount || 0) + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Schedule</label><input id="mb-sch" value="' + esc(b.schedule || '') + '"></div>' +
+    '<div><label>Start date</label><input id="mb-start" type="date" value="' + esc(b.start_date || '') + '"></div></div>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button id="mb-save">Save</button></div>');
+  document.getElementById('mb-save').onclick = async () => {
+    try {
+      await q(sb.from('batches').update({
+        name: document.getElementById('mb-name').value.trim(),
+        subject: document.getElementById('mb-sub').value.trim() || null,
+        faculty: document.getElementById('mb-fac').value.trim() || null,
+        schedule: document.getElementById('mb-sch').value.trim() || null,
+        start_date: document.getElementById('mb-start').value || null,
+        fee_amount: Number(document.getElementById('mb-fee').value || 0),
+      }).eq('id', b.id));
+      closeModal();
+      toast('Batch saved', 'ok');
+      paneBatches();
+    } catch (e) { toast(e.message || 'Could not save', 'err'); }
+  };
+}
+
 
 async function paneStudents() {
   const pane = document.getElementById('pane');
@@ -495,6 +782,7 @@ async function paneStudents() {
       <div><label>Father's name</label><input id="s-father" placeholder="Ramesh Sharma"></div>
       <div><label>Mother's name</label><input id="s-mother" placeholder="Sunita Sharma"></div>
       <div><label>Phone (parent)</label><input id="s-phone" placeholder="9876543210"></div>
+      <div><label>Email (parent)</label><input id="s-email" type="email" placeholder="parent@example.com"></div>
     </div>
     <div class="row" style="margin-top:10px">
       <div><label>School</label><input id="s-school" placeholder="St. Xavier's"></div>
@@ -512,6 +800,8 @@ async function paneStudents() {
   <div class="card"><h2>Students</h2>
     <p class="muted" style="margin-top:-6px">To give a student their own login, they create an account on this
     page, then press <b>Link login</b> and enter their email.</p>
+    <div class="search-wrap"><input id="s-search" placeholder="Search by roll no, name, phone or father…"
+      autocomplete="off" spellcheck="false"></div>
     <div id="s-list" class="empty">Loading…</div></div>`;
 
   document.getElementById('s-add').onclick = async () => {
@@ -528,6 +818,7 @@ async function paneStudents() {
         father_name: document.getElementById('s-father').value.trim() || null,
         mother_name: document.getElementById('s-mother').value.trim() || null,
         address: document.getElementById('s-address').value.trim() || null,
+        email: document.getElementById('s-email').value.trim() || null,
       }));
       toast('Student added', 'ok');
       paneStudents();
@@ -548,7 +839,7 @@ async function paneStudents() {
 
   try {
     [cache.students, cache.batches] = await Promise.all([
-      q(sb.from('students').select('id, roll_no, full_name, phone, school, school_class, board, medium, father_name, mother_name, address, user_id, is_active').order('roll_no')),
+      q(sb.from('students').select('id, roll_no, full_name, phone, email, school, school_class, board, medium, father_name, mother_name, address, user_id, is_active').order('roll_no')),
       q(sb.from('batches').select('id, name').order('name')),
     ]);
   } catch { return; }
@@ -567,7 +858,7 @@ async function paneStudents() {
   list.className = 'scroll';
   list.innerHTML = `<table><thead><tr>
       <th>Roll</th><th>Name</th><th>Class</th><th>Father</th><th>Phone</th><th>Login</th><th></th>
-    </tr></thead><tbody>${cache.students.map(s => `<tr>
+    </tr></thead><tbody>${cache.students.map(s => `<tr data-k="${esc([s.roll_no, s.full_name, s.phone, s.father_name, s.school_class].filter(Boolean).join(' ').toLowerCase())}">
       <td><b>${esc(s.roll_no || '—')}</b></td>
       <td>${esc(s.full_name)}${s.is_active === false ? ' <span class="pill bad">inactive</span>' : ''}</td>
       <td>${esc(s.school_class || '—')}${s.board ? ' · ' + esc(s.board) : ''}</td>
@@ -581,6 +872,31 @@ async function paneStudents() {
                    <button class="ghost sm" data-del="${s.id}" style="color:var(--bad)">Delete</button>` : ''}
       </td>
     </tr>`).join('')}</tbody></table>`;
+
+  /* instant search — filters as you type, no button */
+  const search = document.getElementById('s-search');
+  if (search) {
+    const rowsAll = Array.from(list.querySelectorAll('tbody tr'));
+    search.oninput = () => {
+      const q = search.value.trim().toLowerCase();
+      let shown = 0;
+      rowsAll.forEach(tr => {
+        const hit = !q || (tr.dataset.k || '').indexOf(q) >= 0;
+        tr.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      let none = list.querySelector('.no-hits');
+      if (!shown) {
+        if (!none) {
+          none = document.createElement('div');
+          none.className = 'no-hits muted';
+          none.style.padding = '12px 4px';
+          list.appendChild(none);
+        }
+        none.textContent = 'No student matches "' + search.value.trim() + '".';
+      } else if (none) none.remove();
+    };
+  }
 
   const byId = id => cache.students.find(x => x.id === id);
 
@@ -799,6 +1115,22 @@ async function paneFees() {
     <div style="margin-top:12px"><button id="f-add" style="width:auto">Create invoice</button></div>
   </div>
 
+  <div class="card"><h2>Extra fee</h2>
+    <p class="muted" style="margin-top:-6px">One-off charges on top of the monthly fee — test series, books, tour,
+    exam form. They can be added to the student's latest unpaid invoice or kept separate.</p>
+    <div class="row">
+      <div><label>Student</label><select id="x-stu"></select></div>
+      <div><label>What for</label><input id="x-label" placeholder="Test series"></div>
+      <div><label>Amount (₹)</label><input id="x-amt" type="number" min="0" step="0.01" placeholder="500"></div>
+      <div><label>Put it on</label><select id="x-add">
+        <option value="yes">latest unpaid invoice</option>
+        <option value="no">keep it separate</option>
+      </select></div>
+    </div>
+    <div style="margin-top:12px"><button id="x-save" style="width:auto">Add extra fee</button></div>
+    <div id="x-list" class="empty" style="margin-top:14px">Loading…</div>
+  </div>
+
   <div class="card"><h2>Reminders to send <span class="pill warn" id="f-duecount">…</span></h2>
     <p class="muted" style="margin-top:-6px">Unpaid invoices due in the next ${remindDays} days, or already overdue.</p>
     <div id="f-remind" class="empty">Loading…</div>
@@ -841,12 +1173,80 @@ async function paneFees() {
 
   try {
     cache.students = await q(sb.from('students')
-      .select('id, roll_no, full_name, user_id, phone, father_name, mother_name')
+      .select('id, roll_no, full_name, user_id, phone, email, father_name, mother_name')
       .order('roll_no'));
   } catch { return; }
-  document.getElementById('f-stu').innerHTML = cache.students
+  const studentOptions = cache.students
     .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(s.full_name)}</option>`).join('')
     || '<option value="">No students</option>';
+  document.getElementById('f-stu').innerHTML = studentOptions;
+  document.getElementById('x-stu').innerHTML = studentOptions;
+
+  document.getElementById('x-save').onclick = async () => {
+    const student_id = document.getElementById('x-stu').value;
+    const label = document.getElementById('x-label').value.trim();
+    const amount = Number(document.getElementById('x-amt').value || 0);
+    const attach = document.getElementById('x-add').value === 'yes';
+    if (!student_id || !label) return toast('Pick a student and write what the fee is for', 'err');
+    if (amount <= 0) return toast('Amount must be more than zero', 'err');
+    try {
+      await q(sb.from('fee_extras').insert({
+        student_id, label, amount, added_by: session.user.id,
+        note: attach ? 'added to invoice' : null,
+      }));
+      if (attach) {
+        const open = await q(sb.from('fee_invoices')
+          .select('id, amount_due, status')
+          .eq('student_id', student_id)
+          .neq('status', 'paid')
+          .order('due_date', { ascending: false })
+          .limit(1));
+        if (open && open.length) {
+          await q(sb.from('fee_invoices')
+            .update({ amount_due: Number(open[0].amount_due) + amount })
+            .eq('id', open[0].id));
+        } else {
+          toast('Extra fee saved — no unpaid invoice to add it to', 'ok');
+        }
+      }
+      toast('Extra fee added', 'ok');
+      paneFees();
+    } catch (e) { toast(e.message || 'Could not add the extra fee', 'err'); }
+  };
+
+  let extras = [];
+  try {
+    extras = await q(sb.from('fee_extras')
+      .select('id, student_id, label, amount, note, created_at, students(full_name, roll_no)')
+      .order('created_at', { ascending: false }).limit(60));
+  } catch { extras = []; }
+  const xbox = document.getElementById('x-list');
+  if (xbox) {
+    if (!extras.length) xbox.textContent = 'No extra fees yet.';
+    else {
+      xbox.className = 'scroll';
+      xbox.innerHTML = `<table><thead><tr>
+          <th>Date</th><th>Roll</th><th>Student</th><th>For</th><th>Amount</th><th></th>
+        </tr></thead><tbody>${extras.map(x => `<tr>
+          <td>${dt(String(x.created_at).slice(0, 10))}</td>
+          <td><b>${esc(x.students?.roll_no || '—')}</b></td>
+          <td>${esc(x.students?.full_name || '—')}</td>
+          <td>${esc(x.label)}</td>
+          <td>${inr(x.amount)}</td>
+          <td><button class="ghost sm" data-xdel="${x.id}" style="color:var(--bad)">Remove</button></td>
+        </tr>`).join('')}</tbody></table>`;
+      xbox.querySelectorAll('[data-xdel]').forEach(b => {
+        b.onclick = async () => {
+          if (!confirm('Remove this extra fee?')) return;
+          try {
+            await q(sb.from('fee_extras').delete().eq('id', b.dataset.xdel));
+            toast('Removed', 'ok');
+            paneFees();
+          } catch (e) { toast(e.message || 'Could not remove', 'err'); }
+        };
+      });
+    }
+  }
 
   document.getElementById('f-add').onclick = async () => {
     const student_id = document.getElementById('f-stu').value;
@@ -1129,7 +1529,9 @@ async function openReminder(inv, upi, upiName) {
     '<button class="ghost" onclick="closeModal()">Cancel</button>' +
     '<button class="ghost" id="r-copy">Copy</button>' +
     '<button class="ghost" id="r-inapp">Send in app</button>' +
-    '<button id="r-wa">Open WhatsApp</button></div>');
+    '<button class="ghost" id="r-sms">SMS</button>' +
+    '<button class="ghost" id="r-email">Email</button>' +
+    '<button id="r-wa">WhatsApp</button></div>');
   const text = () => document.getElementById('r-body').value;
   document.getElementById('r-copy').onclick = () => { navigator.clipboard?.writeText(text()); toast('Message copied', 'ok'); };
   document.getElementById('r-wa').onclick = async () => {
@@ -1140,6 +1542,26 @@ async function openReminder(inv, upi, upiName) {
     toast('WhatsApp opened — press send there', 'ok');
     closeModal();
   };
+  document.getElementById('r-sms').onclick = async () => {
+    const num = String(phone || '').replace(/\D/g, '');
+    if (!num) return toast('No phone number saved for this student', 'err');
+    const to = num.length === 10 ? '91' + num : num;
+    await logReminder(inv, 'sms', text());
+    window.location.href = 'sms:+' + to + '?body=' + encodeURIComponent(text());
+    closeModal();
+    toast('SMS app opened — press send there', 'ok');
+  };
+  document.getElementById('r-email').onclick = async () => {
+    const email = student.email || '';
+    if (!email) return toast('No email saved for this student — add it in Students', 'err');
+    await logReminder(inv, 'email', text());
+    window.location.href = 'mailto:' + encodeURIComponent(email) +
+      '?subject=' + encodeURIComponent('Fee reminder') +
+      '&body=' + encodeURIComponent(text());
+    closeModal();
+    toast('Email app opened — press send there', 'ok');
+  };
+
   document.getElementById('r-inapp').onclick = async () => {
     const ok = await logReminder(inv, 'in_app', text());
     if (ok) {
