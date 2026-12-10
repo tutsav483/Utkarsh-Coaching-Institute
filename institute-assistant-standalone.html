@@ -696,7 +696,7 @@ window.INSTITUTE_INFO = {
 (function () {
   'use strict';
 
-  const BUILD = 'v1.1 · 11 Dec 2026';
+  const BUILD = 'v1.3 · 11 Dec 2026';
   const LS_KEY = 'institute_assistant_v1';
   const INFO_VERSION_KEY = 'institute_assistant_info_version';
 
@@ -1081,41 +1081,78 @@ window.INSTITUTE_INFO = {
       .map((s) => s.trim())
       .filter((s) => s.length > 3);
   }
-  const STOP = new Set('the a an of to in on for is are was were what how when where who why do does can i my we our you your and or with about tell give me please kya kaise kab kahan kitna hai hain'.split(' '));
+  const STOP = new Set((
+    'a an the of to in on at for from with without about into over under by as is are was were be been being am ' +
+    'do does did doing done have has had having can could would should will shall may might must not no nor yes ' +
+    'if or and but so than then there here this that these those it its they them their theirs we us our ours ' +
+    'you your yours he him his she her hers i me my mine who whom whose which what when where why how all any ' +
+    'both each few more most other some such only own same too very just also again further once now up down ' +
+    'out off get got give gives want wants need needs know knows tell tells please kindly much many lot lots ' +
+    'thing things kind sort able possible sure okay ok hi hello hey dear sir madam namaste namaskar ' +
+    'kya kaise kab kahan kitna kitni kitne hai hain ho hoga hoge hota hoti ka ki ke me mein se ko aur bhi ' +
+    'kuch koi bata batao bataye chahiye sakta sakte sakti karna karo raha rahi hum aap tum'
+  ).split(' '));
 
   function words(s) {
     return String(s).toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/g, ' ').split(/\s+/)
       .filter((w) => w.length > 2 && !STOP.has(w));
   }
 
+  /* how well one query word matches one set of words: 1 = exact, lower = looser */
+  function wordMatch(w, set) {
+    if (set.has(w)) return 1;
+    let best = 0;
+    for (const c of set) {
+      if (c.length < 4 || w.length < 4) continue;
+      if (c.indexOf(w) === 0 || w.indexOf(c) === 0) best = Math.max(best, 0.75);
+      else if (c.slice(0, 4) === w.slice(0, 4)) best = Math.max(best, 0.55);
+    }
+    return best;
+  }
+
   function localAnswer(q) {
     const qw = words(q);
     const chunks = kbChunks();
     if (!qw.length || !chunks.length) return null;
+
     const chunkWords = chunks.map((c) => new Set(words(c)));
+    const chunkLabels = chunks.map((c) => new Set(words(String(c).split(':')[0] || '')));
+
     const df = {};
     qw.forEach((w) => {
       df[w] = 0;
       chunkWords.forEach((cw) => { if (cw.has(w)) df[w] += 1; });
     });
     const idf = (w) => 1 / (1 + (df[w] || 0));
+
+    /* words that appear nowhere in the information are filler or typos */
+    const known = qw.filter((w) => (df[w] || 0) > 0);
+    if (!known.length) return null;
+    const target = known.reduce((a, w) => a + idf(w), 0) || 1;
+
     const scored = chunks.map((c, i) => {
       const cw = chunkWords[i];
+      const label = chunkLabels[i];
       let score = 0;
+      let labelHits = 0;
       qw.forEach((w) => {
-        if (cw.has(w)) score += idf(w);
-        else {
-          for (const c2 of cw) {
-            if (c2.length > 4 && (c2.indexOf(w) === 0 || w.indexOf(c2) === 0)) { score += idf(w) * 0.5; break; }
-          }
-        }
+        const m = wordMatch(w, cw);
+        if (!m) return;
+        score += idf(w) * m;
+        if (wordMatch(w, label)) labelHits += 1;
       });
+      /* a fact that names the topic in its label ("Fees:", "Timings:") beats one
+         that only mentions the word in passing */
+      score += labelHits * 0.35;
       return { c: c, score: score };
     }).sort((a, b) => b.score - a.score);
+
     const best = scored[0];
-    if (!best || best.score < 0.34) return null;
+    if (!best || best.score <= 0) return null;
+    if (best.score / target < 0.45) return null;
+
     const picked = [best.c];
-    if (scored[1] && scored[1].score >= best.score * 0.8) picked.push(scored[1].c);
+    if (scored[1] && scored[1].score >= best.score * 0.9) picked.push(scored[1].c);
     return picked.join('\n\n');
   }
 
