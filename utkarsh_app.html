@@ -806,6 +806,12 @@ async function paneFees() {
 
   <div class="card"><h2>Invoices</h2><div id="f-list" class="empty">Loading…</div></div>
 
+  <div class="card"><h2>Payments to confirm <span class="pill warn" id="f-claimcount">…</span></h2>
+    <p class="muted" style="margin-top:-6px">A parent has entered a UPI reference. Confirm it against your bank
+    statement — the invoice is marked paid in one tap.</p>
+    <div id="f-claims" class="empty">Loading…</div>
+  </div>
+
   <div class="card"><h2>Payments received</h2>
     <p class="muted" style="margin-top:-6px">Every payment with the student, invoice period and reference.</p>
     <div id="f-tx" class="empty">Loading…</div>
@@ -939,6 +945,43 @@ async function paneFees() {
       }).join('')}</tbody></table>`;
   }
 
+  /* ---------- claims waiting for a tap ---------- */
+  let claims = [];
+  try {
+    claims = await q(sb.from('payment_claims')
+      .select('id, invoice_id, student_id, amount, reference, note, status, created_at, students(full_name, roll_no)')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false }).limit(50));
+  } catch { claims = []; }
+  const cc = document.getElementById('f-claimcount');
+  if (cc) cc.textContent = String(claims.length);
+  const cbox = document.getElementById('f-claims');
+  if (cbox) {
+    if (!claims.length) cbox.textContent = 'Nothing waiting.';
+    else {
+      cbox.className = 'scroll';
+      cbox.innerHTML = `<table><thead><tr>
+          <th>Roll</th><th>Student</th><th>Amount</th><th>UTR</th><th>Note</th><th>When</th><th></th>
+        </tr></thead><tbody>${claims.map(c => `<tr>
+          <td><b>${esc(c.students?.roll_no || '—')}</b></td>
+          <td>${esc(c.students?.full_name || '—')}</td>
+          <td>${inr(c.amount)}</td>
+          <td style="font-family:ui-monospace,monospace">${esc(c.reference || '—')}</td>
+          <td>${esc(c.note || '—')}</td>
+          <td>${dt(String(c.created_at).slice(0, 10))}</td>
+          <td style="white-space:nowrap">
+            <button class="ghost sm" data-approve="${c.id}">Confirm</button>
+            <button class="ghost sm" data-reject="${c.id}" style="color:var(--bad)">Reject</button>
+          </td></tr>`).join('')}</tbody></table>`;
+      cbox.querySelectorAll('[data-approve]').forEach(b => {
+        b.onclick = () => approveClaim(claims.find(c => c.id === b.dataset.approve));
+      });
+      cbox.querySelectorAll('[data-reject]').forEach(b => {
+        b.onclick = () => rejectClaim(claims.find(c => c.id === b.dataset.reject));
+      });
+    }
+  }
+
   /* ---------- actions ---------- */
   document.querySelectorAll('[data-remind]').forEach(b => {
     b.onclick = () => openReminder(rows.find(r => r.id === b.dataset.remind), upi, upiName);
@@ -976,8 +1019,9 @@ async function recordPayment(invoiceId, dueAmount, method, reference) {
 }
 
 /* ---------- UPI sheet for one invoice ---------- */
-function openUpi(inv, upi, upiName) {
+function openUpi(inv, upi, upiName, mode) {
   if (!inv) return;
+  const studentMode = mode === 'student';
   if (!upi) {
     return openModal('<h3>UPI not set</h3><p class="muted">An admin has to add the institute UPI ID in the Fees tab first.</p>' +
       '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button></div>');
@@ -993,12 +1037,81 @@ function openUpi(inv, upi, upiName) {
     '<button class="ghost sm" id="u-copy">Copy UPI ID</button>' +
     '<a class="ghost sm" href="' + link + '" style="text-decoration:none;padding:6px 11px;border:1px solid var(--line);border-radius:8px">Open UPI app</a></div>' +
     '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button>' +
-    '<button id="u-paid">I have received the payment</button></div>');
+    '<button id="u-paid">' + (studentMode ? 'I have paid' : 'I have received the payment') + '</button></div>');
   document.getElementById('u-copy').onclick = () => { navigator.clipboard?.writeText(upi); toast('Copied', 'ok'); };
   document.getElementById('u-paid').onclick = () => {
+    if (studentMode) return claimPayment(inv, upi);
     closeModal();
     recordPayment(inv.id, Number(inv.amount_due), 'upi', 'UPI · ' + upi);
   };
+}
+
+/* the parent/student side: record the claim, wait for one tap from staff */
+function claimPayment(inv, upi) {
+  const ref = prompt('UPI reference / UTR number from your payment app\n(it is on the success screen, 12 digits):', '');
+  if (ref === null) return;
+  if (!ref.trim()) return toast('Enter the UTR so the office can match your payment', 'err');
+  openModal('<h3>Confirm your payment</h3>' +
+    '<p class="muted" style="margin-top:-6px">' + inr(inv.amount_due) + ' · ' + esc(upi || '') + '</p>' +
+    '<label>UPI reference (UTR)</label><input id="c-ref" value="' + esc(ref.trim()) + '">' +
+    '<div style="margin-top:10px"><label>Note (optional)</label><input id="c-note" placeholder="Paid from father\'s phone"></div>' +
+    '<p class="hint" style="margin-top:10px">The office confirms it against the bank statement. Your invoice is marked paid the moment they confirm.</p>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button id="c-send">Send for confirmation</button></div>');
+  document.getElementById('c-send').onclick = async () => {
+    const reference = document.getElementById('c-ref').value.trim();
+    if (!reference) return toast('UTR is required', 'err');
+    try {
+      await q(sb.from('payment_claims').insert({
+        invoice_id: inv.id,
+        student_id: inv.student_id,
+        amount: Number(inv.amount_due),
+        reference,
+        note: document.getElementById('c-note').value.trim() || null,
+        claimed_by: session.user.id,
+        status: 'pending',
+      }));
+      closeModal();
+      toast('Sent — the office will confirm it', 'ok');
+    } catch (e) { toast(e.message || 'Could not send', 'err'); }
+  };
+}
+
+/* the staff side: one tap confirms the claim and marks the invoice paid */
+async function approveClaim(claim) {
+  if (!claim) return;
+  try {
+    await q(sb.from('payments').insert({
+      invoice_id: claim.invoice_id,
+      amount: Number(claim.amount),
+      paid_on: new Date().toISOString().slice(0, 10),
+      method: 'upi',
+      reference: 'UTR ' + (claim.reference || ''),
+      recorded_by: session.user.id,
+    }));
+    const pays = await q(sb.from('payments').select('amount').eq('invoice_id', claim.invoice_id));
+    const paid = pays.reduce((a, p) => a + Number(p.amount), 0);
+    const inv = await q(sb.from('fee_invoices').select('amount_due').eq('id', claim.invoice_id));
+    const due = Number((inv && inv[0] && inv[0].amount_due) || claim.amount);
+    await q(sb.from('fee_invoices').update({ status: paid >= due ? 'paid' : 'partial' }).eq('id', claim.invoice_id));
+    await q(sb.from('payment_claims').update({
+      status: 'approved', reviewed_by: session.user.id, reviewed_at: new Date().toISOString(),
+    }).eq('id', claim.id));
+    toast('Payment confirmed · invoice marked ' + (paid >= due ? 'paid' : 'partial'), 'ok');
+    paneFees();
+  } catch (e) { toast(e.message || 'Could not confirm', 'err'); }
+}
+
+async function rejectClaim(claim) {
+  if (!claim) return;
+  if (!confirm('Reject this payment claim? The student is told it did not match.')) return;
+  try {
+    await q(sb.from('payment_claims').update({
+      status: 'rejected', reviewed_by: session.user.id, reviewed_at: new Date().toISOString(),
+    }).eq('id', claim.id));
+    toast('Claim rejected', 'ok');
+    paneFees();
+  } catch (e) { toast(e.message || 'Could not reject', 'err'); }
 }
 
 /* ---------- reminder message ---------- */
@@ -1511,7 +1624,7 @@ async function paneMyFees() {
   try {
     [rows, summary] = await Promise.all([
       q(sb.from('fee_invoices')
-        .select('period_start, period_end, amount_due, due_date, status, students(full_name)')
+        .select('id, student_id, period_start, period_end, amount_due, due_date, status, students(full_name)')
         .order('due_date', { ascending: false })),
       q(sb.from('student_fee_summary').select('student_id, total_due, total_paid, balance')),
     ]);
@@ -1539,7 +1652,7 @@ async function paneMyFees() {
       <td>${dt(r.period_start)} → ${dt(r.period_end)}</td><td>${dt(r.due_date)}</td>
       <td>${esc(r.students?.full_name || '—')}</td><td>${inr(r.amount_due)}</td>
       <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
-      <td>${r.status !== 'paid' ? `<button class="ghost sm" data-mypay="${r.id}" data-due="${r.amount_due}" data-dueon="${r.due_date}">Pay by UPI</button>` : ''}</td>
+      <td>${r.status !== 'paid' ? `<button class="ghost sm" data-mypay="${r.id}" data-due="${r.amount_due}" data-dueon="${r.due_date}" data-stu="${r.student_id || ''}">Pay by UPI</button>` : ''}</td>
     </tr>`).join('')}</tbody></table></div>
     <h3 style="margin-top:18px">My payments</h3>
     <div id="y-tx" class="empty">Loading…</div>`;
@@ -1551,8 +1664,8 @@ async function paneMyFees() {
 
   list.querySelectorAll('[data-mypay]').forEach(b => {
     b.onclick = () => openUpi(
-      { id: b.dataset.mypay, amount_due: Number(b.dataset.due), due_date: b.dataset.dueon, students: {} },
-      upi, upiName
+      { id: b.dataset.mypay, student_id: b.dataset.stu, amount_due: Number(b.dataset.due), due_date: b.dataset.dueon, students: {} },
+      upi, upiName, 'student'
     );
   });
 
