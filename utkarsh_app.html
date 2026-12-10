@@ -302,6 +302,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const BUILD = 'app v4.1 · 2026-12-09 18:35 IST';
 
 const app   = document.getElementById('app');
+document.documentElement.lang = localStorage.getItem('uk_lang') || 'en';
 document.getElementById('stamp').textContent = BUILD;
 
 /* theme: light by default, remembered per browser */
@@ -354,6 +355,7 @@ async function boot() {
   if (!session) return renderLogin();
   await loadProfile();
   renderShell();
+  watchLang();
 }
 
 async function loadProfile() {
@@ -521,7 +523,8 @@ function renderShell() {
         </p>
       </div>
       <div style="display:flex; gap:8px">
-        <button class="ghost sm" id="theme">Dark</button>
+        <button class="ghost sm" id="lang">${lang === 'hi' ? 'English' : 'हिंदी'}</button>
+        <button class="ghost sm" id="theme">${currentTheme() === 'dark' ? 'Light' : 'Dark'}</button>
         <button class="ghost sm" id="out">Sign out</button>
       </div>
     </div>
@@ -533,6 +536,7 @@ function renderShell() {
         <p class="muted">Your account has the role <b>${esc(profile.role)}</b>. Ask an administrator
         to give you the <b>staff</b> role, or to link your account to a student.</p></div>`}`;
 
+  document.getElementById('lang').onclick = toggleLang;
   document.getElementById('theme').onclick = toggleTheme;
   applyTheme();
 
@@ -547,6 +551,7 @@ function renderShell() {
     renderShell();
   });
   requestAnimationFrame(() => moveTabPill(true));
+  translateDom(app);
   if (!window.__pillResize) {
     window.__pillResize = true;
     window.addEventListener('resize', () => moveTabPill(true));
@@ -563,6 +568,188 @@ function renderShell() {
   })[view]();
 }
 
+
+/* ================= language ================= */
+
+let lang = localStorage.getItem('uk_lang') || 'en';
+
+const HI = {
+  'Batches': 'बैच', 'Students': 'छात्र', 'Attendance': 'उपस्थिति', 'Fees': 'फीस', 'Tests': 'टेस्ट',
+  'Notices': 'सूचना', 'Messages': 'संदेश', 'Approvals': 'स्वीकृति', 'Assistant': 'सहायक',
+  'My attendance': 'मेरी उपस्थिति', 'My marks': 'मेरे अंक', 'My fees': 'मेरी फीस',
+  'Dark': 'डार्क', 'Light': 'लाइट', 'Sign out': 'साइन आउट', 'Hindi': 'हिंदी', 'English': 'अंग्रेज़ी',
+  'Add a batch': 'बैच जोड़ें', 'Add a student': 'छात्र जोड़ें', 'Add student': 'छात्र जोड़ें',
+  'Add batch': 'बैच जोड़ें', 'Batches': 'बैच', 'Name': 'नाम', 'Subject': 'विषय', 'Faculty': 'शिक्षक',
+  'Schedule': 'समय', 'Start date': 'शुरू तिथि', 'Monthly fee (₹)': 'मासिक फीस (₹)', 'Fee (₹)': 'फीस (₹)',
+  'Full name': 'पूरा नाम', 'Class': 'कक्षा', 'Board': 'बोर्ड', 'Medium': 'माध्यम',
+  "Father's name": 'पिता का नाम', "Mother's name": 'माता का नाम', 'Phone (parent)': 'फोन (अभिभावक)',
+  'Email (parent)': 'ईमेल (अभिभावक)', 'School': 'स्कूल', 'Address': 'पता', 'Phone': 'फोन',
+  'Roll': 'रोल', 'Login': 'लॉगिन', 'Father': 'पिता', 'View': 'देखें', 'Edit': 'बदलें', 'Delete': 'हटाएँ',
+  'Remove': 'हटाएँ', 'Save': 'सेव', 'Cancel': 'रद्द', 'Close': 'बंद करें', 'Copy': 'कॉपी',
+  'Confirm': 'पुष्टि', 'Reject': 'अस्वीकार', 'Send reminder': 'रिमाइंडर भेजें', 'Remind': 'रिमाइंड',
+  'Students': 'छात्र', 'Student': 'छात्र', 'Link login': 'लॉगिन जोड़ें', 'Enroll': 'दाखिला',
+  'Create an invoice': 'इनवॉइस बनाएँ', 'Create invoice': 'इनवॉइस बनाएँ', 'Invoices': 'इनवॉइस',
+  'Period start': 'अवधि शुरू', 'Period end': 'अवधि अंत', 'Amount due (₹)': 'बकाया राशि (₹)',
+  'Due date': 'देय तिथि', 'Amount': 'राशि', 'Status': 'स्थिति', 'Period': 'अवधि', 'Due': 'देय',
+  'Record payment': 'भुगतान दर्ज करें', 'Pay by UPI': 'UPI से भुगतान', 'UPI / QR': 'UPI / QR',
+  'Payments received': 'प्राप्त भुगतान', 'Payments to confirm': 'पुष्टि करने योग्य भुगतान',
+  'Reminders to send': 'भेजने योग्य रिमाइंडर', 'Extra fee': 'अतिरिक्त फीस',
+  'Add extra fee': 'अतिरिक्त फीस जोड़ें', 'What for': 'किस लिए', 'Date': 'तारीख', 'Method': 'तरीका',
+  'Reference': 'संदर्भ', 'For': 'किस लिए', 'Note': 'टिप्पणी', 'UTR': 'UTR', 'When': 'कब',
+  'UPI for fee collection': 'फीस के लिए UPI', 'Payee name': 'प्राप्तकर्ता नाम',
+  'Remind before (days)': 'कितने दिन पहले रिमाइंड', 'Search by roll no, name, phone or father…': 'रोल नंबर, नाम, फोन या पिता से खोजें…',
+  'No students yet.': 'अभी कोई छात्र नहीं।', 'No batches yet.': 'अभी कोई बैच नहीं।',
+  'No invoices yet.': 'अभी कोई इनवॉइस नहीं।', 'No payments recorded yet.': 'अभी कोई भुगतान दर्ज नहीं।',
+  'No extra fees yet.': 'अभी कोई अतिरिक्त फीस नहीं।', 'Nothing waiting.': 'कुछ बाकी नहीं।',
+  'Send in app': 'ऐप में भेजें', 'WhatsApp': 'व्हाट्सएप', 'Email': 'ईमेल', 'SMS': 'एसएमएस',
+  'Fee reminder': 'फीस रिमाइंडर', 'Message': 'संदेश', 'Free / waived': 'मुफ़्त / माफ़',
+  'Put it on': 'कहाँ जोड़ें', 'latest unpaid invoice': 'नवीनतम बकाया इनवॉइस', 'keep it separate': 'अलग रखें',
+  'paid': 'चुकता', 'unpaid': 'बाकी', 'partial': 'आंशिक', 'pending': 'प्रतीक्षित',
+  'active': 'सक्रिय', 'inactive': 'निष्क्रिय', 'linked': 'जुड़ा', 'no login': 'लॉगिन नहीं',
+  'due today': 'आज देय', 'days overdue': 'दिन विलंब', 'in': 'में', 'days': 'दिन',
+  'Send selected': 'चुने हुए भेजें', 'Send to all': 'सभी को भेजें',
+  'Enroll a student in a batch': 'छात्र को बैच में दाखिल करें',
+  'The roll number is created by the system (next:': 'रोल नंबर सिस्टम बनाता है (अगला:',
+  "Only an admin can change a student's personal details afterwards.": 'छात्र की निजी जानकारी बाद में केवल एडमिन बदल सकता है।',
+  'To give a student their own login, they must first create an account on this page, then press': 'छात्र को लॉगिन देने के लिए उसे पहले इस पेज पर अकाउंट बनाना होगा, फिर दबाएँ',
+  'To give a student their own login, they create an account on this page, then press': 'छात्र को लॉगिन देने के लिए वह इस पेज पर अकाउंट बनाए, फिर दबाएँ',
+  'and enter their email.': 'और उसका ईमेल डालें।',
+  'A student can be in more than one batch — the same student can attend Maths in the morning and Science in the evening.': 'एक छात्र एक से अधिक बैच में हो सकता है — सुबह गणित और शाम को विज्ञान।',
+  'Students see a QR built from this UPI ID, with the amount already filled in.': 'छात्र इस UPI आईडी से बना QR देखते हैं, राशि पहले से भरी होती है।',
+  'One-off charges on top of the monthly fee — test series, books, tour, exam form. They can be added to the student\'s latest unpaid invoice or kept separate.': 'मासिक फीस के अलावा एक बार की फीस — टेस्ट सीरीज़, किताबें, टूर, परीक्षा फॉर्म। इसे नवीनतम बकाया इनवॉइस में जोड़ें या अलग रखें।',
+  'Every payment with the student, invoice period and reference.': 'हर भुगतान के साथ छात्र, अवधि और संदर्भ।',
+  'A parent has entered a UPI reference. Confirm it against your bank statement — the invoice is marked paid in one tap.': 'अभिभावक ने UPI संदर्भ भरा है। बैंक स्टेटमेंट से मिलाकर पुष्टि करें — एक टैप में इनवॉइस चुकता हो जाएगा।',
+  'Unpaid invoices due in the next': 'अगले दिनों में देय बकाया इनवॉइस',
+  'days, or already overdue.': 'दिन, या पहले से विलंबित।',
+  'Students in this batch': 'इस बैच के छात्र',
+  'No students in this batch yet.': 'इस बैच में अभी कोई छात्र नहीं।',
+  'Extra fee': 'अतिरिक्त फीस', 'Free / waived — no fee for this student': 'मुफ़्त / माफ़ — इस छात्र की कोई फीस नहीं',
+  'latest unpaid invoice': 'नवीनतम बकाया इनवॉइस', 'keep it separate': 'अलग रखें'
+};
+
+function t(str) {
+  if (lang !== 'hi') return str;
+  return HI[str] || str;
+}
+
+function translateDom(root) {
+  if (lang !== 'hi') return;
+  const scope = root || document.body;
+  const norm = {};
+  Object.keys(HI).forEach((k) => { norm[k.replace(/\s+/g, ' ').trim()] = HI[k]; });
+  const longKeys = Object.keys(norm).filter((k) => k.length > 15);
+
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((n) => {
+    const raw = String(n.nodeValue || '');
+    const key = raw.replace(/\s+/g, ' ').trim();
+    if (!key) return;
+    /* keep the spaces around inline elements, otherwise words run together */
+    const lead = /^\s/.test(raw) ? ' ' : '';
+    const trail = /\s$/.test(raw) ? ' ' : '';
+    if (norm[key]) { n.nodeValue = lead + norm[key] + trail; return; }
+    if (key.length > 15) {
+      const hit = longKeys.find((k) => key.indexOf(k) === 0 || key.indexOf(k) >= 0);
+      if (hit) n.nodeValue = lead + key.replace(hit, norm[hit]) + trail;
+    }
+  });
+  scope.querySelectorAll('[placeholder]').forEach((el) => {
+    const k = String(el.placeholder || '').replace(/\s+/g, ' ').trim();
+    if (norm[k]) el.placeholder = norm[k];
+  });
+  scope.querySelectorAll('option').forEach((el) => {
+    const k = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (norm[k]) el.textContent = norm[k];
+  });
+}
+
+function toggleLang() {
+  lang = lang === 'hi' ? 'en' : 'hi';
+  localStorage.setItem('uk_lang', lang);
+  document.documentElement.lang = lang;
+  renderShell();
+}
+
+/* watch every pane render and translate it once */
+function watchLang() {
+  if (window.__langObserver) return;
+  const target = document.getElementById('app');
+  let timer = null;
+  const obs = new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      initSmartDates(target);
+      if (lang === 'hi') translateDom(target);
+    }, 30);
+  });
+  obs.observe(target, { childList: true, subtree: true });
+  window.__langObserver = obs;
+}
+
+/* ================= smart dates: 7 → 07, 9 → 09, 25 → 2025 ================= */
+function smartDateFormat(raw) {
+  const d = String(raw || '').replace(/[^0-9]/g, '').slice(0, 8);
+  let out = d.slice(0, 2);
+  if (d.length > 2) out += '/' + d.slice(2, 4);
+  if (d.length > 4) out += '/' + d.slice(4, 8);
+  return out;
+}
+
+function smartDateISO(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return '';
+  const now = new Date();
+  let dd, mm, yy;
+  const parts = txt.split('/').map((x) => x.replace(/[^0-9]/g, ''));
+
+  if (parts.length === 1) {
+    /* typed without slashes: a single digit is the day, "79" means day 7 month 9 */
+    const d = parts[0];
+    if (d.length <= 1) dd = Number(d);
+    else if (d.length === 2) {
+      if (Number(d) > 31) { dd = Number(d[0]); mm = Number(d[1]); }
+      else dd = Number(d);
+    } else if (d.length === 3) { dd = Number(d[0]); mm = Number(d.slice(1)); }
+    else if (d.length === 4) { dd = Number(d.slice(0, 2)); mm = Number(d.slice(2)); }
+    else if (d.length <= 6) { dd = Number(d.slice(0, 2)); mm = Number(d.slice(2, 4)); yy = Number(d.slice(4)); }
+    else { dd = Number(d.slice(0, 2)); mm = Number(d.slice(2, 4)); yy = Number(d.slice(4, 8)); }
+  } else {
+    dd = Number(parts[0] || 1);
+    mm = Number(parts[1] || 0);
+    yy = Number(parts[2] || 0);
+  }
+
+  if (!dd || dd < 1 || dd > 31) dd = 1;
+  if (!mm || mm < 1 || mm > 12) mm = now.getMonth() + 1;
+  if (!yy) yy = now.getFullYear();
+  if (yy < 100) yy += 2000;
+  return yy + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+}
+
+function smartDatePad(el) {
+  if (!el || !el.value.trim()) return;
+  const iso = smartDateISO(el.value);
+  if (!iso) return;
+  const [y, m, d] = iso.split('-');
+  el.value = d + '/' + m + '/' + y;
+}
+
+function initSmartDates(scope) {
+  (scope || document).querySelectorAll('input[data-smart-date]').forEach((el) => {
+    if (el.__smart) return;
+    el.__smart = true;
+    el.addEventListener('input', () => {
+      const pos = el.selectionStart;
+      const before = el.value.length;
+      el.value = smartDateFormat(el.value);
+      const after = el.value.length;
+      try { el.setSelectionRange(pos + (after - before), pos + (after - before)); } catch (e) {}
+    });
+    el.addEventListener('blur', () => smartDatePad(el));
+  });
+}
 
 /* ================= fees, UPI and reminders ================= */
 
@@ -612,6 +799,8 @@ function openModal(html) {
   back.innerHTML = '<div class="modal">' + html + '</div>';
   back.addEventListener('click', e => { if (e.target === back) closeModal(); });
   document.body.appendChild(back);
+  initSmartDates(back);
+  if (lang === 'hi') translateDom(back);
   return back;
 }
 
@@ -649,7 +838,7 @@ async function paneBatches() {
     </div>
     <div class="row" style="margin-top:10px">
       <div><label>Schedule</label><input id="b-sch" placeholder="Mon/Wed/Fri 7:00 AM"></div>
-      <div><label>Start date</label><input id="b-start" type="date"></div>
+      <div><label>Start date</label><input id="b-start" data-smart-date placeholder="dd/mm/yyyy" inputmode="numeric"></div>
       <div><label>Monthly fee (₹)</label><input id="b-fee" type="number" min="0" step="0.01" placeholder="2500"></div>
     </div>
     <div style="margin-top:12px"><button id="b-add" style="width:auto">Add batch</button></div>
@@ -668,7 +857,7 @@ async function paneBatches() {
         subject: document.getElementById('b-sub').value.trim() || null,
         faculty: document.getElementById('b-fac').value.trim() || null,
         schedule: document.getElementById('b-sch').value.trim() || null,
-        start_date: document.getElementById('b-start').value || null,
+        start_date: smartDateISO(document.getElementById('b-start').value) || null,
         fee_amount: Number(document.getElementById('b-fee').value || 0),
       }));
       toast('Batch added', 'ok');
@@ -739,9 +928,40 @@ function editBatch(b) {
     '<div class="row" style="margin-top:10px"><div><label>Faculty</label><input id="mb-fac" value="' + esc(b.faculty || '') + '"></div>' +
     '<div><label>Monthly fee (₹)</label><input id="mb-fee" type="number" value="' + (b.fee_amount || 0) + '"></div></div>' +
     '<div class="row" style="margin-top:10px"><div><label>Schedule</label><input id="mb-sch" value="' + esc(b.schedule || '') + '"></div>' +
-    '<div><label>Start date</label><input id="mb-start" type="date" value="' + esc(b.start_date || '') + '"></div></div>' +
+    '<div><label>Start date</label><input id="mb-start" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy" value="' + esc(b.start_date ? b.start_date.split('-').reverse().join('/') : '') + '"></div></div>' +
+    '<h3 style="margin-top:16px;font-size:14px">Students in this batch</h3>' +
+    '<div id="mb-stu" class="empty">Loading…</div>' +
     '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
     '<button id="mb-save">Save</button></div>');
+
+  (async () => {
+    const box = document.getElementById('mb-stu');
+    if (!box) return;
+    let enr = [];
+    try {
+      enr = await q(sb.from('enrollments')
+        .select('id, student_id, students(roll_no, full_name)')
+        .eq('batch_id', b.id));
+    } catch { enr = []; }
+    if (!enr.length) { box.textContent = 'No students in this batch yet.'; return; }
+    box.className = 'scroll';
+    box.innerHTML = '<table><thead><tr><th>Roll</th><th>Name</th><th></th></tr></thead><tbody>' +
+      enr.map((e) => '<tr><td><b>' + esc(e.students?.roll_no || '—') + '</b></td>' +
+        '<td>' + esc(e.students?.full_name || '—') + '</td>' +
+        '<td><button class="ghost sm" data-unenroll="' + e.id + '" data-name="' + esc(e.students?.full_name || '') + '">Remove</button></td></tr>').join('') +
+      '</tbody></table>';
+    box.querySelectorAll('[data-unenroll]').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!confirm('Remove ' + btn.dataset.name + ' from this batch?')) return;
+        try {
+          await q(sb.from('enrollments').delete().eq('id', btn.dataset.unenroll));
+          btn.closest('tr').remove();
+          toast('Removed from this batch', 'ok');
+        } catch (e) { toast(e.message || 'Could not remove', 'err'); }
+      };
+    });
+  })();
+
   document.getElementById('mb-save').onclick = async () => {
     try {
       await q(sb.from('batches').update({
@@ -749,7 +969,7 @@ function editBatch(b) {
         subject: document.getElementById('mb-sub').value.trim() || null,
         faculty: document.getElementById('mb-fac').value.trim() || null,
         schedule: document.getElementById('mb-sch').value.trim() || null,
-        start_date: document.getElementById('mb-start').value || null,
+        start_date: smartDateISO(document.getElementById('mb-start').value) || null,
         fee_amount: Number(document.getElementById('mb-fee').value || 0),
       }).eq('id', b.id));
       closeModal();
@@ -857,8 +1077,9 @@ async function paneStudents() {
   if (!cache.students.length) { list.textContent = 'No students yet.'; return; }
   list.className = 'scroll';
   list.innerHTML = `<table><thead><tr>
-      <th>Roll</th><th>Name</th><th>Class</th><th>Father</th><th>Phone</th><th>Login</th><th></th>
-    </tr></thead><tbody>${cache.students.map(s => `<tr data-k="${esc([s.roll_no, s.full_name, s.phone, s.father_name, s.school_class].filter(Boolean).join(' ').toLowerCase())}">
+      <th>#</th><th>Roll</th><th>Name</th><th>Class</th><th>Father</th><th>Phone</th><th>Login</th><th></th>
+    </tr></thead><tbody>${cache.students.map((s, i) => `<tr data-k="${esc([s.roll_no, s.full_name, s.phone, s.father_name, s.school_class].filter(Boolean).join(' ').toLowerCase())}">
+      <td class="num sn">${i + 1}</td>
       <td><b>${esc(s.roll_no || '—')}</b></td>
       <td>${esc(s.full_name)}${s.is_active === false ? ' <span class="pill bad">inactive</span>' : ''}</td>
       <td>${esc(s.school_class || '—')}${s.board ? ' · ' + esc(s.board) : ''}</td>
@@ -876,14 +1097,28 @@ async function paneStudents() {
   /* instant search — filters as you type, no button */
   const search = document.getElementById('s-search');
   if (search) {
+    const tbody = list.querySelector('tbody');
     const rowsAll = Array.from(list.querySelectorAll('tbody tr'));
     search.oninput = () => {
-      const q = search.value.trim().toLowerCase();
+      const raw = search.value.trim();
+      const q = raw.toLowerCase();
+      const numeric = /^[0-9]+$/.test(q);
       let shown = 0;
+      /* first character typed already re-sorts: digits by roll number, letters by name */
+      const sorted = rowsAll.slice().sort((a, b) => {
+        if (!raw) return Number(a.children[1].textContent) - Number(b.children[1].textContent);
+        if (numeric) return Number(a.children[1].textContent) - Number(b.children[1].textContent);
+        return a.children[2].textContent.trim().localeCompare(b.children[2].textContent.trim());
+      });
+      sorted.forEach(tr => tbody.appendChild(tr));
       rowsAll.forEach(tr => {
         const hit = !q || (tr.dataset.k || '').indexOf(q) >= 0;
         tr.style.display = hit ? '' : 'none';
         if (hit) shown++;
+      });
+      Array.from(tbody.querySelectorAll('tr')).forEach((tr, i) => {
+        const sn = tr.querySelector('.sn');
+        if (sn) sn.textContent = i + 1;
       });
       let none = list.querySelector('.no-hits');
       if (!shown) {
@@ -1105,13 +1340,18 @@ async function paneFees() {
   <div class="card"><h2>Create an invoice</h2>
     <div class="row">
       <div><label>Student</label><select id="f-stu"></select></div>
-      <div><label>Period start</label><input id="f-ps" type="date"></div>
-      <div><label>Period end</label><input id="f-pe" type="date"></div>
+      <div><label>Period start</label><input id="f-ps" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy"></div>
+      <div><label>Period end</label><input id="f-pe" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy"></div>
     </div>
     <div class="row" style="margin-top:10px">
       <div><label>Amount due (₹)</label><input id="f-amt" type="number" min="0" step="0.01" placeholder="2500"></div>
-      <div><label>Due date</label><input id="f-due" type="date"></div>
+      <div><label>Due date</label><input id="f-due" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy"></div>
     </div>
+    <p class="hint" style="margin:8px 0 0">Type dates fast: <b>7</b> → 07, <b>9</b> → 09, <b>25</b> → 2025,
+    <b>26</b> → 2026. Example: 7 9 25 → 07/09/2025.</p>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;text-transform:none;font-size:13px">
+      <input type="checkbox" id="f-free" style="width:auto"> Free / waived — no fee for this student
+    </label>
     <div style="margin-top:12px"><button id="f-add" style="width:auto">Create invoice</button></div>
   </div>
 
@@ -1250,16 +1490,20 @@ async function paneFees() {
 
   document.getElementById('f-add').onclick = async () => {
     const student_id = document.getElementById('f-stu').value;
-    const ps = document.getElementById('f-ps').value, pe = document.getElementById('f-pe').value;
-    const due = document.getElementById('f-due').value;
-    const amt = Number(document.getElementById('f-amt').value || 0);
+    const ps = smartDateISO(document.getElementById('f-ps').value);
+    const pe = smartDateISO(document.getElementById('f-pe').value);
+    const due = smartDateISO(document.getElementById('f-due').value);
+    const free = document.getElementById('f-free').checked;
+    const amt = free ? 0 : Number(document.getElementById('f-amt').value || 0);
     if (!student_id || !ps || !pe || !due) return toast('Fill student, period and due date', 'err');
-    if (amt <= 0) return toast('Amount must be more than zero', 'err');
+    if (!free && amt <= 0) return toast('Amount must be more than zero, or tick Free', 'err');
     try {
       await q(sb.from('fee_invoices').insert({
         student_id, period_start: ps, period_end: pe, amount_due: amt, due_date: due,
+        status: free ? 'paid' : 'unpaid',
+        note: free ? 'Free / waived' : null,
       }));
-      toast('Invoice created', 'ok');
+      toast(free ? 'Free month recorded' : 'Invoice created', 'ok');
       paneFees();
     } catch {}
   };
@@ -1524,52 +1768,97 @@ async function openReminder(inv, upi, upiName) {
   openModal('<h3>Fee reminder</h3>' +
     '<p class="muted" style="margin-top:-6px">' + esc(student.full_name || '') +
     (phone ? ' · ' + esc(phone) : ' · no phone saved') + '</p>' +
-    '<label>Message</label><textarea id="r-body" rows="8" style="width:100%">' + esc(body) + '</textarea>' +
+    '<label>Message</label><textarea id="r-body" rows="7" style="width:100%">' + esc(body) + '</textarea>' +
+    '<div style="margin-top:12px">' +
+    '<label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px">' +
+    '<input type="checkbox" id="ch-all" checked style="width:auto"><b>All of these</b></label>' +
+    '<div class="chip-row" style="gap:16px;margin-top:8px">' +
+    '<label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" class="ch-one" id="ch-wa" checked style="width:auto"> WhatsApp</label>' +
+    '<label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" class="ch-one" id="ch-sms" checked style="width:auto"> SMS</label>' +
+    '<label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" class="ch-one" id="ch-email" checked style="width:auto"> Email</label>' +
+    '<label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" class="ch-one" id="ch-app" checked style="width:auto"> Send in app</label>' +
+    '</div></div>' +
     '<div class="foot">' +
     '<button class="ghost" onclick="closeModal()">Cancel</button>' +
     '<button class="ghost" id="r-copy">Copy</button>' +
-    '<button class="ghost" id="r-inapp">Send in app</button>' +
-    '<button class="ghost" id="r-sms">SMS</button>' +
-    '<button class="ghost" id="r-email">Email</button>' +
-    '<button id="r-wa">WhatsApp</button></div>');
+    '<button id="r-send">Send selected</button></div>');
+
+  const allBox = document.getElementById('ch-all');
+  const oneBoxes = Array.from(document.querySelectorAll('.ch-one'));
+  allBox.onchange = () => oneBoxes.forEach((c) => { c.checked = allBox.checked; });
+  oneBoxes.forEach((c) => { c.onchange = () => { allBox.checked = oneBoxes.every((x) => x.checked); }; });
   const text = () => document.getElementById('r-body').value;
   document.getElementById('r-copy').onclick = () => { navigator.clipboard?.writeText(text()); toast('Message copied', 'ok'); };
-  document.getElementById('r-wa').onclick = async () => {
-    const url = waLink(phone, text());
-    if (!url) return toast('No phone number saved for this student', 'err');
-    await logReminder(inv, 'whatsapp', text());
-    window.open(url, '_blank');
-    toast('WhatsApp opened — press send there', 'ok');
-    closeModal();
-  };
-  document.getElementById('r-sms').onclick = async () => {
-    const num = String(phone || '').replace(/\D/g, '');
-    if (!num) return toast('No phone number saved for this student', 'err');
-    const to = num.length === 10 ? '91' + num : num;
-    await logReminder(inv, 'sms', text());
-    window.location.href = 'sms:+' + to + '?body=' + encodeURIComponent(text());
-    closeModal();
-    toast('SMS app opened — press send there', 'ok');
-  };
-  document.getElementById('r-email').onclick = async () => {
-    const email = student.email || '';
-    if (!email) return toast('No email saved for this student — add it in Students', 'err');
-    await logReminder(inv, 'email', text());
-    window.location.href = 'mailto:' + encodeURIComponent(email) +
-      '?subject=' + encodeURIComponent('Fee reminder') +
-      '&body=' + encodeURIComponent(text());
-    closeModal();
-    toast('Email app opened — press send there', 'ok');
+  document.getElementById('r-send').onclick = async () => {
+    const picks = [];
+    if (document.getElementById('ch-wa').checked) picks.push({
+      label: 'WhatsApp',
+      run: async () => {
+        const url = waLink(phone, text());
+        if (!url) { toast('No phone number saved', 'err'); return; }
+        await logReminder(inv, 'whatsapp', text());
+        window.open(url, '_blank');
+      }
+    });
+    if (document.getElementById('ch-sms').checked) picks.push({
+      label: 'SMS',
+      run: async () => {
+        const num = String(phone || '').replace(/\D/g, '');
+        if (!num) { toast('No phone number saved', 'err'); return; }
+        const to = num.length === 10 ? '91' + num : num;
+        await logReminder(inv, 'sms', text());
+        window.location.href = 'sms:+' + to + '?body=' + encodeURIComponent(text());
+      }
+    });
+    if (document.getElementById('ch-email').checked) picks.push({
+      label: 'Email',
+      run: async () => {
+        const email = student.email || '';
+        if (!email) { toast('No email saved for this student', 'err'); return; }
+        await logReminder(inv, 'email', text());
+        window.location.href = 'mailto:' + encodeURIComponent(email) +
+          '?subject=' + encodeURIComponent('Fee reminder') +
+          '&body=' + encodeURIComponent(text());
+      }
+    });
+    if (document.getElementById('ch-app').checked) picks.push({
+      label: 'In app',
+      run: async () => { await logReminder(inv, 'in_app', text()); }
+    });
+    if (!picks.length) return toast('Tick at least one channel', 'err');
+    startChannelQueue(inv, picks, text);
   };
 
-  document.getElementById('r-inapp').onclick = async () => {
-    const ok = await logReminder(inv, 'in_app', text());
-    if (ok) {
-      toast('Message sent to the student login', 'ok');
+}
+
+/* opens one channel at a time — a browser cannot fire three apps at once */
+function startChannelQueue(inv, steps, textFn) {
+  let i = 0;
+  const step = () => {
+    if (i >= steps.length) {
       closeModal();
+      toast('Sent on ' + steps.length + ' channel' + (steps.length > 1 ? 's' : ''), 'ok');
       paneFees();
+      return;
     }
+    const ch = steps[i];
+    openModal('<h3>Sending ' + (i + 1) + ' of ' + steps.length + '</h3>' +
+      '<p class="muted" style="margin-top:-6px">Channel: <b>' + esc(ch.label) + '</b></p>' +
+      '<div class="msg-preview">' + esc(textFn()) + '</div>' +
+      '<div class="foot"><button class="ghost" id="q-stop">Stop</button>' +
+      '<button class="ghost" id="q-skip">Skip</button>' +
+      '<button id="q-open">Open ' + esc(ch.label) + '</button></div>');
+    document.getElementById('q-stop').onclick = () => { closeModal(); paneFees(); };
+    document.getElementById('q-skip').onclick = () => { i += 1; step(); };
+    document.getElementById('q-open').onclick = async () => {
+      const btn = document.getElementById('q-open');
+      btn.disabled = true;
+      try { await ch.run(); } catch (e) { toast(e.message || 'Could not open', 'err'); }
+      i += 1;
+      step();
+    };
   };
+  step();
 }
 
 async function logReminder(inv, channel, body) {
