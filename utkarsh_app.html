@@ -838,11 +838,17 @@ function initSmartDates(scope) {
 /* the office can store a Hindi spelling once; we never guess a spelling */
 function nm(o) {
   if (!o) return '';
-  return (lang === 'hi' && o.full_name_hi) ? o.full_name_hi : (o.full_name || '');
+  /* Hindi chosen -> Hindi spelling, English chosen -> English spelling.
+     Each falls back to the other so a name is never blank. */
+  return lang === 'hi'
+    ? (o.full_name_hi || o.full_name || '')
+    : (o.full_name || o.full_name_hi || '');
 }
 function nmFather(o) {
   if (!o) return '';
-  return (lang === 'hi' && o.father_name_hi) ? o.father_name_hi : (o.father_name || '');
+  return lang === 'hi'
+    ? (o.father_name_hi || o.father_name || '')
+    : (o.father_name || o.father_name_hi || '');
 }
 function initials(str) {
   return String(str || '').toLowerCase().split(/\s+/).filter(Boolean).map(w => w[0]).join('');
@@ -876,19 +882,41 @@ function makePicker(hostId, students, onPick, placeholder) {
       ? hits.map(st => '<div class="pk-item" data-id="' + st.id + '"><b>' + esc(st.roll_no || '') + '</b> ' + esc(nm(st)) + '</div>').join('')
       : '<div class="pk-item muted">No student matches</div>';
     list.querySelectorAll('[data-id]').forEach(el => {
-      el.onclick = () => {
+      /* pointerdown fires before the input loses focus on a touch screen,
+         which is why tapping a row used to do nothing */
+      const choose = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
         hidden.value = el.dataset.id;
         input.value = el.textContent.trim();
         list.hidden = true;
         const st = students.find(x => x.id === el.dataset.id);
         if (onPick && st) onPick(st);
       };
+      el.addEventListener('pointerdown', choose);
+      el.addEventListener('mousedown', choose);
     });
   };
 
   input.addEventListener('focus', render);
   input.addEventListener('input', () => { hidden.value = ''; render(); });
-  input.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 160));
+  input.addEventListener('blur', () => {
+    setTimeout(() => {
+      /* typing a name and tabbing away picks the only match automatically */
+      if (!hidden.value) {
+        const q = input.value.trim().toLowerCase();
+        const hits = students.filter(st =>
+          String(st.roll_no || '').toLowerCase().indexOf(q) >= 0 ||
+          nm(st).toLowerCase().indexOf(q) >= 0 ||
+          initials(nm(st)).indexOf(q) === 0);
+        if (hits.length === 1) {
+          hidden.value = hits[0].id;
+          input.value = (hits[0].roll_no || '') + ' ' + nm(hits[0]);
+        }
+      }
+      list.hidden = true;
+    }, 220);
+  });
   host.__getValue = () => hidden.value;
   host.__setOptions = () => {};
 }
@@ -954,7 +982,7 @@ function feeMessage(student, amount, dueDate, upi) {
   const inst = (appSettings && appSettings.institute) || {};
   const name = inst.name || 'UTKARSH Coaching Institute';
   const lines = [
-    'Namaste ' + (student.full_name || '') + ',',
+    'Namaste ' + (nm(student) || '') + ',',
     '',
     'This is a fee reminder from ' + name + '.',
     'Pending amount: ' + inr(amount),
@@ -981,7 +1009,7 @@ async function paneBatches() {
     <div class="row" style="margin-top:10px">
       <div><label>Schedule</label><input id="b-sch" placeholder="Mon/Wed/Fri 7:00 AM"></div>
       <div><label>Start date</label><input id="b-start" data-smart-date placeholder="dd/mm/yyyy" inputmode="numeric"></div>
-      <div><label>Monthly fee (₹)</label><input id="b-fee" type="number" min="0" step="0.01" placeholder="2500"></div>
+      <div><label>Monthly fee (₹)</label><input id="b-fee" type="number" min="0" step="1" placeholder="2500"></div>
     </div>
     <div style="margin-top:12px"><button id="b-add" style="width:auto">Add batch</button></div>
   </div>
@@ -1068,7 +1096,7 @@ function editBatch(b) {
     '<div class="row"><div><label>Name</label><input id="mb-name" value="' + esc(b.name || '') + '"></div>' +
     '<div><label>Subject</label><input id="mb-sub" value="' + esc(b.subject || '') + '"></div></div>' +
     '<div class="row" style="margin-top:10px"><div><label>Faculty</label><input id="mb-fac" value="' + esc(b.faculty || '') + '"></div>' +
-    '<div><label>Monthly fee (₹)</label><input id="mb-fee" type="number" value="' + (b.fee_amount || 0) + '"></div></div>' +
+    '<div><label>Monthly fee (₹)</label><input id="mb-fee" type="number" step="1" value="' + (b.fee_amount || 0) + '"></div></div>' +
     '<div class="row" style="margin-top:10px"><div><label>Schedule</label><input id="mb-sch" value="' + esc(b.schedule || '') + '"></div>' +
     '<div><label>Start date</label><input id="mb-start" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy" value="' + esc(b.start_date ? b.start_date.split('-').reverse().join('/') : '') + '"></div></div>' +
     '<h3 style="margin-top:16px;font-size:14px">Students in this batch</h3>' +
@@ -1089,8 +1117,8 @@ function editBatch(b) {
     box.className = 'scroll';
     box.innerHTML = '<table><thead><tr><th>Roll</th><th>Name</th><th></th></tr></thead><tbody>' +
       enr.map((e) => '<tr><td><b>' + esc(e.students?.roll_no || '—') + '</b></td>' +
-        '<td>' + esc(e.students?.full_name || '—') + '</td>' +
-        '<td><button class="ghost sm" data-unenroll="' + e.id + '" data-name="' + esc(e.students?.full_name || '') + '">Remove</button></td></tr>').join('') +
+        '<td>' + esc(nm(e.students) || '—') + '</td>' +
+        '<td><button class="ghost sm" data-unenroll="' + e.id + '" data-name="' + esc(nm(e.students) || '') + '">Remove</button></td></tr>').join('') +
       '</tbody></table>';
     box.querySelectorAll('[data-unenroll]').forEach((btn) => {
       btn.onclick = async () => {
@@ -1232,7 +1260,7 @@ async function paneStudents() {
   list.className = 'scroll';
   list.innerHTML = `<table><thead><tr>
       <th>#</th><th>Roll</th><th>Name</th><th>Class</th><th>Father</th><th>Phone</th><th>Login</th><th></th>
-    </tr></thead><tbody>${cache.students.map((s, i) => `<tr data-k="${esc([s.roll_no, s.full_name, s.phone, s.father_name, s.school_class].filter(Boolean).join(' ').toLowerCase())}">
+    </tr></thead><tbody>${cache.students.map((s, i) => `<tr data-k="${esc([s.roll_no, s.full_name, s.full_name_hi, s.phone, s.father_name, s.father_name_hi, s.school_class].filter(Boolean).join(' ').toLowerCase())}">
       <td class="num sn">${i + 1}</td>
       <td><b>${esc(s.roll_no || '—')}</b></td>
       <td>${esc(nm(s))}${s.is_active === false ? ' <span class="pill bad">inactive</span>' : ''}</td>
@@ -1314,7 +1342,7 @@ async function paneStudents() {
   list.querySelectorAll('[data-del]').forEach(b => {
     b.onclick = async () => {
       const st = byId(b.dataset.del);
-      if (!confirm('Delete ' + st.full_name + ' (' + (st.roll_no || '') + ')?\n\nThis also removes their attendance, fees and test marks. It cannot be undone.')) return;
+      if (!confirm('Delete ' + nm(st) + ' (' + (st.roll_no || '') + ')?\n\nThis also removes their attendance, fees and test marks. It cannot be undone.')) return;
       try {
         await q(sb.from('students').delete().eq('id', st.id));
         toast('Student deleted', 'ok');
@@ -1338,17 +1366,20 @@ function showStudent(st) {
     ['Address', st.address],
     ['Login', st.user_id ? 'linked' : 'not linked'],
   ].filter(r => r[1]);
-  openModal('<h3>' + esc(st.full_name) + '</h3>' +
+  openModal('<h3>' + esc(nm(st)) + '</h3>' +
     '<table style="width:100%;font-size:13.5px">' + rows.map(r =>
       '<tr><td style="color:var(--muted);padding:4px 8px 4px 0;white-space:nowrap">' + esc(r[0]) +
       '</td><td style="padding:4px 0">' + esc(r[1]) + '</td></tr>').join('') + '</table>' +
-    '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button></div>');
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button>' +
+    (isAdmin() ? '<button id="v-edit">Edit details</button>' : '') + '</div>');
+  const ve = document.getElementById('v-edit');
+  if (ve) ve.onclick = () => { closeModal(); setTimeout(() => editStudent(st), 60); };
 }
 
 function editStudent(st) {
   if (!st) return;
   if (!isAdmin()) return toast('Only an admin can change student details', 'err');
-  openModal('<h3>Edit ' + esc(st.full_name) + '</h3>' +
+  openModal('<h3>Edit ' + esc(nm(st)) + '</h3>' +
     '<div class="row"><div><label>Full name</label><input id="m-name" value="' + esc(st.full_name || '') + '"></div>' +
     '<div><label>Roll no</label><input id="m-roll" value="' + esc(st.roll_no || '') + '"></div></div>' +
     '<div class="row" style="margin-top:10px"><div><label>Class</label><input id="m-class" value="' + esc(st.school_class || '') + '"></div>' +
@@ -1424,7 +1455,7 @@ async function paneAttendance() {
       const marked = Object.fromEntries(existing.map(r => [r.student_id, r.status]));
       roster = enr.map(e => ({
         student_id: e.student_id,
-        name: e.students?.full_name || '(unnamed)',
+        name: nm(e.students) || '(unnamed)',
         status: marked[e.student_id] || 'present',
       }));
     } catch { return; }
@@ -1476,7 +1507,28 @@ async function paneAttendance() {
 async function paneFees() {
   const pane = document.getElementById('pane');
   const admin = isAdmin();
-  await loadSettings();
+
+  /* every read starts at once instead of one after another — this is what made
+     recording a payment feel slow */
+  const pSettings = loadSettings();
+  const pStudents = q(sb.from('students')
+    .select('id, roll_no, full_name, full_name_hi, user_id, phone, email, father_name, father_name_hi, mother_name')
+    .order('roll_no')).catch(() => []);
+  const pRows = q(sb.from('fee_invoices')
+    .select('id, student_id, period_start, period_end, amount_due, due_date, status, note, reminder_sent_at, reminder_count, students(full_name, full_name_hi, roll_no)')
+    .order('due_date', { ascending: false }).limit(100)).catch(() => []);
+  const pExtras = q(sb.from('fee_extras')
+    .select('id, student_id, label, amount, note, created_at, students(full_name, full_name_hi, roll_no)')
+    .order('created_at', { ascending: false }).limit(60)).catch(() => []);
+  const pClaims = q(sb.from('payment_claims')
+    .select('id, invoice_id, student_id, amount, reference, note, status, created_at, students(full_name, full_name_hi, roll_no)')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false }).limit(50)).catch(() => []);
+  const pTx = q(sb.from('payments')
+    .select('id, invoice_id, amount, paid_on, method, reference, fee_invoices(period_start, period_end, students(full_name, full_name_hi, roll_no))')
+    .order('paid_on', { ascending: false }).limit(60)).catch(() => []);
+
+  await pSettings;
   const inst = (appSettings && appSettings.institute) || {};
   const upi = inst.upi_id || '';
   const upiName = inst.upi_name || inst.name || 'UTKARSH Coaching Institute';
@@ -1506,7 +1558,7 @@ async function paneFees() {
         <button type="button" class="cal-btn" data-cal="f-pe" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
     </div>
     <div class="row" style="margin-top:10px">
-      <div><label>Amount due (₹)</label><input id="f-amt" type="number" min="0" step="0.01" placeholder="2500"></div>
+      <div><label>Amount due (₹)</label><input id="f-amt" type="number" min="0" step="1" placeholder="2500"></div>
       <div><label>Due date</label>
         <div class="date-row"><input id="f-due" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
         <button type="button" class="cal-btn" data-cal="f-due" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
@@ -1524,7 +1576,7 @@ async function paneFees() {
     <div class="row">
       <div><label>Student</label><div id="x-stu-wrap"></div><select id="x-stu" hidden></select></div>
       <div><label>What for</label><input id="x-label" placeholder="Test series"></div>
-      <div><label>Amount (₹)</label><input id="x-amt" type="number" min="0" step="0.01" placeholder="500"></div>
+      <div><label>Amount (₹)</label><input id="x-amt" type="number" min="0" step="1" placeholder="500"></div>
       <div><label>Put it on</label><select id="x-add">
         <option value="yes">latest unpaid invoice</option>
         <option value="no">keep it separate</option>
@@ -1575,9 +1627,7 @@ async function paneFees() {
   };
 
   try {
-    cache.students = await q(sb.from('students')
-      .select('id, roll_no, full_name, user_id, phone, email, father_name, mother_name')
-      .order('roll_no'));
+    cache.students = await pStudents;
   } catch { return; }
   const studentOptions = cache.students
     .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(nm(s))}</option>`).join('')
@@ -1619,12 +1669,7 @@ async function paneFees() {
     } catch (e) { toast(e.message || 'Could not add the extra fee', 'err'); }
   };
 
-  let extras = [];
-  try {
-    extras = await q(sb.from('fee_extras')
-      .select('id, student_id, label, amount, note, created_at, students(full_name, roll_no)')
-      .order('created_at', { ascending: false }).limit(60));
-  } catch { extras = []; }
+  const extras = await pExtras;
   const xbox = document.getElementById('x-list');
   if (xbox) {
     if (!extras.length) xbox.textContent = 'No extra fees yet.';
@@ -1686,12 +1731,7 @@ async function paneFees() {
     } catch {}
   };
 
-  let rows;
-  try {
-    rows = await q(sb.from('fee_invoices')
-      .select('id, student_id, period_start, period_end, amount_due, due_date, status, note, reminder_sent_at, reminder_count, students(full_name, full_name_hi, roll_no)')
-      .order('due_date', { ascending: false }).limit(100));
-  } catch { return; }
+  const rows = await pRows;
 
   const byId = id => cache.students.find(x => x.id === id);
 
@@ -1714,7 +1754,7 @@ async function paneFees() {
         const when = diff < 0 ? Math.abs(diff) + ' days overdue' : diff === 0 ? 'due today' : 'in ' + diff + ' days';
         return `<tr>
           <td><b>${esc(r.students?.roll_no || '—')}</b></td>
-          <td>${esc(r.students?.full_name || '—')}</td>
+          <td>${esc(nm(r.students) || '—')}</td>
           <td>${inr(r.amount_due)}</td>
           <td>${dt(r.due_date)} <span class="pill ${diff < 0 ? 'bad' : 'warn'}">${when}</span></td>
           <td>${r.reminder_sent_at ? dt(r.reminder_sent_at.slice(0, 10)) + ' · ' + (r.reminder_count || 1) : '—'}</td>
@@ -1746,36 +1786,29 @@ async function paneFees() {
   }
 
   /* ---------- transactions ---------- */
-  let tx = [];
-  try {
-    tx = await q(sb.from('payments')
-      .select('id, amount, paid_on, method, reference, fee_invoices(period_start, period_end, students(full_name, roll_no))')
-      .order('paid_on', { ascending: false }).limit(60));
-  } catch { tx = []; }
+  const tx = await pTx;
   const txBox = document.getElementById('f-tx');
   if (!tx.length) txBox.textContent = 'No payments recorded yet.';
   else {
     txBox.className = 'scroll';
     txBox.innerHTML = `<table><thead><tr>
-        <th>Date</th><th>Roll</th><th>Student</th><th>Amount</th><th>Method</th><th>Reference</th>
+        <th>Date</th><th>Roll</th><th>Student</th><th>Amount</th><th>Method</th><th>Reference</th><th></th>
       </tr></thead><tbody>${tx.map(p => {
         const inv = p.fee_invoices || {};
         const st = inv.students || {};
         return `<tr>
           <td>${dt(p.paid_on)}</td><td><b>${esc(st.roll_no || '—')}</b></td>
-          <td>${esc(st.full_name || '—')}</td><td>${inr(p.amount)}</td>
-          <td>${esc(p.method || '—')}</td><td>${esc(p.reference || '—')}</td></tr>`;
+          <td>${esc(nm(st) || '—')}</td><td>${inr(p.amount)}</td>
+          <td>${esc(p.method || '—')}</td><td>${esc(p.reference || '—')}</td>
+          <td><button class="ghost sm" data-pdel="${p.id}" data-inv="${p.invoice_id || ''}" style="color:var(--bad)">Remove</button></td></tr>`;
       }).join('')}</tbody></table>`;
+    txBox.querySelectorAll('[data-pdel]').forEach(b => {
+      b.onclick = () => removePayment(b.dataset.pdel, b.dataset.inv);
+    });
   }
 
   /* ---------- claims waiting for a tap ---------- */
-  let claims = [];
-  try {
-    claims = await q(sb.from('payment_claims')
-      .select('id, invoice_id, student_id, amount, reference, note, status, created_at, students(full_name, roll_no)')
-      .eq('status', 'pending')
-      .order('created_at', { ascending: false }).limit(50));
-  } catch { claims = []; }
+  const claims = await pClaims;
   const cc = document.getElementById('f-claimcount');
   if (cc) cc.textContent = String(claims.length);
   const cbox = document.getElementById('f-claims');
@@ -1820,6 +1853,29 @@ async function paneFees() {
   });
 }
 
+/* ---------- remove a payment and fix the invoice status ---------- */
+async function removePayment(paymentId, invoiceId) {
+  if (!paymentId) return;
+  if (!confirm('Remove this payment? The invoice status is recalculated from the payments that remain.')) return;
+  try {
+    await q(sb.from('payments').delete().eq('id', paymentId));
+    if (invoiceId) {
+      const [pays, inv] = await Promise.all([
+        q(sb.from('payments').select('amount').eq('invoice_id', invoiceId)),
+        q(sb.from('fee_invoices').select('amount_due').eq('id', invoiceId)),
+      ]);
+      const paid = (pays || []).reduce((a, p) => a + Number(p.amount || 0), 0);
+      const due = Number((inv && inv[0] && inv[0].amount_due) || 0);
+      const status = due > 0 && paid >= due ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
+      await q(sb.from('fee_invoices').update({ status }).eq('id', invoiceId));
+      toast('Payment removed · invoice is now ' + status, 'ok');
+    } else {
+      toast('Payment removed', 'ok');
+    }
+    paneFees();
+  } catch (e) { toast(e.message || 'Could not remove the payment', 'err'); }
+}
+
 /* ---------- edit an invoice ---------- */
 function editInvoice(inv) {
   if (!inv) return;
@@ -1831,7 +1887,7 @@ function editInvoice(inv) {
       '<div><label>Period end</label><div class="date-row"><input id="ei-pe" data-smart-date inputmode="numeric" value="' + isoToText(inv.period_end) + '"><button type="button" class="cal-btn" data-cal="ei-pe"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>' +
     '</div>' +
     '<div class="row" style="margin-top:10px">' +
-      '<div><label>Amount due (₹)</label><input id="ei-amt" type="number" min="0" step="0.01" value="' + Number(inv.amount_due || 0) + '"></div>' +
+      '<div><label>Amount due (₹)</label><input id="ei-amt" type="number" min="0" step="1" value="' + Number(inv.amount_due || 0) + '"></div>' +
       '<div><label>Due date</label><div class="date-row"><input id="ei-due" data-smart-date inputmode="numeric" value="' + isoToText(inv.due_date) + '"><button type="button" class="cal-btn" data-cal="ei-due"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>' +
     '</div>' +
     '<div class="row" style="margin-top:10px">' +
@@ -1868,17 +1924,19 @@ async function recordPayment(invoiceId, dueAmount, method, reference) {
   if (!amount || amount <= 0) return;
   const m = method || prompt('Method — upi, cash, bank, card:', 'upi') || 'upi';
   try {
-    await q(sb.from('payments').insert({
-      invoice_id: invoiceId,
-      amount,
-      paid_on: new Date().toISOString().slice(0, 10),
-      method: m,
-      reference: reference || null,
-      recorded_by: session.user.id,
-    }));
-    const pays = await q(sb.from('payments').select('amount').eq('invoice_id', invoiceId));
-    const paid = pays.reduce((a, p) => a + Number(p.amount), 0);
-    const status = paid >= dueAmount ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
+    const [, pays] = await Promise.all([
+      q(sb.from('payments').insert({
+        invoice_id: invoiceId,
+        amount,
+        paid_on: new Date().toISOString().slice(0, 10),
+        method: m,
+        reference: reference || null,
+        recorded_by: session.user.id,
+      })),
+      q(sb.from('payments').select('amount').eq('invoice_id', invoiceId)),
+    ]);
+    const paid = (pays || []).reduce((a, p) => a + Number(p.amount || 0), 0) + amount;
+    const status = paid >= Number(dueAmount) ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
     await q(sb.from('fee_invoices').update({ status }).eq('id', invoiceId));
     toast(`Payment recorded · ${inr(paid)} of ${inr(dueAmount)}`, 'ok');
     closeModal();
