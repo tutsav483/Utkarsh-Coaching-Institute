@@ -677,6 +677,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 <div class="toast" id="toast" hidden></div>
 
+<script src="institute-ai-config.js"></script>
 <script>
 /* Institute logo, embedded as a data URI so it works offline and inside
    printed documents. Replace this string to change the logo. */
@@ -742,6 +743,10 @@ window.INSTITUTE_INFO = {
 
   const BUILD = 'v1.4 · 11 Dec 2026';
   const LOGO = window.INSTITUTE_LOGO || '';
+
+  /* institute-ai-config.js — one small file that describes the institute.
+     If it is missing the app falls back to the built-in copy. */
+  const AICFG = (typeof window !== 'undefined' && window.INSTITUTE_AI_CONFIG) || null;
   const LS_KEY = 'institute_assistant_v1';
   const INFO_VERSION_KEY = 'institute_assistant_info_version';
 
@@ -937,6 +942,16 @@ window.INSTITUTE_INFO = {
     /* institute-info.js on the server wins, so editing that one small file updates
        every visitor. Bump "version" in it to push the change to browsers that
        already saved an older copy. */
+    /* provider, model and key can come from the config file */
+    if (AICFG && AICFG.provider && !saved) {
+      const pr = AICFG.provider;
+      if (pr.mode) cfg.provider = pr.mode;
+      if (pr.model) cfg.model = pr.model;
+      if (pr.key) cfg.apiKey = pr.key;
+      if (pr.proxyUrl) cfg.proxyUrl = pr.proxyUrl;
+      if (pr.language) cfg.lang = pr.language;
+    }
+
     const INFO = window.INSTITUTE_INFO;
     if (INFO && typeof INFO === 'object') {
       const v = String(INFO.version == null ? '1' : INFO.version);
@@ -1125,13 +1140,50 @@ window.INSTITUTE_INFO = {
   }
 
   /* ------------------------------------------------------------ demo answers */
+  function configChunks() {
+    if (!AICFG) return [];
+    const out = [];
+    const I = AICFG.institute || {};
+    const line = (label, parts) => {
+      const body = parts.filter(Boolean).join('. ');
+      if (body) out.push(label + ': ' + body);
+    };
+
+    line('Institute', [I.name, I.tagline, I.board ? 'Board ' + I.board : '', I.medium ? 'Medium ' + I.medium : '', I.about]);
+    (AICFG.courses || []).forEach((c) => line('Course', [c.name, c.classes, c.subjects, c.boards, c.medium, c.details]));
+    (AICFG.fees || []).forEach((f) => line('Fees', [f.classes, f.amount, f.period, f.note]));
+    (AICFG.faculty || []).forEach((p) => line('Faculty', [p.name, p.subject, p.classes, p.note]));
+    (AICFG.timings || []).forEach((t) => line('Timings', [t]));
+    (AICFG.facilities || []).forEach((t) => line('Facility', [t]));
+    (AICFG.admissions || []).forEach((t) => line('Admission', [t]));
+    (AICFG.results || []).forEach((t) => line('Result', [t]));
+    (AICFG.contact || []).forEach((t) => line('Contact', [t]));
+    (AICFG.sources || []).forEach((t) => out.push(String(t)));
+    (AICFG.faq || []).forEach((f) => {
+      if (!f || !f.a) return;
+      const qs = Array.isArray(f.q) ? f.q.join(' / ') : (f.q || '');
+      out.push('Q: ' + qs + ' A: ' + f.a);
+    });
+    return out;
+  }
+
   function kbChunks() {
     const extra = (state.cfg.sources || '').split(/\n+/).filter((l) => l.trim());
-    return (state.cfg.institute.kb || '')
-      .split(/\n+/)
+    const fromConfig = configChunks();
+    const baked = AICFG ? [] : (state.cfg.institute.kb || '').split(/\n+/);
+    const all = fromConfig
+      .concat(baked)
       .concat(extra)
       .map((s) => s.trim())
       .filter((s) => s.length > 3);
+    all.__configCount = fromConfig.filter((s) => String(s).trim().length > 3).length;
+    return all;
+  }
+
+  /* an FAQ line is stored as "Q: … A: …" — show only the answer */
+  function cleanAnswer(text) {
+    const m = /^Q:\s*[\s\S]*?\sA:\s*([\s\S]*)$/.exec(String(text));
+    return m ? m[1].trim() : text;
   }
   const STOP = new Set((
     'a an the of to in on at for from with without about into over under by as is are was were be been being am ' +
@@ -1147,7 +1199,7 @@ window.INSTITUTE_INFO = {
 
   function words(s) {
     return String(s).toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/g, ' ').split(/\s+/)
-      .filter((w) => w.length > 2 && !STOP.has(w));
+      .filter((w) => (w.length > 2 || /^\d+$/.test(w)) && !STOP.has(w));
   }
 
   /* how well one query word matches one set of words: 1 = exact, lower = looser */
@@ -1196,6 +1248,24 @@ window.INSTITUTE_INFO = {
       /* a fact that names the topic in its label ("Fees:", "Timings:") beats one
          that only mentions the word in passing */
       score += labelHits * 0.35;
+      /* the config file is the office's own wording, so it wins a close call */
+      if (i < (chunks.__configCount || 0)) score *= 1.25;
+
+      /* a hand-written question/answer pair is matched on its question text */
+      const raw = String(c);
+      if (/^Q:/.test(raw)) {
+        const split = raw.indexOf(' A: ');
+        const qPart = split > 0 ? raw.slice(2, split) : raw.slice(2);
+        const qWords = new Set(words(qPart));
+        let qScore = 0;
+        qw.forEach((w) => {
+          const m = wordMatch(w, qWords);
+          if (m) qScore += idf(w) * m;
+        });
+        /* an FAQ is judged only on how its question reads — a word buried in
+           someone else's answer must not win the match */
+        score = qScore + 0.45;
+      }
       return { c: c, score: score };
     }).sort((a, b) => b.score - a.score);
 
@@ -1203,8 +1273,8 @@ window.INSTITUTE_INFO = {
     if (!best || best.score <= 0) return null;
     if (best.score / target < 0.45) return null;
 
-    const picked = [best.c];
-    if (scored[1] && scored[1].score >= best.score * 0.9) picked.push(scored[1].c);
+    const picked = [cleanAnswer(best.c)];
+    if (scored[1] && scored[1].score >= best.score * 0.9) picked.push(cleanAnswer(scored[1].c));
     return picked.join('\n\n');
   }
 
@@ -1257,9 +1327,16 @@ window.INSTITUTE_INFO = {
   }
 
   const GREET = {
-    en: 'Namaste. I am the assistant for {name}. Ask me about courses, fees, admissions, timings or facilities.',
-    hi: 'नमस्ते। मैं {name} का सहायक हूँ। कोर्स, फीस, प्रवेश, समय या सुविधाओं के बारे में पूछें।'
+    en: (AICFG && AICFG.assistant && AICFG.assistant.greeting && AICFG.assistant.greeting.en) ||
+      'Namaste. I am the assistant for {name}. Ask me about courses, fees, admissions, timings or facilities.',
+    hi: (AICFG && AICFG.assistant && AICFG.assistant.greeting && AICFG.assistant.greeting.hi) ||
+      'नमस्ते। मैं {name} का सहायक हूँ। कोर्स, फीस, प्रवेश, समय या सुविधाओं के बारे में पूछें।'
   };
+
+  function fallbackText() {
+    const f = (AICFG && AICFG.assistant && AICFG.assistant.fallback) || {};
+    return state.cfg.lang === 'hi' ? (f.hi || '') : (f.en || '');
+  }
 
   /* --------------------------------------------------------------- chat view */
   function renderChat(full) {
@@ -1316,9 +1393,10 @@ window.INSTITUTE_INFO = {
 
   function renderSuggestions() {
     const hi = state.cfg.lang === 'hi';
-    const list = hi
+    const fromCfg = AICFG && AICFG.assistant && AICFG.assistant.suggestions;
+    const list = (fromCfg && (hi ? fromCfg.hi : fromCfg.en)) || (hi
       ? ['फीस कितनी है?', 'प्रवेश कब खुलते हैं?', 'कौन से कोर्स हैं?', 'कक्षा के समय क्या हैं?']
-      : ['What are the fees?', 'When do admissions open?', 'Which courses do you offer?', 'What are the class timings?'];
+      : ['What are the fees?', 'When do admissions open?', 'Which courses do you offer?', 'What are the class timings?']);
     $('#suggestions').innerHTML = list.map((s) => '<button class="chip" type="button">' + esc(s) + '</button>').join('');
   }
 
@@ -1360,9 +1438,12 @@ window.INSTITUTE_INFO = {
       else {
         const topics = knownTopics(8);
         const hi = state.cfg.lang === 'hi';
-        const msg = hi
-          ? 'यह जानकारी मेरे पास नहीं है। मैं इनके बारे में बता सकता हूँ: ' + topics.join(', ') + '। बाकी जानकारी के लिए ऑफ़िस से संपर्क करें।'
-          : 'I do not have that yet. I can answer about: ' + topics.join(', ') + '. For anything else, please contact the office.';
+        const custom = fallbackText();
+        const msg = custom
+          ? custom.replace('{topics}', topics.join(', '))
+          : (hi
+            ? 'यह जानकारी मेरे पास नहीं है। मैं इनके बारे में बता सकता हूँ: ' + topics.join(', ') + '। बाकी जानकारी के लिए ऑफ़िस से संपर्क करें।'
+            : 'I do not have that yet. I can answer about: ' + topics.join(', ') + '. For everything else, please contact the office.');
         pushBubble('bot', msg + contactLine(), true, handoffActions(q));
       }
       const intent = detectIntent(q);
@@ -1373,7 +1454,8 @@ window.INSTITUTE_INFO = {
     const sys = [
       'You are the assistant on the website of ' + (state.cfg.institute.name || 'an institute') + '.',
       state.cfg.institute.tagline ? 'Tagline: ' + state.cfg.institute.tagline : '',
-      'Answer only from the institute information below. If something is not there, say you do not have it and suggest contacting the office. Never invent fees, dates or names.',
+      'Answer any question the visitor asks — general knowledge, maths, science, exam tips, how to study — the way a helpful AI assistant would, in the language they used.',
+      'For facts about THIS institute (fees, dates, timings, faculty, results, admissions) use only the information below. If a specific institute fact is missing, say you do not have it and give the office contact. Never invent fees, dates or names.',
       state.cfg.lang === 'hi' ? 'Reply in Hindi (Devanagari), in simple sentences.' : 'Reply in clear English. Use short paragraphs.',
       'Keep replies under 120 words unless the visitor asks for detail.',
       '',

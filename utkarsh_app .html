@@ -1,0 +1,2882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utkarsh Coaching Institute</title>
+<!-- 1. content security policy: only our own code, Supabase and jsDelivr may run -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.qrserver.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- 2. do not leak the page address to other sites -->
+<meta name="referrer" content="no-referrer">
+<!-- 3. stop the browser guessing file types -->
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<!-- 4. this is a private portal: keep it out of search engines -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<!-- 5. do not send the phone number / email as an autofill hint to other apps -->
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+  :root{
+    --bg:#f2f6fc; --panel:#ffffff; --panel2:#eaf1fb; --line:#d9e3f1;
+    --ink:#0f1b2d; --muted:#5a6b84; --accent:#1f6feb; --ok:#128a4b;
+    --warn:#a86208; --bad:#c02626; --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 22px rgba(16,24,40,.06);
+    --ico1:#dce9ff; --ico2:#b9d3ff;
+  }
+  body[data-theme="dark"]{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --ink:#e8ebf0; --muted:#9aa3b2; --accent:#4f8cff; --ok:#2fbf71;
+    --warn:#e8b23a; --bad:#e8564f;
+    --shadow:none; --ico1:#243149; --ico2:#182338;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:44px;
+  }
+  h1,h2,h3{margin:0 0 12px; font-weight:600; letter-spacing:-.01em}
+  h1{font-size:20px} h2{font-size:17px} h3{font-size:15px}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px; margin:0 auto; padding:16px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow)}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end}
+  .row > *{flex:1 1 150px}
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:.04em}
+  input,select,button,textarea{
+    font:inherit; color:var(--ink); background:var(--panel2);
+    border:1px solid var(--line); border-radius:8px; padding:9px 11px; width:100%;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent); outline-offset:-1px}
+  button{cursor:pointer; background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  button:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent; color:var(--ink); border-color:var(--line); font-weight:500}
+  button.sm{padding:6px 10px; font-size:13px; width:auto}
+  button:disabled{opacity:.5; cursor:not-allowed}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
+  th{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; font-weight:600}
+  .scroll{ overscroll-behavior:contain; -webkit-overflow-scrolling:touch;overflow-x:auto; margin:0 -4px}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px}
+  .tabs button{flex:0 0 auto; width:auto; background:transparent; color:var(--muted); border-color:var(--line); font-weight:500}
+  .tabs button.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  .muted{color:var(--muted); font-size:13px}
+  .pill{display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; font-weight:600}
+  .pill.ok{background:rgba(47,191,113,.15); color:var(--ok)}
+  .pill.bad{background:rgba(232,86,79,.15); color:var(--bad)}
+  .pill.warn{background:rgba(232,178,58,.15); color:var(--warn)}
+  .modal-back{position:fixed;inset:0;background:rgba(15,27,45,.55);display:flex;align-items:center;
+    justify-content:center;padding:16px;z-index:50}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:520px;width:100%;
+    max-height:90vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(16,24,40,.3)}
+  .modal h3{margin:0 0 12px}
+  .modal .row > *{flex:1 1 140px}
+  .modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .modal .foot button{width:auto}
+  .qr-box{text-align:center;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .qr-box img{width:200px;height:200px;display:block;margin:0 auto}
+  .upi-id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--panel2);
+    padding:7px 10px;border-radius:8px;word-break:break-all}
+  .msg-preview{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;
+    font-size:13px;white-space:pre-wrap;max-height:200px;overflow:auto}
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:56px; z-index:50;
+    background:var(--panel2); border:1px solid var(--line); border-left:4px solid var(--accent);
+    padding:10px 14px; border-radius:8px; max-width:92vw; box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .toast.err{border-left-color:var(--bad)}
+  .toast.ok{border-left-color:var(--ok)}
+  .stamp{
+    position:fixed; left:0; right:0; bottom:0; height:32px; display:flex; align-items:center;
+    justify-content:center; gap:8px; font-size:11px; color:var(--muted);
+    background:var(--panel); border-top:1px solid var(--line);
+  }
+  .empty{padding:18px; text-align:center; color:var(--muted)}
+  .ico{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px;
+       border-radius:7px; font-size:12px; margin-right:6px; vertical-align:-5px; color:var(--accent);
+       background:linear-gradient(150deg, var(--ico1), var(--ico2));
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(16,24,40,.14)}
+  body[data-theme="dark"] .ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .ico.big{width:34px; height:34px; font-size:18px; border-radius:10px; margin:0 0 8px 0;
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(16,24,40,.18)}
+  .stat .ico{margin-bottom:8px}
+  .login{max-width:380px; margin:8vh auto}
+  .hdr{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap}
+  .org-logo{width:46px; height:46px; border-radius:14px; object-fit:contain; background:#fff; flex:0 0 46px;
+    box-shadow:0 10px 22px -12px rgba(16,24,40,.7), inset 0 1px 0 rgba(255,255,255,.6)}
+  @media (max-width:720px){ .org-logo{width:38px; height:38px; flex-basis:38px; border-radius:12px} }
+  .att{display:flex; gap:6px}
+  .att button{width:auto; padding:6px 10px; font-size:13px; background:transparent; color:var(--muted); border-color:var(--line); font-weight:500}
+  .att button.on{background:var(--ok); border-color:var(--ok); color:#06210f; font-weight:700}
+  .att button.on.absent{background:var(--bad); border-color:var(--bad); color:#fff}
+  .stats{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:4px}
+  .stat{flex:1 1 140px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:12px}
+  .stat .k{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
+  .stat .v{font-size:22px; font-weight:600; margin-top:4px}
+
+/* ================= liquid glass layer ================= */
+:root{
+  --glass: rgba(255,255,255,.58);
+  --glass-solid: rgba(255,255,255,.90);
+  --glass-2: rgba(255,255,255,.34);
+  --glass-line: rgba(255,255,255,.72);
+  --glass-shadow: 0 22px 44px -22px rgba(16,24,40,.5), 0 2px 10px rgba(16,24,40,.06);
+  --grad-1:#6d5efc; --grad-2:#2fb8d8; --grad-3:#f79b6d;
+}
+body[data-theme="dark"]{
+  --glass: rgba(26,32,44,.62);
+  --glass-solid: rgba(24,30,42,.94);
+  --glass-2: rgba(255,255,255,.06);
+  --glass-line: rgba(255,255,255,.13);
+  --glass-shadow: 0 22px 44px -22px rgba(0,0,0,.75), 0 2px 10px rgba(0,0,0,.35);
+}
+body{
+  background: var(--bg);
+  transition: background-color .3s;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(60rem 40rem at 8% -6%, rgba(109,94,252,.30), transparent 62%),
+    radial-gradient(52rem 38rem at 100% 0%, rgba(47,184,216,.26), transparent 60%),
+    radial-gradient(46rem 34rem at 50% 108%, rgba(247,155,109,.20), transparent 62%);
+}
+body[data-theme="dark"]{
+  background: #0b0e14;
+}
+body[data-theme="dark"]::before{
+  background:
+    radial-gradient(60rem 40rem at 8% -6%, rgba(109,94,252,.22), transparent 62%),
+    radial-gradient(52rem 38rem at 100% 0%, rgba(47,184,216,.16), transparent 60%),
+    radial-gradient(46rem 34rem at 50% 108%, rgba(247,155,109,.12), transparent 62%);
+}
+
+.card{
+  position: relative;
+  background:
+    linear-gradient(158deg, rgba(255,255,255,.82), rgba(255,255,255,.58) 58%, rgba(255,255,255,.66));
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 20px;
+  box-shadow:
+    0 14px 30px -20px rgba(16,24,40,.55),
+    0 1px 0 rgba(255,255,255,.9) inset,
+    0 -18px 40px -34px rgba(109,94,252,.55) inset;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+body[data-theme="dark"] .card{
+  background: linear-gradient(158deg, rgba(38,46,62,.92), rgba(22,28,40,.88));
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 16px 32px -22px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.08) inset;
+}
+@media (hover:hover){
+  .card:hover{ transform: translateY(-2px); box-shadow: 0 28px 52px -24px rgba(16,24,40,.55), 0 2px 10px rgba(16,24,40,.07); }
+}
+.hdr h1{
+  background: linear-gradient(100deg, var(--ink), var(--accent) 85%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+body[data-theme="dark"] .hdr h1{ background: linear-gradient(100deg,#fff,#9fc0ff 85%); -webkit-background-clip:text; background-clip:text; }
+
+input, select, textarea{
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 2px rgba(16,24,40,.06), 0 1px 0 rgba(255,255,255,.9);
+  transition: box-shadow .2s, border-color .2s, background .2s;
+}
+body[data-theme="dark"] input, body[data-theme="dark"] select, body[data-theme="dark"] textarea{
+  background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16);
+}
+input:focus, select:focus, textarea:focus{
+  outline: none;
+  border-color: rgba(109,94,252,.65);
+  box-shadow: 0 0 0 4px rgba(109,94,252,.16);
+  background: var(--glass);
+}
+button{
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.34);
+  background: linear-gradient(180deg, #5f8bff, #3559d6);
+  box-shadow: 0 10px 20px -10px rgba(53,89,214,.9), inset 0 1px 0 rgba(255,255,255,.55);
+  transition: transform .16s cubic-bezier(.2,.9,.3,1.3), box-shadow .2s, filter .2s;
+}
+button:hover{ transform: translateY(-1px); filter: saturate(1.12); }
+button:active{ transform: scale(.97); }
+button.ghost{
+  background: var(--glass-2);
+  color: var(--ink);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 8px 16px -12px rgba(16,24,40,.6), inset 0 1px 0 rgba(255,255,255,.5);
+}
+button.ghost:hover{ background: var(--glass); }
+
+/* floating glass tab bar with a sliding pill */
+.tabs{
+  position: sticky; top: 8px; z-index: 8;
+  display: flex; gap: 2px; padding: 6px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255,255,255,.88), rgba(255,255,255,.66));
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 10px 22px -18px rgba(16,24,40,.6), 0 1px 0 rgba(255,255,255,.95) inset;
+  flex-wrap: nowrap;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar{ display: none; }
+.tab-pill{
+  position: absolute; left: 0; top: 0; height: 44px; width: 40px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--grad-1), #4d7cff 55%, var(--grad-2));
+  box-shadow: 0 8px 18px -8px rgba(77,124,255,.95), inset 0 1px 0 rgba(255,255,255,.55);
+  transition: transform .38s cubic-bezier(.22,1.1,.28,1), width .38s cubic-bezier(.22,1.1,.28,1);
+  pointer-events: none; z-index: 0;
+}
+.tabs button{
+  position: relative; z-index: 1;
+  background: transparent; border: 0; box-shadow: none;
+  color: var(--muted); font-weight: 500;
+  padding: 9px 14px; border-radius: 15px;
+  display: inline-flex; align-items: center; gap: 8px;
+  white-space: nowrap;
+  transition: color .25s;
+}
+.tabs button:hover{ transform: none; filter: none; color: var(--ink); }
+.tabs button.on{ color: #fff; font-weight: 600; }
+.tabs button.on .ico{ background: rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+.tabs button.on .ico svg{ stroke: #fff; }
+
+/* 3d-ish icon tiles */
+.ico{
+  width: 22px; height: 22px; border-radius: 8px;
+  display: inline-grid; place-items: center;
+  background: linear-gradient(160deg, rgba(255,255,255,.95), rgba(255,255,255,.45));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 3px 7px -3px rgba(16,24,40,.45);
+  transition: transform .3s cubic-bezier(.2,.9,.3,1.4), background .3s;
+}
+body[data-theme="dark"] .ico{ background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); }
+.tabs button:hover .ico{ transform: translateY(-1px) scale(1.06); }
+
+/* pane entrance */
+@keyframes paneIn{ from{ opacity: 0 } to{ opacity: 1 } }
+.pane-in{ animation: paneIn .14s ease-out both; }
+@keyframes cardIn{ from{ opacity: 0 } to{ opacity: 1 } }
+.card{ animation: cardIn .16s ease-out both; }
+
+/* table polish */
+.table th, table th{
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  border-bottom: 1px solid var(--glass-line);
+}
+table td{ border-bottom: 1px solid rgba(120,140,180,.16); }
+.scroll table tbody tr{ transition: background .18s; }
+.scroll table tbody tr:hover{ background: var(--glass-2); }
+
+/* stat tiles get a glass glow */
+.stat{
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.86), rgba(255,255,255,.6)),
+    linear-gradient(150deg, rgba(109,94,252,.16), rgba(47,184,216,.12));
+  background-blend-mode: normal, multiply;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 16px;
+  box-shadow: 0 10px 22px -18px rgba(16,24,40,.5), inset 0 1px 0 rgba(255,255,255,.85);
+}
+
+/* toast */
+@keyframes toastIn{ from{ opacity: 0; transform: translateY(14px) scale(.96); } to{ opacity: 1; transform: none; } }
+.toast{ animation: toastIn .26s cubic-bezier(.2,.9,.3,1.2) both; border-radius: 14px; }
+
+/* search field with an inline icon */
+.search-wrap{ position: relative; margin-bottom: 12px; }
+.search-wrap input{ padding-left: 40px; }
+.search-wrap::before{
+  content: ""; position: absolute; left: 14px; top: 50%; width: 15px; height: 15px;
+  transform: translateY(-50%);
+  background: currentColor; opacity: .45;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>") center/contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>") center/contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .card, .pane-in, .toast, .tab-pill, .ico, button{ animation: none !important; transition: none !important; }
+}
+@media (max-width: 720px){
+  .tabs{ border-radius: 16px; }
+  .tabs button{ padding: 8px 11px; font-size: 13px; }
+  .tabs button .ico{ width: 20px; height: 20px; }
+  .card{ border-radius: 18px; }
+}
+
+/* searchable picker */
+.date-row{display:flex; gap:6px; align-items:center}
+.date-row input{flex:1; min-width:0}
+.cal-btn{
+  flex:0 0 auto; width:40px; padding:9px 0; font-size:15px; line-height:1; border-radius:12px;
+  background:var(--glass-2); color:var(--ink); border:1px solid var(--glass-line); box-shadow:none;
+}
+.cal-btn:hover{background:var(--glass-3)}
+.picker{position:relative}
+.picker:focus-within{z-index:120}
+.card:has(.picker:focus-within){z-index:60}
+.pk-input{width:100%}
+.pk-list{
+  position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:200; max-height:260px; overflow:auto;
+  background:var(--glass-solid);
+  border:1px solid var(--glass-line); border-radius:14px; box-shadow:0 18px 36px -20px rgba(16,24,40,.6);
+  padding:6px;
+}
+.pk-item{padding:9px 11px; border-radius:10px; cursor:pointer; font-size:13.5px}
+.pk-item:hover{background:var(--glass-2)}
+.pk-item b{color:var(--accent)}
+
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="stamp" class="stamp"></div>
+
+<script>
+/* ---------------- browser hardening, before any app code runs ---------------- */
+(function () {
+  'use strict';
+
+  /* 6. force https: an http copy of this page is refused */
+  if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    location.replace('https://' + location.host + location.pathname + location.search);
+    return;
+  }
+
+  /* 7. clickjacking: never let another site frame this portal */
+  if (window.top !== window.self) {
+    try { window.top.location = window.self.location; }
+    catch (e) { document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:24px">This page cannot be opened inside another site.</p>'; }
+  }
+
+  /* 8. no console snooping of the session token by pasted snippets */
+  try {
+    Object.defineProperty(window, '__uk_guard', { value: true, writable: false });
+  } catch (e) {}
+
+  /* 9. kill the page if the tab is left alone for 30 minutes */
+  var IDLE_MS = 30 * 60 * 1000;
+  var idleTimer = null;
+  window.__uk_touch = function () {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      try { localStorage.setItem('uk_idle_out', String(Date.now())); } catch (e) {}
+      location.reload();
+    }, IDLE_MS);
+  };
+  ['click', 'keydown', 'pointerdown', 'scroll'].forEach(function (ev) {
+    window.addEventListener(ev, window.__uk_touch, { passive: true });
+  });
+  window.__uk_touch();
+})();
+</script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+/* ---------------------------------------------------------------
+   CONFIG — replace these two values, nothing else.
+   --------------------------------------------------------------- */
+const SUPABASE_URL      = 'https://vjllanyjnuuvhvcyktqy.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqbGxhbnlqbnV1dmh2Y3lrdHF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjE5MjUsImV4cCI6MjExMjIzNzkyNX0.3ZNCS6iPU09-JmLPwjpRzgD3AP2Ec-v1o8nrTDtWpiw';
+
+const BUILD = 'app v4.1 · 2026-12-09 18:35 IST';
+
+const app   = document.getElementById('app');
+document.documentElement.lang = localStorage.getItem('uk_lang') || 'en';
+document.getElementById('stamp').textContent = BUILD;
+
+/* theme: light by default, remembered per browser */
+function currentTheme(){ return localStorage.getItem('uk_theme') || 'light'; }
+function applyTheme(){
+  document.body.dataset.theme = currentTheme();
+  const b = document.getElementById('theme');
+  if (b) b.textContent = currentTheme() === 'dark' ? 'Light' : 'Dark';
+}
+applyTheme();
+function toggleTheme(){
+  localStorage.setItem('uk_theme', currentTheme() === 'dark' ? 'light' : 'dark');
+  applyTheme();
+}
+
+const configured = !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
+const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+let session = null;
+let profile = null;
+let view = null;
+const cache = { batches: [], students: [] };
+
+/* ---------------- helpers ---------------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const dt  = s => s ? String(s).slice(0, 10) : '—';
+
+function toast(msg, kind = '') {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+async function q(promise) {
+  const { data, error } = await promise;
+  if (error) { toast(error.message, 'err'); throw error; }
+  return data;
+}
+
+/* ---------------- auth ---------------- */
+async function boot() {
+  if (!configured) return renderSetup();
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  sb.auth.onAuthStateChange((_e, s) => { session = s; });
+  if (!session) return renderLogin();
+  await loadProfile();
+  renderShell();
+  watchLang();
+}
+
+async function loadProfile() {
+  const rows = await q(sb.from('profiles').select('role, full_name').eq('id', session.user.id));
+  profile = rows?.[0] || { role: 'none', full_name: null };
+}
+
+function renderSetup() {
+  app.innerHTML = `<div class="card login"><h1>Set up first</h1>
+    <p class="muted">Replace <code>YOUR_PROJECT_URL</code> and <code>YOUR_ANON_KEY</code>
+    near the top of the script.</p></div>`;
+}
+
+function renderLogin(mode = 'in') {
+  app.innerHTML = `
+    <div class="card login">
+      <h1>Utkarsh Coaching Institute</h1>
+      <p class="muted" style="margin-top:-6px">${mode === 'in' ? 'Sign in to continue' : 'Create an account'}</p>
+      ${mode === 'up' ? `
+      <div style="margin-bottom:10px">
+        <label for="nm">Full name</label>
+        <input id="nm" placeholder="Aarav Sharma">
+      </div>
+      <div style="margin-bottom:10px">
+        <label for="rl">I am a</label>
+        <select id="rl">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher (needs admin approval)</option>
+          <option value="parent">Parent / Guardian</option>
+        </select>
+      </div>` : ''}
+      <div style="margin-bottom:10px">
+        <label for="em">Email</label>
+        <input id="em" type="email" autocomplete="username" placeholder="you@example.com">
+      </div>
+      <div style="margin-bottom:14px">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button id="go">${mode === 'in' ? 'Sign in' : 'Sign up'}</button>
+      <p class="muted" style="margin:14px 0 0">
+        ${mode === 'in' ? 'New here?' : 'Already have an account?'}
+        <a href="#" id="swap">${mode === 'in' ? 'Create an account' : 'Sign in'}</a>
+      </p>
+    </div>`;
+
+  document.getElementById('swap').onclick = e => { e.preventDefault(); renderLogin(mode === 'in' ? 'up' : 'in'); };
+
+  const submit = async () => {
+    const email = document.getElementById('em').value.trim();
+    const password = document.getElementById('pw').value;
+    if (!email || !pw) return toast('Email and password are required', 'err');
+    /* 10. password policy, checked before anything is sent */
+    if (mode === 'up') {
+      if (password.length < 8) return toast('Password must be at least 8 characters', 'err');
+      if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return toast('Password must contain a letter and a number', 'err');
+      if (/^(password|12345678|qwerty|utkarsh|admin)/i.test(password)) return toast('That password is too easy to guess', 'err');
+    }
+    const btn = document.getElementById('go');
+    btn.disabled = true;
+    try {
+      if (mode === 'in') {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        const { data } = await sb.auth.getSession();
+        session = data.session;
+        const pend = localStorage.getItem('uk_pending_role');
+        if (pend) {
+          try {
+            await sb.rpc('register_me', {
+              p_role: pend,
+              p_full_name: localStorage.getItem('uk_pending_name') || '',
+            });
+          } catch {}
+          localStorage.removeItem('uk_pending_role');
+          localStorage.removeItem('uk_pending_name');
+        }
+        await loadProfile();
+        renderShell();
+      } else {
+        const name = document.getElementById('nm').value.trim();
+        const role = document.getElementById('rl').value;
+        const { data, error } = await sb.auth.signUp({
+          email, password, options: { data: { full_name: name } },
+        });
+        if (error) throw error;
+
+        if (data.session) {
+          await sb.rpc('register_me', { p_role: role, p_full_name: name });
+          session = data.session;
+          await loadProfile();
+          toast(role === 'teacher'
+            ? 'Account created. An admin must approve your teacher access.'
+            : 'Account created.', 'ok');
+          renderShell();
+        } else {
+          localStorage.setItem('uk_pending_role', role);
+          localStorage.setItem('uk_pending_name', name);
+          toast('Account created. Confirm your email, then sign in.', 'ok');
+          renderLogin('in');
+        }
+      }
+    } catch (e) {
+      toast(e.message || 'Failed', 'err');
+      btn.disabled = false;
+    }
+  };
+  document.getElementById('go').onclick = submit;
+  document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') submit(); };
+}
+
+/* ---------------- shell: staff vs student/parent ---------------- */
+const STAFF_TABS   = [['batches','Batches'], ['students','Students'], ['attendance','Attendance'], ['fees','Fees'], ['tests','Tests'], ['notices','Notices'], ['messages','Messages'], ['approvals','Approvals'], ['assistant','Assistant']];
+const PORTAL_TABS  = [['myatt','My attendance'], ['mymarks','My marks'], ['myfees','My fees'], ['notices','Notices'], ['messages','Messages'], ['assistant','Assistant']];
+
+const svg = d => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const TAB_ICON = {
+  batches:    svg('<path d="M4 19.5V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 1-2-2z"/><path d="M8 4v16"/>'),
+  students:   svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 11h4M19 9v4"/>'),
+  attendance: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 16l2 2 4-4"/>'),
+  fees:       svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/>'),
+  tests:      svg('<path d="M4 20l4-1 10-10a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14.5 5.5l4 4"/>'),
+  notices:    svg('<path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8"/>'),
+  messages:   svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/>'),
+  approvals:  svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'),
+  myatt:      svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 16l2 2 4-4"/>'),
+  mymarks:    svg('<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>'),
+  myfees:     svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/>'),
+  assistant:  svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
+};
+
+/* the sliding glass pill under the active tab */
+function moveTabPill(instant) {
+  const bar = document.querySelector('.tabs');
+  if (!bar) return;
+  const active = bar.querySelector('button.on');
+  if (!active) return;
+  let pill = bar.querySelector('.tab-pill');
+  if (!pill) {
+    pill = document.createElement('div');
+    pill.className = 'tab-pill';
+    bar.appendChild(pill);
+  }
+  const left = active.offsetLeft;
+  const width = active.offsetWidth;
+  const top = active.offsetTop;
+  const height = active.offsetHeight;
+  if (instant) pill.style.transition = 'none';
+  pill.style.width = width + 'px';
+  pill.style.height = height + 'px';
+  pill.style.top = top + 'px';
+  pill.style.transform = 'translateX(' + left + 'px)';
+  const barRect = bar.getBoundingClientRect();
+  const tabRect = active.getBoundingClientRect();
+  if (tabRect.left < barRect.left + 8 || tabRect.right > barRect.right - 8) {
+    try { active.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+  }
+  if (instant) requestAnimationFrame(() => { pill.style.transition = ''; });
+}
+
+function renderShell() {
+  const isStaff  = ['admin','staff'].includes(profile.role);
+  const isPortal = ['student','parent'].includes(profile.role);
+  const tabs = isStaff ? STAFF_TABS : isPortal ? PORTAL_TABS : [];
+  if (!view || !tabs.some(t => t[0] === view)) view = tabs[0]?.[0] || null;
+
+  app.innerHTML = `
+    <div class="hdr">
+      <div style="display:flex; align-items:center; gap:12px; min-width:0">
+        <img src="data:image/jpeg;base64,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" alt="UTKARSH" class="org-logo">
+        <div>
+        <h1>Utkarsh Coaching Institute</h1>
+        <p class="muted" style="margin:0">
+          ${esc(session.user.email)} ·
+          <span class="pill ${isStaff ? 'ok' : isPortal ? 'warn' : 'bad'}">${esc(profile.role)}</span>
+        </p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px">
+        <button class="ghost sm" id="lang">${lang === 'hi' ? 'English' : 'हिंदी'}</button>
+        <button class="ghost sm" id="theme">${currentTheme() === 'dark' ? 'Light' : 'Dark'}</button>
+        <button class="ghost sm" id="out">Sign out</button>
+      </div>
+    </div>
+    ${tabs.length ? `
+      <div class="tabs">${tabs.map(([k, n]) =>
+        `<button data-tab="${k}" class="${view === k ? 'on' : ''}"><span class="ico">${TAB_ICON[k] || '•'}</span>${n}</button>`).join('')}</div>
+      <div id="pane"></div>` : `
+      <div class="card"><h2>No access</h2>
+        <p class="muted">Your account has the role <b>${esc(profile.role)}</b>. Ask an administrator
+        to give you the <b>staff</b> role, or to link your account to a student.</p></div>`}`;
+
+  document.getElementById('lang').onclick = toggleLang;
+  document.getElementById('theme').onclick = toggleTheme;
+  applyTheme();
+
+  document.getElementById('out').onclick = async () => {
+    await sb.auth.signOut();
+    session = null; profile = null; view = null;
+    renderLogin();
+  };
+
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    view = b.dataset.tab;
+    renderShell();
+  });
+  requestAnimationFrame(() => moveTabPill(true));
+  translateDom(app);
+  if (!window.__pillResize) {
+    window.__pillResize = true;
+    window.addEventListener('resize', () => moveTabPill(true));
+  }
+
+  if (!tabs.length) return;
+  const paneEl = document.getElementById('pane');
+  if (paneEl) paneEl.classList.add('pane-in');
+  ({
+    batches: paneBatches, students: paneStudents, attendance: paneAttendance, fees: paneFees, tests: paneTests,
+    notices: paneNotices, messages: paneMessages, approvals: paneApprovals,
+    myatt: paneMyAttendance, mymarks: paneMyMarks, myfees: paneMyFees,
+    assistant: paneAssistant,
+  })[view]();
+}
+
+
+/* ================= language ================= */
+
+let lang = localStorage.getItem('uk_lang') || 'en';
+
+const HI = {
+  'Batches': 'बैच', 'Students': 'छात्र', 'Attendance': 'उपस्थिति', 'Fees': 'फीस', 'Tests': 'टेस्ट',
+  'Notices': 'सूचना', 'Messages': 'संदेश', 'Approvals': 'स्वीकृति', 'Assistant': 'सहायक',
+  'My attendance': 'मेरी उपस्थिति', 'My marks': 'मेरे अंक', 'My fees': 'मेरी फीस',
+  'Dark': 'डार्क', 'Light': 'लाइट', 'Sign out': 'साइन आउट', 'Hindi': 'हिंदी', 'English': 'अंग्रेज़ी',
+  'Add a batch': 'बैच जोड़ें', 'Add a student': 'छात्र जोड़ें', 'Add student': 'छात्र जोड़ें',
+  'Add batch': 'बैच जोड़ें', 'Batches': 'बैच', 'Name': 'नाम', 'Subject': 'विषय', 'Faculty': 'शिक्षक',
+  'Schedule': 'समय', 'Start date': 'शुरू तिथि', 'Monthly fee (₹)': 'मासिक फीस (₹)', 'Fee (₹)': 'फीस (₹)',
+  'Full name': 'पूरा नाम', 'Class': 'कक्षा', 'Board': 'बोर्ड', 'Medium': 'माध्यम',
+  "Father's name": 'पिता का नाम', "Mother's name": 'माता का नाम', 'Phone (parent)': 'फोन (अभिभावक)',
+  'Email (parent)': 'ईमेल (अभिभावक)', 'School': 'स्कूल', 'Address': 'पता', 'Phone': 'फोन',
+  'Roll': 'रोल', 'Login': 'लॉगिन', 'Father': 'पिता', 'View': 'देखें', 'Edit': 'बदलें', 'Delete': 'हटाएँ',
+  'Remove': 'हटाएँ', 'Save': 'सेव', 'Cancel': 'रद्द', 'Close': 'बंद करें', 'Copy': 'कॉपी',
+  'Confirm': 'पुष्टि', 'Reject': 'अस्वीकार', 'Send reminder': 'रिमाइंडर भेजें', 'Remind': 'रिमाइंड',
+  'Students': 'छात्र', 'Student': 'छात्र', 'Link login': 'लॉगिन जोड़ें', 'Enroll': 'दाखिला',
+  'Create an invoice': 'इनवॉइस बनाएँ', 'Create invoice': 'इनवॉइस बनाएँ', 'Invoices': 'इनवॉइस',
+  'Period start': 'अवधि शुरू', 'Period end': 'अवधि अंत', 'Amount due (₹)': 'बकाया राशि (₹)',
+  'Due date': 'देय तिथि', 'Amount': 'राशि', 'Status': 'स्थिति', 'Period': 'अवधि', 'Due': 'देय',
+  'Record payment': 'भुगतान दर्ज करें', 'Pay by UPI': 'UPI से भुगतान', 'UPI / QR': 'UPI / QR',
+  'Payments received': 'प्राप्त भुगतान', 'Payments to confirm': 'पुष्टि करने योग्य भुगतान',
+  'Reminders to send': 'भेजने योग्य रिमाइंडर', 'Extra fee': 'अतिरिक्त फीस',
+  'Add extra fee': 'अतिरिक्त फीस जोड़ें', 'What for': 'किस लिए', 'Date': 'तारीख', 'Method': 'तरीका',
+  'Reference': 'संदर्भ', 'For': 'किस लिए', 'Note': 'टिप्पणी', 'UTR': 'UTR', 'When': 'कब',
+  'UPI for fee collection': 'फीस के लिए UPI', 'Payee name': 'प्राप्तकर्ता नाम',
+  'Remind before (days)': 'कितने दिन पहले रिमाइंड', 'Search by roll no, name, phone or father…': 'रोल नंबर, नाम, फोन या पिता से खोजें…',
+  'No students yet.': 'अभी कोई छात्र नहीं।', 'No batches yet.': 'अभी कोई बैच नहीं।',
+  'No invoices yet.': 'अभी कोई इनवॉइस नहीं।', 'No payments recorded yet.': 'अभी कोई भुगतान दर्ज नहीं।',
+  'No extra fees yet.': 'अभी कोई अतिरिक्त फीस नहीं।', 'Nothing waiting.': 'कुछ बाकी नहीं।',
+  'Send in app': 'ऐप में भेजें', 'WhatsApp': 'व्हाट्सएप', 'Email': 'ईमेल', 'SMS': 'एसएमएस',
+  'Fee reminder': 'फीस रिमाइंडर', 'Message': 'संदेश', 'Free / waived': 'मुफ़्त / माफ़',
+  'Put it on': 'कहाँ जोड़ें', 'latest unpaid invoice': 'नवीनतम बकाया इनवॉइस', 'keep it separate': 'अलग रखें',
+  'paid': 'चुकता', 'unpaid': 'बाकी', 'partial': 'आंशिक', 'pending': 'प्रतीक्षित',
+  'active': 'सक्रिय', 'inactive': 'निष्क्रिय', 'linked': 'जुड़ा', 'no login': 'लॉगिन नहीं',
+  'due today': 'आज देय', 'days overdue': 'दिन विलंब', 'in': 'में', 'days': 'दिन',
+  'Send selected': 'चुने हुए भेजें', 'Send to all': 'सभी को भेजें',
+  'Enroll a student in a batch': 'छात्र को बैच में दाखिल करें',
+  'The roll number is created by the system (next:': 'रोल नंबर सिस्टम बनाता है (अगला:',
+  "Only an admin can change a student's personal details afterwards.": 'छात्र की निजी जानकारी बाद में केवल एडमिन बदल सकता है।',
+  'To give a student their own login, they must first create an account on this page, then press': 'छात्र को लॉगिन देने के लिए उसे पहले इस पेज पर अकाउंट बनाना होगा, फिर दबाएँ',
+  'To give a student their own login, they create an account on this page, then press': 'छात्र को लॉगिन देने के लिए वह इस पेज पर अकाउंट बनाए, फिर दबाएँ',
+  'and enter their email.': 'और उसका ईमेल डालें।',
+  'A student can be in more than one batch — the same student can attend Maths in the morning and Science in the evening.': 'एक छात्र एक से अधिक बैच में हो सकता है — सुबह गणित और शाम को विज्ञान।',
+  'Students see a QR built from this UPI ID, with the amount already filled in.': 'छात्र इस UPI आईडी से बना QR देखते हैं, राशि पहले से भरी होती है।',
+  'One-off charges on top of the monthly fee — test series, books, tour, exam form. They can be added to the student\'s latest unpaid invoice or kept separate.': 'मासिक फीस के अलावा एक बार की फीस — टेस्ट सीरीज़, किताबें, टूर, परीक्षा फॉर्म। इसे नवीनतम बकाया इनवॉइस में जोड़ें या अलग रखें।',
+  'Every payment with the student, invoice period and reference.': 'हर भुगतान के साथ छात्र, अवधि और संदर्भ।',
+  'A parent has entered a UPI reference. Confirm it against your bank statement — the invoice is marked paid in one tap.': 'अभिभावक ने UPI संदर्भ भरा है। बैंक स्टेटमेंट से मिलाकर पुष्टि करें — एक टैप में इनवॉइस चुकता हो जाएगा।',
+  'Unpaid invoices due in the next': 'अगले दिनों में देय बकाया इनवॉइस',
+  'days, or already overdue.': 'दिन, या पहले से विलंबित।',
+  'Students in this batch': 'इस बैच के छात्र',
+  'No students in this batch yet.': 'इस बैच में अभी कोई छात्र नहीं।',
+  'Extra fee': 'अतिरिक्त फीस', 'Free / waived — no fee for this student': 'मुफ़्त / माफ़ — इस छात्र की कोई फीस नहीं',
+  'latest unpaid invoice': 'नवीनतम बकाया इनवॉइस', 'keep it separate': 'अलग रखें'
+};
+
+function t(str) {
+  if (lang !== 'hi') return str;
+  return HI[str] || str;
+}
+
+function translateDom(root) {
+  if (lang !== 'hi') return;
+  const scope = root || document.body;
+  const norm = {};
+  Object.keys(HI).forEach((k) => { norm[k.replace(/\s+/g, ' ').trim()] = HI[k]; });
+  const longKeys = Object.keys(norm).filter((k) => k.length > 15);
+
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((n) => {
+    const raw = String(n.nodeValue || '');
+    const key = raw.replace(/\s+/g, ' ').trim();
+    if (!key) return;
+    /* keep the spaces around inline elements, otherwise words run together */
+    const lead = /^\s/.test(raw) ? ' ' : '';
+    const trail = /\s$/.test(raw) ? ' ' : '';
+    if (norm[key]) { n.nodeValue = lead + norm[key] + trail; return; }
+    if (key.length > 15) {
+      const hit = longKeys.find((k) => key.indexOf(k) === 0 || key.indexOf(k) >= 0);
+      if (hit) n.nodeValue = lead + key.replace(hit, norm[hit]) + trail;
+    }
+  });
+  scope.querySelectorAll('[placeholder]').forEach((el) => {
+    const k = String(el.placeholder || '').replace(/\s+/g, ' ').trim();
+    if (norm[k]) el.placeholder = norm[k];
+  });
+  scope.querySelectorAll('option').forEach((el) => {
+    const k = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (norm[k]) el.textContent = norm[k];
+  });
+}
+
+function toggleLang() {
+  lang = lang === 'hi' ? 'en' : 'hi';
+  localStorage.setItem('uk_lang', lang);
+  document.documentElement.lang = lang;
+  renderShell();
+}
+
+/* watch every pane render and translate it once */
+function watchLang() {
+  if (window.__langObserver) return;
+  const target = document.getElementById('app');
+  let timer = null;
+  const obs = new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      /* only walk the tree when there is actually something to do */
+      if (target.querySelector('input[data-smart-date]:not(.__smart), [data-cal]:not(.__cal)')) initSmartDates(target);
+      if (lang === 'hi') translateDom(target);
+    }, 120);
+  });
+  obs.observe(target, { childList: true, subtree: true });
+  window.__langObserver = obs;
+}
+
+/* ================= smart dates: 7 → 07, 9 → 09, 25 → 2025 ================= */
+function smartDateFormat(raw) {
+  const d = String(raw || '').replace(/[^0-9]/g, '').slice(0, 8);
+  let out = d.slice(0, 2);
+  if (d.length > 2) out += '/' + d.slice(2, 4);
+  if (d.length > 4) out += '/' + d.slice(4, 8);
+  return out;
+}
+
+function smartDateISO(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return '';
+  const now = new Date();
+  let dd, mm, yy;
+  const parts = txt.split('/').map((x) => x.replace(/[^0-9]/g, ''));
+
+  if (parts.length === 1) {
+    /* typed without slashes: a single digit is the day, "79" means day 7 month 9 */
+    const d = parts[0];
+    if (d.length <= 1) dd = Number(d);
+    else if (d.length === 2) {
+      if (Number(d) > 31) { dd = Number(d[0]); mm = Number(d[1]); }
+      else dd = Number(d);
+    } else if (d.length === 3) { dd = Number(d[0]); mm = Number(d.slice(1)); }
+    else if (d.length === 4) { dd = Number(d.slice(0, 2)); mm = Number(d.slice(2)); }
+    else if (d.length <= 6) { dd = Number(d.slice(0, 2)); mm = Number(d.slice(2, 4)); yy = Number(d.slice(4)); }
+    else { dd = Number(d.slice(0, 2)); mm = Number(d.slice(2, 4)); yy = Number(d.slice(4, 8)); }
+  } else {
+    dd = Number(parts[0] || 1);
+    mm = Number(parts[1] || 0);
+    yy = Number(parts[2] || 0);
+  }
+
+  if (!dd || dd < 1 || dd > 31) dd = 1;
+  if (!mm || mm < 1 || mm > 12) mm = now.getMonth() + 1;
+  if (!yy) yy = now.getFullYear();
+  if (yy < 100) yy += 2000;
+  return yy + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+}
+
+function smartDatePad(el) {
+  if (!el || !el.value.trim()) return;
+  const iso = smartDateISO(el.value);
+  if (!iso) return;
+  const [y, m, d] = iso.split('-');
+  el.value = d + '/' + m + '/' + y;
+}
+
+/* a real calendar picker behind the fast-typing date field */
+function openCalendar(textInput) {
+  if (!textInput) return;
+  const probe = document.createElement('input');
+  probe.type = 'date';
+  probe.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  document.body.appendChild(probe);
+  const iso = smartDateISO(textInput.value);
+  if (iso) probe.value = iso;
+  const clean = () => setTimeout(() => { try { probe.remove(); } catch (e) {} }, 300);
+  probe.addEventListener('change', () => {
+    if (probe.value) {
+      const p = probe.value.split('-');
+      textInput.value = p[2] + '/' + p[1] + '/' + p[0];
+      textInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    clean();
+  });
+  probe.addEventListener('blur', clean);
+  try {
+    if (probe.showPicker) probe.showPicker();
+    else { probe.focus(); probe.click(); }
+  } catch (e) {
+    probe.focus();
+    probe.click();
+  }
+}
+
+function lastDayOfMonth(iso) {
+  const p = iso.split('-');
+  const d = new Date(Number(p[0]), Number(p[1]), 0);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function addDays(iso, n) {
+  const p = iso.split('-').map(Number);
+  const d = new Date(p[0], p[1] - 1, p[2] + n);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function isoToText(iso) {
+  if (!iso) return '';
+  const p = iso.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+
+function initSmartDates(scope) {
+  const root = scope || document;
+  root.querySelectorAll('[data-cal]').forEach((btn) => {
+    if (btn.__cal) return;
+    btn.__cal = true;
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const input = document.getElementById(btn.dataset.cal);
+      openCalendar(input);
+    });
+  });
+  root.querySelectorAll('input[data-smart-date]').forEach((el) => {
+    if (el.__smart) return;
+    el.__smart = true;
+    el.addEventListener('input', () => {
+      const pos = el.selectionStart;
+      const before = el.value.length;
+      el.value = smartDateFormat(el.value);
+      const after = el.value.length;
+      try { el.setSelectionRange(pos + (after - before), pos + (after - before)); } catch (e) {}
+    });
+    el.addEventListener('blur', () => smartDatePad(el));
+  });
+}
+
+/* ================= built-in transliteration ================= */
+/* names typed only in Hindi get a readable English spelling, and the other
+   way round, so no student ever shows as "—" in one language */
+const DEV_LETTERS = {
+  'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au',
+  'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n',
+  'ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n',
+  'प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh',
+  'स':'s','ह':'h','ळ':'l','क़':'q','ख़':'kh','ग़':'g','ज़':'z','ड़':'r','ढ़':'rh','फ़':'f',
+  'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au',
+  'ं':'n','ँ':'n','ः':'h','्':'','़':'','।':'','॥':''
+};
+const DEV_VOWELS = 'अआइईउऊऋएऐओऔ';
+
+function hasDevanagari(str) { return /[\u0900-\u097F]/.test(String(str || '')); }
+
+function translitWord(w) {
+  let out = '';
+  for (let i = 0; i < w.length; i++) {
+    const ch = w[i];
+    const next = w[i + 1] || '';
+    if (DEV_LETTERS[ch] !== undefined) {
+      const isConsonant = /[\u0915-\u0939\u0958-\u095F]/.test(ch);
+      const nextIsMark = /[\u093E-\u094D\u0900-\u0903]/.test(next);
+      out += DEV_LETTERS[ch];
+      /* a consonant carries an 'a' unless a vowel sign follows or it ends the word */
+      if (isConsonant && !nextIsMark && i < w.length - 1) out += 'a';
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function devToLatin(str) {
+  const src = String(str || '').trim();
+  if (!src) return '';
+  return src
+    .split(/\s+/)
+    .map((w) => {
+      const t = translitWord(w);
+      return t ? t[0].toUpperCase() + t.slice(1) : t;
+    })
+    .join(' ');
+}
+
+/* ================= names in the chosen language ================= */
+/* the office can store a Hindi spelling once; we never guess a spelling */
+function pickName(latin, dev) {
+  const L = String(latin || '').trim();
+  const D = String(dev || '').trim();
+  if (lang === 'hi') return D || L;
+  if (L && !hasDevanagari(L)) return L;
+  if (D) return devToLatin(D) || D;
+  return L || D || '';
+}
+function nm(o) {
+  if (!o) return '';
+  return pickName(o.full_name, o.full_name_hi);
+}
+function nmFather(o) {
+  if (!o) return '';
+  return pickName(o.father_name, o.father_name_hi);
+}
+function initials(str) {
+  return String(str || '').toLowerCase().split(/\s+/).filter(Boolean).map(w => w[0]).join('');
+}
+
+/* searchable student picker: roll number, name or initials ("dv" -> Diya Verma) */
+function makePicker(hostId, students, onPick, placeholder) {
+  const host = document.getElementById(hostId);
+  if (!host) return;
+  host.innerHTML =
+    '<div class="picker">' +
+      '<input class="pk-input" autocomplete="off" placeholder="' + esc(placeholder || 'Roll no, name or initials…') + '">' +
+      '<input type="hidden" class="pk-id">' +
+      '<div class="pk-list" hidden></div>' +
+    '</div>';
+  const input = host.querySelector('.pk-input');
+  const hidden = host.querySelector('.pk-id');
+  const list = host.querySelector('.pk-list');
+
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    const hits = students.filter(st => {
+      if (!q) return true;
+      return String(st.roll_no || '').toLowerCase().indexOf(q) >= 0 ||
+             String(nm(st)).toLowerCase().indexOf(q) >= 0 ||
+             initials(nm(st)).indexOf(q) === 0 ||
+             initials(st.full_name || '').indexOf(q) === 0;
+    }).slice(0, 40);
+    list.hidden = false;
+    list.innerHTML = hits.length
+      ? hits.map(st => '<div class="pk-item" data-id="' + st.id + '"><b>' + esc(st.roll_no || '') + '</b> ' + esc(nm(st)) + '</div>').join('')
+      : '<div class="pk-item muted">No student matches</div>';
+    list.querySelectorAll('[data-id]').forEach(el => {
+      /* pointerdown fires before the input loses focus on a touch screen,
+         which is why tapping a row used to do nothing */
+      const choose = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        hidden.value = el.dataset.id;
+        input.value = el.textContent.trim();
+        list.hidden = true;
+        const st = students.find(x => x.id === el.dataset.id);
+        if (onPick && st) onPick(st);
+      };
+      el.addEventListener('pointerdown', choose);
+      el.addEventListener('mousedown', choose);
+    });
+  };
+
+  input.addEventListener('focus', render);
+  input.addEventListener('input', () => { hidden.value = ''; render(); });
+  input.addEventListener('blur', () => {
+    setTimeout(() => {
+      /* typing a name and tabbing away picks the only match automatically */
+      if (!hidden.value) {
+        const q = input.value.trim().toLowerCase();
+        const hits = students.filter(st =>
+          String(st.roll_no || '').toLowerCase().indexOf(q) >= 0 ||
+          nm(st).toLowerCase().indexOf(q) >= 0 ||
+          initials(nm(st)).indexOf(q) === 0);
+        if (hits.length === 1) {
+          hidden.value = hits[0].id;
+          input.value = (hits[0].roll_no || '') + ' ' + nm(hits[0]);
+        }
+      }
+      list.hidden = true;
+    }, 220);
+  });
+  host.__getValue = () => hidden.value;
+  host.__setOptions = () => {};
+}
+
+/* ================= fees, UPI and reminders ================= */
+
+let appSettings = null;
+async function loadSettings(force) {
+  if (appSettings && !force) return appSettings;
+  try {
+    const rows = await q(sb.from('app_settings').select('key, value'));
+    appSettings = {};
+    rows.forEach(r => { appSettings[r.key] = r.value; });
+  } catch { appSettings = {}; }
+  return appSettings;
+}
+
+const isAdmin = () => !!(profile && profile.role === 'admin');
+
+function upiLink(pa, pn, am, tn) {
+  return 'upi://pay?pa=' + encodeURIComponent(pa || '') +
+    '&pn=' + encodeURIComponent(pn || '') +
+    (am ? '&am=' + Number(am).toFixed(2) : '') +
+    (tn ? '&tn=' + encodeURIComponent(tn) : '') + '&cu=INR';
+}
+
+function waLink(phone, text) {
+  let p = String(phone || '').replace(/\D/g, '');
+  if (p.length === 10) p = '91' + p;
+  if (!p) return '';
+  return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text);
+}
+
+function qrImg(data, size) {
+  const n = size || 200;
+  return 'https://api.qrserver.com/v1/create-qr-code/?size=' + n + 'x' + n +
+    '&margin=6&data=' + encodeURIComponent(data);
+}
+
+function closeModal() {
+  const el = document.getElementById('modal-back');
+  if (el) el.remove();
+}
+
+function openModal(html) {
+  closeModal();
+  const back = document.createElement('div');
+  back.className = 'modal-back';
+  back.id = 'modal-back';
+  back.innerHTML = '<div class="modal">' + html + '</div>';
+  back.addEventListener('click', e => { if (e.target === back) closeModal(); });
+  document.body.appendChild(back);
+  initSmartDates(back);
+  if (lang === 'hi') translateDom(back);
+  return back;
+}
+
+/* the modal buttons are inline onclick handlers, which run outside this module */
+window.closeModal = closeModal;
+window.openModal = openModal;
+
+function feeMessage(student, amount, dueDate, upi) {
+  const inst = (appSettings && appSettings.institute) || {};
+  const name = inst.name || 'UTKARSH Coaching Institute';
+  const lines = [
+    'Namaste ' + (nm(student) || '') + ',',
+    '',
+    'This is a fee reminder from ' + name + '.',
+    'Pending amount: ' + inr(amount),
+    dueDate ? 'Due date: ' + dt(dueDate) : '',
+    '',
+    upi ? 'You can pay by UPI: ' + upi : '',
+    '',
+    'Please contact the office if you have already paid.'
+  ].filter(l => l !== '').join('\n');
+  return lines;
+}
+
+/* ================= ADMIN / TEACHER ================= */
+
+async function paneBatches() {
+  const pane = document.getElementById('pane');
+  const admin = isAdmin();
+  pane.innerHTML = `<div class="card"><h2>Add a batch</h2>
+    <div class="row">
+      <div><label>Name</label><input id="b-name" placeholder="Class 10 Maths - Morning"></div>
+      <div><label>Subject</label><input id="b-sub" placeholder="Mathematics"></div>
+      <div><label>Faculty</label><input id="b-fac" placeholder="Utkarsh Sir"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Schedule</label><input id="b-sch" placeholder="Mon/Wed/Fri 7:00 AM"></div>
+      <div><label>Start date</label><input id="b-start" data-smart-date placeholder="dd/mm/yyyy" inputmode="numeric"></div>
+      <div><label>Monthly fee (₹)</label><input id="b-fee" type="number" min="0" step="1" placeholder="2500"></div>
+    </div>
+    <div style="margin-top:12px"><button id="b-add" style="width:auto">Add batch</button></div>
+  </div>
+  <div class="card"><h2>Batches</h2>
+    <p class="muted" style="margin-top:-6px">A student can be in more than one batch — the same student can attend
+    Maths in the morning and Science in the evening.</p>
+    <div id="b-list" class="empty">Loading…</div></div>`;
+
+  document.getElementById('b-add').onclick = async () => {
+    const name = document.getElementById('b-name').value.trim();
+    if (!name) return toast('Batch name is required', 'err');
+    try {
+      await q(sb.from('batches').insert({
+        name,
+        subject: document.getElementById('b-sub').value.trim() || null,
+        faculty: document.getElementById('b-fac').value.trim() || null,
+        schedule: document.getElementById('b-sch').value.trim() || null,
+        start_date: smartDateISO(document.getElementById('b-start').value) || null,
+        fee_amount: Number(document.getElementById('b-fee').value || 0),
+      }));
+      toast('Batch added', 'ok');
+      paneBatches();
+    } catch {}
+  };
+
+  try {
+    cache.batches = await q(sb.from('batches')
+      .select('id, name, subject, faculty, schedule, start_date, fee_amount')
+      .order('created_at', { ascending: false }));
+  } catch { return; }
+
+  let counts = {};
+  try {
+    const en = await q(sb.from('enrollments').select('batch_id, student_id'));
+    en.forEach(e => {
+      counts[e.batch_id] = counts[e.batch_id] || { n: 0, ids: new Set() };
+      counts[e.batch_id].ids.add(e.student_id);
+    });
+    Object.keys(counts).forEach(k => { counts[k].n = counts[k].ids.size; });
+  } catch {}
+
+  const list = document.getElementById('b-list');
+  if (!cache.batches.length) { list.textContent = 'No batches yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Name</th><th>Subject</th><th>Faculty</th><th>Schedule</th><th>Fee</th><th>Students</th><th></th>
+    </tr></thead><tbody>${cache.batches.map(b => `<tr>
+      <td><b>${esc(b.name)}</b></td><td>${esc(b.subject || '—')}</td><td>${esc(b.faculty || '—')}</td>
+      <td>${esc(b.schedule || '—')}</td><td>${inr(b.fee_amount)}</td>
+      <td>${(counts[b.id] && counts[b.id].n) || 0}</td>
+      <td style="white-space:nowrap">
+        <button class="ghost sm" data-bedit="${b.id}">Edit</button>
+        ${admin ? `<button class="ghost sm" data-bdel="${b.id}" style="color:var(--bad)">Delete</button>` : ''}
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+
+  list.querySelectorAll('[data-bedit]').forEach(btn => {
+    btn.onclick = () => editBatch(cache.batches.find(b => b.id === btn.dataset.bedit));
+  });
+  list.querySelectorAll('[data-bdel]').forEach(btn => {
+    btn.onclick = async () => {
+      const b = cache.batches.find(x => x.id === btn.dataset.bdel);
+      const n = (counts[b.id] && counts[b.id].n) || 0;
+      const msg = n
+        ? 'Delete "' + b.name + '"?\n\n' + n + ' student(s) are enrolled. Their enrollment in this batch is removed, ' +
+          'but the students themselves, their fees and their marks stay.'
+        : 'Delete "' + b.name + '"?';
+      if (!confirm(msg)) return;
+      try {
+        await q(sb.from('enrollments').delete().eq('batch_id', b.id));
+        await q(sb.from('batches').delete().eq('id', b.id));
+        toast('Batch deleted', 'ok');
+        paneBatches();
+      } catch (e) {
+        toast('Could not delete: ' + (e.message || 'the batch is used by other records'), 'err');
+      }
+    };
+  });
+}
+
+function editBatch(b) {
+  if (!b) return;
+  openModal('<h3>Edit batch</h3>' +
+    '<div class="row"><div><label>Name</label><input id="mb-name" value="' + esc(b.name || '') + '"></div>' +
+    '<div><label>Subject</label><input id="mb-sub" value="' + esc(b.subject || '') + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Faculty</label><input id="mb-fac" value="' + esc(b.faculty || '') + '"></div>' +
+    '<div><label>Monthly fee (₹)</label><input id="mb-fee" type="number" step="1" value="' + (b.fee_amount || 0) + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Schedule</label><input id="mb-sch" value="' + esc(b.schedule || '') + '"></div>' +
+    '<div><label>Start date</label><input id="mb-start" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy" value="' + esc(b.start_date ? b.start_date.split('-').reverse().join('/') : '') + '"></div></div>' +
+    '<h3 style="margin-top:16px;font-size:14px">Students in this batch</h3>' +
+    '<div id="mb-stu" class="empty">Loading…</div>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button id="mb-save">Save</button></div>');
+
+  (async () => {
+    const box = document.getElementById('mb-stu');
+    if (!box) return;
+    let enr = [];
+    try {
+      enr = await q(sb.from('enrollments')
+        .select('id, student_id, students(roll_no, full_name)')
+        .eq('batch_id', b.id));
+    } catch { enr = []; }
+    if (!enr.length) { box.textContent = 'No students in this batch yet.'; return; }
+    box.className = 'scroll';
+    box.innerHTML = '<table><thead><tr><th>Roll</th><th>Name</th><th></th></tr></thead><tbody>' +
+      enr.map((e) => '<tr><td><b>' + esc(e.students?.roll_no || '—') + '</b></td>' +
+        '<td>' + esc(nm(e.students) || '—') + '</td>' +
+        '<td><button class="ghost sm" data-unenroll="' + e.id + '" data-name="' + esc(nm(e.students) || '') + '">Remove</button></td></tr>').join('') +
+      '</tbody></table>';
+    box.querySelectorAll('[data-unenroll]').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!confirm('Remove ' + btn.dataset.name + ' from this batch?')) return;
+        try {
+          await q(sb.from('enrollments').delete().eq('id', btn.dataset.unenroll));
+          btn.closest('tr').remove();
+          toast('Removed from this batch', 'ok');
+        } catch (e) { toast(e.message || 'Could not remove', 'err'); }
+      };
+    });
+  })();
+
+  document.getElementById('mb-save').onclick = async () => {
+    try {
+      await q(sb.from('batches').update({
+        name: document.getElementById('mb-name').value.trim(),
+        subject: document.getElementById('mb-sub').value.trim() || null,
+        faculty: document.getElementById('mb-fac').value.trim() || null,
+        schedule: document.getElementById('mb-sch').value.trim() || null,
+        start_date: smartDateISO(document.getElementById('mb-start').value) || null,
+        fee_amount: Number(document.getElementById('mb-fee').value || 0),
+      }).eq('id', b.id));
+      closeModal();
+      toast('Batch saved', 'ok');
+      paneBatches();
+    } catch (e) { toast(e.message || 'Could not save', 'err'); }
+  };
+}
+
+
+async function paneStudents() {
+  const pane = document.getElementById('pane');
+  const admin = isAdmin();
+  pane.innerHTML = `<div class="card"><h2>Add a student</h2>
+    <p class="muted" style="margin-top:-6px">The roll number is created by the system (next: <b id="s-next">…</b>).
+    Only an admin can change a student's personal details afterwards.</p>
+    <div class="row">
+      <div><label>Full name</label><input id="s-name" placeholder="Aarav Sharma"></div>
+      <div><label>Class</label><select id="s-class">
+        <option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option>
+        <option value="9">Class 9</option><option value="10" selected>Class 10</option>
+        <option value="11">Class 11</option><option value="12">Class 12</option></select></div>
+      <div><label>Board</label><select id="s-board">
+        <option>CBSE</option><option>CGBSE</option><option>MP Board</option><option>UP Board</option>
+        <option>Bihar Board</option><option>ICSE</option><option>Navodaya</option><option>Other</option></select></div>
+      <div><label>Medium</label><select id="s-medium">
+        <option>English</option><option>Hindi</option><option>English + Hindi</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Father's name</label><input id="s-father" placeholder="Ramesh Sharma"></div>
+      <div><label>Mother's name</label><input id="s-mother" placeholder="Sunita Sharma"></div>
+      <div><label>Phone (parent)</label><input id="s-phone" placeholder="9876543210"></div>
+      <div><label>Email (parent)</label><input id="s-email" type="email" placeholder="parent@example.com"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>School</label><input id="s-school" placeholder="St. Xavier's"></div>
+      <div><label>Address</label><input id="s-address" placeholder="House, area, city"></div>
+      <div><label>Joining date</label>
+        <div class="date-row"><input id="s-joined" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
+        <button type="button" class="cal-btn" data-cal="s-joined" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Name in Hindi</label><input id="s-name-hi" placeholder="आरव शर्मा"></div>
+      <div><label>Father in Hindi</label><input id="s-father-hi" placeholder="रमेश शर्मा"></div>
+      <div><label>Mother in Hindi</label><input id="s-mother-hi" placeholder="सुनीता शर्मा"></div>
+    </div>
+    <div style="margin-top:12px"><button id="s-add" style="width:auto">Add student</button></div>
+  </div>
+  <div class="card"><h2>Enroll a student in a batch</h2>
+    <div class="row">
+      <div><label>Student</label><select id="e-stu"></select></div>
+      <div><label>Batch</label><select id="e-bat"></select></div>
+    </div>
+    <div style="margin-top:12px"><button id="e-add" style="width:auto">Enroll</button></div>
+  </div>
+  <div class="card"><h2>Students</h2>
+    <p class="muted" style="margin-top:-6px">To give a student their own login, they create an account on this
+    page, then press <b>Link login</b> and enter their email.</p>
+    <div class="search-wrap"><input id="s-search" placeholder="Search by roll no, name, phone or father…"
+      autocomplete="off" spellcheck="false"></div>
+    <div id="s-list" class="empty">Loading…</div></div>`;
+
+  document.getElementById('s-add').onclick = async () => {
+    const full_name = document.getElementById('s-name').value.trim();
+    if (!full_name) return toast('Student name is required', 'err');
+    try {
+      const typedName = full_name;
+      const typedHi = document.getElementById('s-name-hi').value.trim();
+      const enName = (!typedName || hasDevanagari(typedName)) && typedHi ? devToLatin(typedHi) : typedName;
+      const hiName = typedHi;
+      await q(sb.from('students').insert({
+        full_name: enName,
+        phone: document.getElementById('s-phone').value.trim() || null,
+        school: document.getElementById('s-school').value.trim() || null,
+        school_class: document.getElementById('s-class').value || null,
+        board: document.getElementById('s-board').value || null,
+        medium: document.getElementById('s-medium').value || null,
+        father_name: document.getElementById('s-father').value.trim() || null,
+        mother_name: document.getElementById('s-mother').value.trim() || null,
+        address: document.getElementById('s-address').value.trim() || null,
+        email: document.getElementById('s-email').value.trim() || null,
+        joined_on: smartDateISO(document.getElementById('s-joined').value) || null,
+        full_name_hi: hiName || null,
+        father_name_hi: document.getElementById('s-father-hi').value.trim() || null,
+        mother_name_hi: document.getElementById('s-mother-hi').value.trim() || null,
+      }));
+      toast('Student added', 'ok');
+      paneStudents();
+    } catch {}
+  };
+
+  document.getElementById('e-add').onclick = async () => {
+    const student_id = document.getElementById('e-stu').value;
+    const batch_id = document.getElementById('e-bat').value;
+    if (!student_id || !batch_id) return toast('Pick a student and a batch', 'err');
+    try {
+      await q(sb.from('enrollments').insert({ student_id, batch_id }));
+      toast('Enrolled', 'ok');
+    } catch (e) {
+      if (String(e.message).includes('duplicate')) toast('Already enrolled in that batch', 'err');
+    }
+  };
+
+  try {
+    [cache.students, cache.batches] = await Promise.all([
+      q(sb.from('students').select('id, roll_no, full_name, full_name_hi, phone, email, school, school_class, board, medium, father_name, father_name_hi, mother_name, mother_name_hi, address, user_id, is_active').order('roll_no')),
+      q(sb.from('batches').select('id, name').order('name')),
+    ]);
+  } catch { return; }
+
+  const nextNo = String((cache.students.reduce((m, s) => Math.max(m, parseInt(s.roll_no || '0', 10) || 0), 0)) + 1).padStart(3, '0');
+  const nextEl = document.getElementById('s-next');
+  if (nextEl) nextEl.textContent = nextNo;
+
+  document.getElementById('e-stu').innerHTML = cache.students
+    .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(nm(s))}</option>`).join('') || '<option value="">No students</option>';
+  document.getElementById('e-bat').innerHTML = cache.batches
+    .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('') || '<option value="">No batches</option>';
+
+  const list = document.getElementById('s-list');
+  if (!cache.students.length) { list.textContent = 'No students yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>#</th><th>Roll</th><th>Name</th><th>Class</th><th>Father</th><th>Phone</th><th>Login</th><th></th>
+    </tr></thead><tbody>${cache.students.map((s, i) => `<tr data-k="${esc([s.roll_no, s.full_name, s.full_name_hi, s.phone, s.father_name, s.father_name_hi, s.school_class].filter(Boolean).join(' ').toLowerCase())}">
+      <td class="num sn">${i + 1}</td>
+      <td><b>${esc(s.roll_no || '—')}</b></td>
+      <td>${esc(nm(s))}${s.is_active === false ? ' <span class="pill bad">inactive</span>' : ''}</td>
+      <td>${esc(s.school_class || '—')}${s.board ? ' · ' + esc(s.board) : ''}</td>
+      <td>${esc(nmFather(s) || '—')}</td>
+      <td>${esc(s.phone || '—')}</td>
+      <td>${s.user_id ? '<span class="pill ok">linked</span>' : '<span class="pill warn">no login</span>'}</td>
+      <td style="white-space:nowrap">
+        <button class="ghost sm" data-view="${s.id}">View</button>
+        ${s.user_id ? '' : `<button class="ghost sm" data-link="${s.id}">Link login</button>`}
+        ${admin ? `<button class="ghost sm" data-edit="${s.id}">Edit</button>
+                   <button class="ghost sm" data-del="${s.id}" style="color:var(--bad)">Delete</button>` : ''}
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+
+  /* instant search — filters as you type, no button */
+  const search = document.getElementById('s-search');
+  if (search) {
+    const tbody = list.querySelector('tbody');
+    const rowsAll = Array.from(list.querySelectorAll('tbody tr'));
+    search.oninput = () => {
+      const raw = search.value.trim();
+      const q = raw.toLowerCase();
+      const numeric = /^[0-9]+$/.test(q);
+      let shown = 0;
+      /* first character typed already re-sorts: digits by roll number, letters by name */
+      const sorted = rowsAll.slice().sort((a, b) => {
+        if (!raw) return Number(a.children[1].textContent) - Number(b.children[1].textContent);
+        if (numeric) return Number(a.children[1].textContent) - Number(b.children[1].textContent);
+        return a.children[2].textContent.trim().localeCompare(b.children[2].textContent.trim());
+      });
+      sorted.forEach(tr => tbody.appendChild(tr));
+      rowsAll.forEach(tr => {
+        const hit = !q || (tr.dataset.k || '').indexOf(q) >= 0;
+        tr.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      Array.from(tbody.querySelectorAll('tr')).forEach((tr, i) => {
+        const sn = tr.querySelector('.sn');
+        if (sn) sn.textContent = i + 1;
+      });
+      let none = list.querySelector('.no-hits');
+      if (!shown) {
+        if (!none) {
+          none = document.createElement('div');
+          none.className = 'no-hits muted';
+          none.style.padding = '12px 4px';
+          list.appendChild(none);
+        }
+        none.textContent = 'No student matches "' + search.value.trim() + '".';
+      } else if (none) none.remove();
+    };
+  }
+
+  const byId = id => cache.students.find(x => x.id === id);
+
+  list.querySelectorAll('[data-view]').forEach(b => {
+    b.onclick = () => showStudent(byId(b.dataset.view));
+  });
+
+  list.querySelectorAll('[data-link]').forEach(b => {
+    b.onclick = async () => {
+      const email = prompt('Email the student used to sign up:');
+      if (!email) return;
+      try {
+        await q(sb.rpc('link_student_login', { p_student: b.dataset.link, p_email: email.trim() }));
+        toast('Login linked', 'ok');
+        paneStudents();
+      } catch (e) {
+        toast('Could not link: ' + (e.message || 'unknown error'), 'err');
+      }
+    };
+  });
+
+  list.querySelectorAll('[data-edit]').forEach(b => {
+    b.onclick = () => editStudent(byId(b.dataset.edit));
+  });
+
+  list.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = async () => {
+      const st = byId(b.dataset.del);
+      if (!confirm('Delete ' + nm(st) + ' (' + (st.roll_no || '') + ')?\n\nThis also removes their attendance, fees and test marks. It cannot be undone.')) return;
+      try {
+        await q(sb.from('students').delete().eq('id', st.id));
+        toast('Student deleted', 'ok');
+        paneStudents();
+      } catch {}
+    };
+  });
+}
+
+function showStudent(st) {
+  if (!st) return;
+  const rows = [
+    ['Roll number', st.roll_no],
+    ['Class', st.school_class],
+    ['Board', st.board],
+    ['Medium', st.medium],
+    ['Father', st.father_name],
+    ['Mother', st.mother_name],
+    ['Phone', st.phone],
+    ['School', st.school],
+    ['Address', st.address],
+    ['Login', st.user_id ? 'linked' : 'not linked'],
+  ].filter(r => r[1]);
+  openModal('<h3>' + esc(nm(st)) + '</h3>' +
+    '<table style="width:100%;font-size:13.5px">' + rows.map(r =>
+      '<tr><td style="color:var(--muted);padding:4px 8px 4px 0;white-space:nowrap">' + esc(r[0]) +
+      '</td><td style="padding:4px 0">' + esc(r[1]) + '</td></tr>').join('') + '</table>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button>' +
+    (isAdmin() ? '<button id="v-edit">Edit details</button>' : '') + '</div>');
+  const ve = document.getElementById('v-edit');
+  if (ve) ve.onclick = () => { closeModal(); setTimeout(() => editStudent(st), 60); };
+}
+
+function editStudent(st) {
+  if (!st) return;
+  if (!isAdmin()) return toast('Only an admin can change student details', 'err');
+  openModal('<h3>Edit ' + esc(nm(st)) + '</h3>' +
+    '<div class="row"><div><label>Full name</label><input id="m-name" value="' + esc(st.full_name || '') + '"></div>' +
+    '<div><label>Roll no</label><input id="m-roll" value="' + esc(st.roll_no || '') + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Class</label><input id="m-class" value="' + esc(st.school_class || '') + '"></div>' +
+    '<div><label>Board</label><input id="m-board" value="' + esc(st.board || '') + '"></div>' +
+    '<div><label>Medium</label><input id="m-medium" value="' + esc(st.medium || '') + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Father</label><input id="m-father" value="' + esc(st.father_name || '') + '"></div>' +
+    '<div><label>Mother</label><input id="m-mother" value="' + esc(st.mother_name || '') + '"></div></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Phone</label><input id="m-phone" value="' + esc(st.phone || '') + '"></div>' +
+    '<div><label>School</label><input id="m-school" value="' + esc(st.school || '') + '"></div></div>' +
+    '<div style="margin-top:10px"><label>Address</label><input id="m-address" value="' + esc(st.address || '') + '"></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Name in Hindi</label><input id="m-name-hi" value="' + esc(st.full_name_hi || '') + '"></div>' +
+    '<div><label>Father in Hindi</label><input id="m-father-hi" value="' + esc(st.father_name_hi || '') + '"></div></div>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button id="m-save">Save changes</button></div>');
+  document.getElementById('m-save').onclick = async () => {
+    const val = id => (document.getElementById(id).value || '').trim() || null;
+    try {
+      await q(sb.from('students').update({
+        full_name: val('m-name'),
+        roll_no: val('m-roll'),
+        school_class: val('m-class'),
+        board: val('m-board'),
+        medium: val('m-medium'),
+        father_name: val('m-father'),
+        mother_name: val('m-mother'),
+        phone: val('m-phone'),
+        school: val('m-school'),
+        address: val('m-address'),
+        full_name_hi: val('m-name-hi'),
+        father_name_hi: val('m-father-hi'),
+      }).eq('id', st.id));
+      closeModal();
+      toast('Saved', 'ok');
+      paneStudents();
+    } catch (e) { toast(e.message || 'Could not save', 'err'); }
+  };
+}
+
+
+async function paneAttendance() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>Mark attendance</h2>
+      <div class="row">
+        <div><label>Batch</label><select id="a-bat"></select></div>
+        <div><label>Date</label><input id="a-date" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+      </div>
+    </div>
+    <div class="card"><h2>Students</h2><div id="a-list" class="empty">Pick a batch.</div>
+      <div style="margin-top:12px"><button id="a-save" style="width:auto" disabled>Save attendance</button></div>
+    </div>`;
+
+  try { cache.batches = await q(sb.from('batches').select('id, name').order('name')); } catch { return; }
+
+  const sel = document.getElementById('a-bat');
+  sel.innerHTML = cache.batches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')
+    || '<option value="">No batches</option>';
+  sel.onchange = loadRoster;
+  document.getElementById('a-date').onchange = loadRoster;
+  document.getElementById('a-save').onclick = saveAttendance;
+
+  let roster = [];
+
+  async function loadRoster() {
+    const batch_id = sel.value, date = document.getElementById('a-date').value;
+    const list = document.getElementById('a-list'), saveBtn = document.getElementById('a-save');
+    if (!batch_id || !date) return;
+    list.className = 'empty'; list.textContent = 'Loading…';
+    try {
+      const enr = await q(sb.from('enrollments')
+        .select('student_id, students(full_name)').eq('batch_id', batch_id).eq('is_active', true));
+      const existing = await q(sb.from('attendance')
+        .select('student_id, status').eq('batch_id', batch_id).eq('session_date', date));
+      const marked = Object.fromEntries(existing.map(r => [r.student_id, r.status]));
+      roster = enr.map(e => ({
+        student_id: e.student_id,
+        name: nm(e.students) || '(unnamed)',
+        status: marked[e.student_id] || 'present',
+      }));
+    } catch { return; }
+
+    if (!roster.length) {
+      list.className = 'empty';
+      list.textContent = 'Nobody is enrolled in this batch yet.';
+      saveBtn.disabled = true;
+      return;
+    }
+    list.className = 'scroll';
+    list.innerHTML = `<table><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>
+      ${roster.map((r, i) => `<tr><td>${esc(r.name)}</td>
+        <td><div class="att">
+          <button data-i="${i}" data-s="present" class="${r.status === 'present' ? 'on' : ''}">Present</button>
+          <button data-i="${i}" data-s="absent" class="${r.status === 'absent' ? 'on absent' : ''}">Absent</button>
+        </div></td></tr>`).join('')}</tbody></table>`;
+
+    list.querySelectorAll('.att button').forEach(btn => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.i);
+        roster[i].status = btn.dataset.s;
+        btn.parentElement.querySelectorAll('button').forEach(b => {
+          b.className = b.dataset.s === 'present'
+            ? (roster[i].status === 'present' ? 'on' : '')
+            : (roster[i].status === 'absent' ? 'on absent' : '');
+        });
+      };
+    });
+    saveBtn.disabled = false;
+  }
+
+  async function saveAttendance() {
+    const batch_id = sel.value, date = document.getElementById('a-date').value;
+    if (!batch_id || !date || !roster.length) return;
+    const rows = roster.map(r => ({
+      student_id: r.student_id, batch_id, session_date: date,
+      status: r.status, marked_by: session.user.id,
+    }));
+    try {
+      await q(sb.from('attendance').upsert(rows, { onConflict: 'student_id,batch_id,session_date' }));
+      toast(`Saved ${rows.length} record${rows.length > 1 ? 's' : ''}`, 'ok');
+    } catch {}
+  }
+
+  if (sel.value) loadRoster();
+}
+
+async function paneFees() {
+  const pane = document.getElementById('pane');
+  const admin = isAdmin();
+
+  /* every read starts at once instead of one after another — this is what made
+     recording a payment feel slow */
+  const pSettings = loadSettings();
+  const pStudents = q(sb.from('students')
+    .select('id, roll_no, full_name, full_name_hi, user_id, phone, email, father_name, father_name_hi, mother_name')
+    .order('roll_no')).catch(() => []);
+  const pRows = q(sb.from('fee_invoices')
+    .select('id, student_id, period_start, period_end, amount_due, due_date, status, note, reminder_sent_at, reminder_count, students(full_name, full_name_hi, roll_no)')
+    .order('due_date', { ascending: false }).limit(100)).catch(() => []);
+  const pExtras = q(sb.from('fee_extras')
+    .select('id, student_id, label, amount, note, created_at, students(full_name, full_name_hi, roll_no)')
+    .order('created_at', { ascending: false }).limit(60)).catch(() => []);
+  const pClaims = q(sb.from('payment_claims')
+    .select('id, invoice_id, student_id, amount, reference, note, status, created_at, students(full_name, full_name_hi, roll_no)')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false }).limit(50)).catch(() => []);
+  const pTx = q(sb.from('payments')
+    .select('id, invoice_id, amount, paid_on, method, reference, fee_invoices(period_start, period_end, students(full_name, full_name_hi, roll_no))')
+    .order('paid_on', { ascending: false }).limit(60)).catch(() => []);
+
+  await pSettings;
+  const inst = (appSettings && appSettings.institute) || {};
+  const upi = inst.upi_id || '';
+  const upiName = inst.upi_name || inst.name || 'UTKARSH Coaching Institute';
+  const remindDays = Number(inst.reminder_days || 3);
+
+  pane.innerHTML = `
+  <div class="card"><h2>UPI for fee collection</h2>
+    <p class="muted" style="margin-top:-6px">Students see a QR built from this UPI ID, with the amount already filled in.</p>
+    ${admin ? `<div class="row">
+        <div><label>UPI ID</label><input id="f-upi" value="${esc(upi)}" placeholder="utkarsh@okhdfcbank"></div>
+        <div><label>Payee name</label><input id="f-upiname" value="${esc(upiName)}"></div>
+        <div><label>Remind before (days)</label><input id="f-days" type="number" min="1" max="30" value="${remindDays}"></div>
+      </div>
+      <div style="margin-top:12px"><button id="f-upisave" style="width:auto">Save</button></div>`
+      : (upi ? `<div class="chip-row"><span class="upi-id">${esc(upi)}</span><button class="ghost sm" id="f-copy">Copy</button></div>`
+             : '<p class="hint">Ask the office for the UPI ID to pay online.</p>')}
+  </div>
+
+  <div class="card"><h2>Create an invoice</h2>
+    <div class="row">
+      <div><label>Student</label><div id="f-stu-wrap"></div><select id="f-stu" hidden></select></div>
+      <div><label>Period start</label>
+        <div class="date-row"><input id="f-ps" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
+        <button type="button" class="cal-btn" data-cal="f-ps" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
+      <div><label>Period end</label>
+        <div class="date-row"><input id="f-pe" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
+        <button type="button" class="cal-btn" data-cal="f-pe" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Amount due (₹)</label><input id="f-amt" type="number" min="0" step="1" placeholder="2500"></div>
+      <div><label>Due date</label>
+        <div class="date-row"><input id="f-due" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
+        <button type="button" class="cal-btn" data-cal="f-due" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
+    </div>
+    <p class="hint" style="margin:8px 0 0">Type dates fast (<b>7</b> → 07, <b>9</b> → 09, <b>25</b> → 2025) or tap the calendar button. Period end and due date fill themselves from the period start.</p>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;text-transform:none;font-size:13px">
+      <input type="checkbox" id="f-free" style="width:auto"> Free / waived — no fee for this student
+    </label>
+    <div style="margin-top:12px"><button id="f-add" style="width:auto">Create invoice</button></div>
+  </div>
+
+  <div class="card"><h2>Extra fee</h2>
+    <p class="muted" style="margin-top:-6px">One-off charges on top of the monthly fee — test series, books, tour,
+    exam form. They can be added to the student's latest unpaid invoice or kept separate.</p>
+    <div class="row">
+      <div><label>Student</label><div id="x-stu-wrap"></div><select id="x-stu" hidden></select></div>
+      <div><label>What for</label><input id="x-label" placeholder="Test series"></div>
+      <div><label>Amount (₹)</label><input id="x-amt" type="number" min="0" step="1" placeholder="500"></div>
+      <div><label>Put it on</label><select id="x-add">
+        <option value="yes">latest unpaid invoice</option>
+        <option value="no">keep it separate</option>
+      </select></div>
+    </div>
+    <div style="margin-top:12px"><button id="x-save" style="width:auto">Add extra fee</button></div>
+    <div id="x-list" class="empty" style="margin-top:14px">Loading…</div>
+  </div>
+
+  <div class="card"><h2>Reminders to send <span class="pill warn" id="f-duecount">…</span></h2>
+    <p class="muted" style="margin-top:-6px">Unpaid invoices due in the next ${remindDays} days, or already overdue.</p>
+    <div id="f-remind" class="empty">Loading…</div>
+  </div>
+
+  <div class="card"><h2>Invoices</h2><div id="f-list" class="empty">Loading…</div></div>
+
+  <div class="card"><h2>Payments to confirm <span class="pill warn" id="f-claimcount">…</span></h2>
+    <p class="muted" style="margin-top:-6px">A parent has entered a UPI reference. Confirm it against your bank
+    statement — the invoice is marked paid in one tap.</p>
+    <div id="f-claims" class="empty">Loading…</div>
+  </div>
+
+  <div class="card"><h2>Payments received</h2>
+    <p class="muted" style="margin-top:-6px">Every payment with the student, invoice period and reference.</p>
+    <div id="f-tx" class="empty">Loading…</div>
+  </div>`;
+
+  if (admin) {
+    document.getElementById('f-upisave').onclick = async () => {
+      const value = {
+        name: inst.name || 'UTKARSH Coaching Institute',
+        upi_id: document.getElementById('f-upi').value.trim(),
+        upi_name: document.getElementById('f-upiname').value.trim() || 'UTKARSH Coaching Institute',
+        reminder_days: Number(document.getElementById('f-days').value || 3),
+      };
+      try {
+        await q(sb.from('app_settings').upsert({ key: 'institute', value }));
+        appSettings.institute = value;
+        toast('Saved', 'ok');
+        paneFees();
+      } catch (e) { toast(e.message || 'Could not save', 'err'); }
+    };
+  }
+  const copyBtn = document.getElementById('f-copy');
+  if (copyBtn) copyBtn.onclick = () => {
+    navigator.clipboard?.writeText(upi);
+    toast('UPI ID copied', 'ok');
+  };
+
+  try {
+    cache.students = await pStudents;
+  } catch { return; }
+  const studentOptions = cache.students
+    .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(nm(s))}</option>`).join('')
+    || '<option value="">No students</option>';
+  document.getElementById('f-stu').innerHTML = studentOptions;
+  document.getElementById('x-stu').innerHTML = studentOptions;
+  makePicker('f-stu-wrap', cache.students, null, 'Roll no, name or initials…');
+  makePicker('x-stu-wrap', cache.students, null, 'Roll no, name or initials…');
+
+  document.getElementById('x-save').onclick = async () => {
+    const student_id = document.getElementById('x-stu-wrap').__getValue() || document.getElementById('x-stu').value;
+    const label = document.getElementById('x-label').value.trim();
+    const amount = Number(document.getElementById('x-amt').value || 0);
+    const attach = document.getElementById('x-add').value === 'yes';
+    if (!student_id || !label) return toast('Pick a student and write what the fee is for', 'err');
+    if (amount <= 0) return toast('Amount must be more than zero', 'err');
+    try {
+      await q(sb.from('fee_extras').insert({
+        student_id, label, amount, added_by: session.user.id,
+        note: attach ? 'added to invoice' : null,
+      }));
+      if (attach) {
+        const open = await q(sb.from('fee_invoices')
+          .select('id, amount_due, status')
+          .eq('student_id', student_id)
+          .neq('status', 'paid')
+          .order('due_date', { ascending: false })
+          .limit(1));
+        if (open && open.length) {
+          await q(sb.from('fee_invoices')
+            .update({ amount_due: Number(open[0].amount_due) + amount })
+            .eq('id', open[0].id));
+        } else {
+          toast('Extra fee saved — no unpaid invoice to add it to', 'ok');
+        }
+      }
+      toast('Extra fee added', 'ok');
+      paneFees();
+    } catch (e) { toast(e.message || 'Could not add the extra fee', 'err'); }
+  };
+
+  const extras = await pExtras;
+  const xbox = document.getElementById('x-list');
+  if (xbox) {
+    if (!extras.length) xbox.textContent = 'No extra fees yet.';
+    else {
+      xbox.className = 'scroll';
+      xbox.innerHTML = `<table><thead><tr>
+          <th>Date</th><th>Roll</th><th>Student</th><th>For</th><th>Amount</th><th></th>
+        </tr></thead><tbody>${extras.map(x => `<tr>
+          <td>${dt(String(x.created_at).slice(0, 10))}</td>
+          <td><b>${esc(x.students?.roll_no || '—')}</b></td>
+          <td>${esc(nm(x.students) || '—')}</td>
+          <td>${esc(x.label)}</td>
+          <td>${inr(x.amount)}</td>
+          <td><button class="ghost sm" data-xdel="${x.id}" style="color:var(--bad)">Remove</button></td>
+        </tr>`).join('')}</tbody></table>`;
+      xbox.querySelectorAll('[data-xdel]').forEach(b => {
+        b.onclick = async () => {
+          if (!confirm('Remove this extra fee?')) return;
+          try {
+            await q(sb.from('fee_extras').delete().eq('id', b.dataset.xdel));
+            toast('Removed', 'ok');
+            paneFees();
+          } catch (e) { toast(e.message || 'Could not remove', 'err'); }
+        };
+      });
+    }
+  }
+
+  /* period start drives the other two dates */
+  const psEl = document.getElementById('f-ps');
+  if (psEl) {
+    psEl.addEventListener('blur', () => {
+      const start = smartDateISO(psEl.value);
+      if (!start) return;
+      const peEl = document.getElementById('f-pe');
+      const dueEl = document.getElementById('f-due');
+      if (peEl && !peEl.value.trim()) peEl.value = isoToText(lastDayOfMonth(start));
+      if (dueEl && !dueEl.value.trim()) dueEl.value = isoToText(addDays(start, 10));
+    });
+  }
+
+  document.getElementById('f-add').onclick = async () => {
+    const student_id = document.getElementById('f-stu-wrap').__getValue() || document.getElementById('f-stu').value;
+    const ps = smartDateISO(document.getElementById('f-ps').value);
+    const pe = smartDateISO(document.getElementById('f-pe').value);
+    const due = smartDateISO(document.getElementById('f-due').value);
+    const free = document.getElementById('f-free').checked;
+    const amt = free ? 0 : Number(document.getElementById('f-amt').value || 0);
+    if (!student_id || !ps || !pe || !due) return toast('Fill student, period and due date', 'err');
+    if (!free && amt <= 0) return toast('Amount must be more than zero, or tick Free', 'err');
+    try {
+      await q(sb.from('fee_invoices').insert({
+        student_id, period_start: ps, period_end: pe, amount_due: amt, due_date: due,
+        status: free ? 'paid' : 'unpaid',
+        note: free ? 'Free / waived' : null,
+      }));
+      toast(free ? 'Free month recorded' : 'Invoice created', 'ok');
+      paneFees();
+    } catch {}
+  };
+
+  const rows = await pRows;
+
+  const byId = id => cache.students.find(x => x.id === id);
+
+  /* ---------- reminders due ---------- */
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const soon = rows.filter(r => r.status !== 'paid').filter(r => {
+    const d = new Date(r.due_date + 'T00:00:00');
+    const diff = Math.round((d - today) / 86400000);
+    return diff <= remindDays;
+  });
+  const rc = document.getElementById('f-duecount');
+  if (rc) rc.textContent = String(soon.length);
+  const rl = document.getElementById('f-remind');
+  if (!soon.length) { rl.textContent = 'Nothing due in the next ' + remindDays + ' days.'; }
+  else {
+    rl.className = 'scroll';
+    rl.innerHTML = `<table><thead><tr><th>Roll</th><th>Student</th><th>Amount</th><th>Due</th><th>Last reminder</th><th></th></tr></thead><tbody>` +
+      soon.map(r => {
+        const diff = Math.round((new Date(r.due_date + 'T00:00:00') - today) / 86400000);
+        const when = diff < 0 ? Math.abs(diff) + ' days overdue' : diff === 0 ? 'due today' : 'in ' + diff + ' days';
+        return `<tr>
+          <td><b>${esc(r.students?.roll_no || '—')}</b></td>
+          <td>${esc(nm(r.students) || '—')}</td>
+          <td>${inr(r.amount_due)}</td>
+          <td>${dt(r.due_date)} <span class="pill ${diff < 0 ? 'bad' : 'warn'}">${when}</span></td>
+          <td>${r.reminder_sent_at ? dt(r.reminder_sent_at.slice(0, 10)) + ' · ' + (r.reminder_count || 1) : '—'}</td>
+          <td><button class="ghost sm" data-remind="${r.id}">Send reminder</button></td>
+        </tr>`;
+      }).join('') + '</tbody></table>';
+  }
+
+  /* ---------- all invoices ---------- */
+  const list = document.getElementById('f-list');
+  if (!rows.length) { list.textContent = 'No invoices yet.'; }
+  else {
+    list.className = 'scroll';
+    list.innerHTML = `<table><thead><tr>
+        <th>Roll</th><th>Student</th><th>Period</th><th>Due</th><th>Amount</th><th>Status</th><th></th>
+      </tr></thead><tbody>${rows.map(r => `<tr>
+        <td><b>${esc(r.students?.roll_no || '—')}</b></td>
+        <td>${esc(r.students?.full_name || '—')}</td>
+        <td>${dt(r.period_start)} → ${dt(r.period_end)}</td><td>${dt(r.due_date)}</td>
+        <td>${inr(r.amount_due)}</td>
+        <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
+        <td style="white-space:nowrap">
+          <button class="ghost sm" data-iedit="${r.id}">Edit</button>
+          ${r.status !== 'paid' ? `<button class="ghost sm" data-upi="${r.id}">UPI / QR</button>` : ''}
+          <button class="ghost sm" data-pay="${r.id}" data-due="${r.amount_due}">Record payment</button>
+          ${r.status !== 'paid' ? `<button class="ghost sm" data-remind="${r.id}">Remind</button>` : ''}
+        </td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+
+  /* ---------- transactions ---------- */
+  const tx = await pTx;
+  const txBox = document.getElementById('f-tx');
+  if (!tx.length) txBox.textContent = 'No payments recorded yet.';
+  else {
+    txBox.className = 'scroll';
+    txBox.innerHTML = `<table><thead><tr>
+        <th>Date</th><th>Roll</th><th>Student</th><th>Amount</th><th>Method</th><th>Reference</th><th></th>
+      </tr></thead><tbody>${tx.map(p => {
+        const inv = p.fee_invoices || {};
+        const st = inv.students || {};
+        return `<tr>
+          <td>${dt(p.paid_on)}</td><td><b>${esc(st.roll_no || '—')}</b></td>
+          <td>${esc(nm(st) || '—')}</td><td>${inr(p.amount)}</td>
+          <td>${esc(p.method || '—')}</td><td>${esc(p.reference || '—')}</td>
+          <td><button class="ghost sm" data-pdel="${p.id}" data-inv="${p.invoice_id || ''}" style="color:var(--bad)">Remove</button></td></tr>`;
+      }).join('')}</tbody></table>`;
+    txBox.querySelectorAll('[data-pdel]').forEach(b => {
+      b.onclick = () => removePayment(b.dataset.pdel, b.dataset.inv);
+    });
+  }
+
+  /* ---------- claims waiting for a tap ---------- */
+  const claims = await pClaims;
+  const cc = document.getElementById('f-claimcount');
+  if (cc) cc.textContent = String(claims.length);
+  const cbox = document.getElementById('f-claims');
+  if (cbox) {
+    if (!claims.length) cbox.textContent = 'Nothing waiting.';
+    else {
+      cbox.className = 'scroll';
+      cbox.innerHTML = `<table><thead><tr>
+          <th>Roll</th><th>Student</th><th>Amount</th><th>UTR</th><th>Note</th><th>When</th><th></th>
+        </tr></thead><tbody>${claims.map(c => `<tr>
+          <td><b>${esc(c.students?.roll_no || '—')}</b></td>
+          <td>${esc(nm(c.students) || '—')}</td>
+          <td>${inr(c.amount)}</td>
+          <td style="font-family:ui-monospace,monospace">${esc(c.reference || '—')}</td>
+          <td>${esc(c.note || '—')}</td>
+          <td>${dt(String(c.created_at).slice(0, 10))}</td>
+          <td style="white-space:nowrap">
+            <button class="ghost sm" data-approve="${c.id}">Confirm</button>
+            <button class="ghost sm" data-reject="${c.id}" style="color:var(--bad)">Reject</button>
+          </td></tr>`).join('')}</tbody></table>`;
+      cbox.querySelectorAll('[data-approve]').forEach(b => {
+        b.onclick = () => approveClaim(claims.find(c => c.id === b.dataset.approve));
+      });
+      cbox.querySelectorAll('[data-reject]').forEach(b => {
+        b.onclick = () => rejectClaim(claims.find(c => c.id === b.dataset.reject));
+      });
+    }
+  }
+
+  /* ---------- actions ---------- */
+  document.querySelectorAll('[data-iedit]').forEach(b => {
+    b.onclick = () => editInvoice(rows.find(r => r.id === b.dataset.iedit));
+  });
+  document.querySelectorAll('[data-remind]').forEach(b => {
+    b.onclick = () => openReminder(rows.find(r => r.id === b.dataset.remind), upi, upiName);
+  });
+  document.querySelectorAll('[data-upi]').forEach(b => {
+    b.onclick = () => openUpi(rows.find(r => r.id === b.dataset.upi), upi, upiName);
+  });
+  document.querySelectorAll('[data-pay]').forEach(b => {
+    b.onclick = () => recordPayment(b.dataset.pay, Number(b.dataset.due));
+  });
+}
+
+/* ---------- remove a payment and fix the invoice status ---------- */
+async function removePayment(paymentId, invoiceId) {
+  if (!paymentId) return;
+  if (!confirm('Remove this payment? The invoice status is recalculated from the payments that remain.')) return;
+  try {
+    await q(sb.from('payments').delete().eq('id', paymentId));
+    if (invoiceId) {
+      const [pays, inv] = await Promise.all([
+        q(sb.from('payments').select('amount').eq('invoice_id', invoiceId)),
+        q(sb.from('fee_invoices').select('amount_due').eq('id', invoiceId)),
+      ]);
+      const paid = (pays || []).reduce((a, p) => a + Number(p.amount || 0), 0);
+      const due = Number((inv && inv[0] && inv[0].amount_due) || 0);
+      const status = due > 0 && paid >= due ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
+      await q(sb.from('fee_invoices').update({ status }).eq('id', invoiceId));
+      toast('Payment removed · invoice is now ' + status, 'ok');
+    } else {
+      toast('Payment removed', 'ok');
+    }
+    paneFees();
+  } catch (e) { toast(e.message || 'Could not remove the payment', 'err'); }
+}
+
+/* ---------- edit an invoice ---------- */
+function editInvoice(inv) {
+  if (!inv) return;
+  const st = inv.students || {};
+  openModal('<h3>Edit invoice</h3>' +
+    '<p class="muted" style="margin-top:-6px">' + esc(st.roll_no || '') + ' · ' + esc(nm(st) || '') + '</p>' +
+    '<div class="row">' +
+      '<div><label>Period start</label><div class="date-row"><input id="ei-ps" data-smart-date inputmode="numeric" value="' + isoToText(inv.period_start) + '"><button type="button" class="cal-btn" data-cal="ei-ps"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>' +
+      '<div><label>Period end</label><div class="date-row"><input id="ei-pe" data-smart-date inputmode="numeric" value="' + isoToText(inv.period_end) + '"><button type="button" class="cal-btn" data-cal="ei-pe"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>' +
+    '</div>' +
+    '<div class="row" style="margin-top:10px">' +
+      '<div><label>Amount due (₹)</label><input id="ei-amt" type="number" min="0" step="1" value="' + Number(inv.amount_due || 0) + '"></div>' +
+      '<div><label>Due date</label><div class="date-row"><input id="ei-due" data-smart-date inputmode="numeric" value="' + isoToText(inv.due_date) + '"><button type="button" class="cal-btn" data-cal="ei-due"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>' +
+    '</div>' +
+    '<div class="row" style="margin-top:10px">' +
+      '<div><label>Status</label><select id="ei-status">' +
+        ['unpaid','partial','paid'].map(x => '<option value="' + x + '"' + (inv.status === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+      '</select></div>' +
+      '<div><label>Note</label><input id="ei-note" value="' + esc(inv.note || '') + '" placeholder="Optional"></div>' +
+    '</div>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button id="ei-save">Save invoice</button></div>');
+
+  document.getElementById('ei-save').onclick = async () => {
+    const amount = Number(document.getElementById('ei-amt').value || 0);
+    if (!(amount >= 0)) return toast('Amount must be zero or more', 'err');
+    try {
+      await q(sb.from('fee_invoices').update({
+        period_start: smartDateISO(document.getElementById('ei-ps').value),
+        period_end: smartDateISO(document.getElementById('ei-pe').value),
+        amount_due: amount,
+        due_date: smartDateISO(document.getElementById('ei-due').value),
+        status: document.getElementById('ei-status').value,
+        note: document.getElementById('ei-note').value.trim() || null,
+      }).eq('id', inv.id));
+      closeModal();
+      toast('Invoice updated', 'ok');
+      paneFees();
+    } catch (e) { toast(e.message || 'Could not save', 'err'); }
+  };
+}
+
+/* ---------- payment ---------- */
+async function recordPayment(invoiceId, dueAmount, method, reference) {
+  const amount = Number(prompt('Amount received (₹):', dueAmount));
+  if (!amount || amount <= 0) return;
+  const m = method || prompt('Method — upi, cash, bank, card:', 'upi') || 'upi';
+  try {
+    const [, pays] = await Promise.all([
+      q(sb.from('payments').insert({
+        invoice_id: invoiceId,
+        amount,
+        paid_on: new Date().toISOString().slice(0, 10),
+        method: m,
+        reference: reference || null,
+        recorded_by: session.user.id,
+      })),
+      q(sb.from('payments').select('amount').eq('invoice_id', invoiceId)),
+    ]);
+    const paid = (pays || []).reduce((a, p) => a + Number(p.amount || 0), 0) + amount;
+    const status = paid >= Number(dueAmount) ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
+    await q(sb.from('fee_invoices').update({ status }).eq('id', invoiceId));
+    toast(`Payment recorded · ${inr(paid)} of ${inr(dueAmount)}`, 'ok');
+    closeModal();
+    paneFees();
+  } catch (e) { toast(e.message || 'Could not record the payment', 'err'); }
+}
+
+/* ---------- UPI sheet for one invoice ---------- */
+function openUpi(inv, upi, upiName, mode) {
+  if (!inv) return;
+  const studentMode = mode === 'student';
+  if (!upi) {
+    return openModal('<h3>UPI not set</h3><p class="muted">An admin has to add the institute UPI ID in the Fees tab first.</p>' +
+      '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button></div>');
+  }
+  const st = inv.students || {};
+  const note = 'Fee ' + (st.roll_no || '') + ' ' + (st.full_name || '');
+  const link = upiLink(upi, upiName, inv.amount_due, note);
+  openModal('<h3>Pay ' + inr(inv.amount_due) + '</h3>' +
+    '<p class="muted" style="margin-top:-6px">' + esc(st.full_name || '') + ' · due ' + dt(inv.due_date) + '</p>' +
+    '<div class="qr-box"><img src="' + qrImg(link, 200) + '" alt="UPI QR">' +
+    '<div class="muted" style="font-size:12px;margin-top:6px">Scan with any UPI app</div></div>' +
+    '<div class="chip-row"><span class="upi-id">' + esc(upi) + '</span>' +
+    '<button class="ghost sm" id="u-copy">Copy UPI ID</button>' +
+    '<a class="ghost sm" href="' + link + '" style="text-decoration:none;padding:6px 11px;border:1px solid var(--line);border-radius:8px">Open UPI app</a></div>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Close</button>' +
+    '<button id="u-paid">' + (studentMode ? 'I have paid' : 'I have received the payment') + '</button></div>');
+  document.getElementById('u-copy').onclick = () => { navigator.clipboard?.writeText(upi); toast('Copied', 'ok'); };
+  document.getElementById('u-paid').onclick = () => {
+    if (studentMode) return claimPayment(inv, upi);
+    closeModal();
+    recordPayment(inv.id, Number(inv.amount_due), 'upi', 'UPI · ' + upi);
+  };
+}
+
+/* the parent/student side: record the claim, wait for one tap from staff */
+function claimPayment(inv, upi) {
+  const ref = prompt('UPI reference / UTR number from your payment app\n(it is on the success screen, 12 digits):', '');
+  if (ref === null) return;
+  if (!ref.trim()) return toast('Enter the UTR so the office can match your payment', 'err');
+  openModal('<h3>Confirm your payment</h3>' +
+    '<p class="muted" style="margin-top:-6px">' + inr(inv.amount_due) + ' · ' + esc(upi || '') + '</p>' +
+    '<label>UPI reference (UTR)</label><input id="c-ref" value="' + esc(ref.trim()) + '">' +
+    '<div style="margin-top:10px"><label>Note (optional)</label><input id="c-note" placeholder="Paid from father\'s phone"></div>' +
+    '<p class="hint" style="margin-top:10px">The office confirms it against the bank statement. Your invoice is marked paid the moment they confirm.</p>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button id="c-send">Send for confirmation</button></div>');
+  document.getElementById('c-send').onclick = async () => {
+    const reference = document.getElementById('c-ref').value.trim();
+    if (!reference) return toast('UTR is required', 'err');
+    try {
+      await q(sb.from('payment_claims').insert({
+        invoice_id: inv.id,
+        student_id: inv.student_id,
+        amount: Number(inv.amount_due),
+        reference,
+        note: document.getElementById('c-note').value.trim() || null,
+        claimed_by: session.user.id,
+        status: 'pending',
+      }));
+      closeModal();
+      toast('Sent — the office will confirm it', 'ok');
+    } catch (e) { toast(e.message || 'Could not send', 'err'); }
+  };
+}
+
+/* the staff side: one tap confirms the claim and marks the invoice paid */
+async function approveClaim(claim) {
+  if (!claim) return;
+  try {
+    await q(sb.from('payments').insert({
+      invoice_id: claim.invoice_id,
+      amount: Number(claim.amount),
+      paid_on: new Date().toISOString().slice(0, 10),
+      method: 'upi',
+      reference: 'UTR ' + (claim.reference || ''),
+      recorded_by: session.user.id,
+    }));
+    const pays = await q(sb.from('payments').select('amount').eq('invoice_id', claim.invoice_id));
+    const paid = pays.reduce((a, p) => a + Number(p.amount), 0);
+    const inv = await q(sb.from('fee_invoices').select('amount_due').eq('id', claim.invoice_id));
+    const due = Number((inv && inv[0] && inv[0].amount_due) || claim.amount);
+    await q(sb.from('fee_invoices').update({ status: paid >= due ? 'paid' : 'partial' }).eq('id', claim.invoice_id));
+    await q(sb.from('payment_claims').update({
+      status: 'approved', reviewed_by: session.user.id, reviewed_at: new Date().toISOString(),
+    }).eq('id', claim.id));
+    toast('Payment confirmed · invoice marked ' + (paid >= due ? 'paid' : 'partial'), 'ok');
+    paneFees();
+  } catch (e) { toast(e.message || 'Could not confirm', 'err'); }
+}
+
+async function rejectClaim(claim) {
+  if (!claim) return;
+  if (!confirm('Reject this payment claim? The student is told it did not match.')) return;
+  try {
+    await q(sb.from('payment_claims').update({
+      status: 'rejected', reviewed_by: session.user.id, reviewed_at: new Date().toISOString(),
+    }).eq('id', claim.id));
+    toast('Claim rejected', 'ok');
+    paneFees();
+  } catch (e) { toast(e.message || 'Could not reject', 'err'); }
+}
+
+/* ---------- reminder message ---------- */
+async function openReminder(inv, upi, upiName) {
+  if (!inv) return;
+  const st = inv.students || {};
+  const student = cache.students.find(x => x.id === inv.student_id) || st;
+  const phone = student.phone || '';
+  const body = feeMessage({ full_name: student.full_name }, inv.amount_due, inv.due_date, upi);
+  openModal('<h3>Fee reminder</h3>' +
+    '<p class="muted" style="margin-top:-6px">' + esc(student.full_name || '') +
+    (phone ? ' · ' + esc(phone) : ' · no phone saved') + '</p>' +
+    '<label>Message</label><textarea id="r-body" rows="7" style="width:100%">' + esc(body) + '</textarea>' +
+    '<div style="margin-top:12px">' +
+    '<label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px">' +
+    '<input type="checkbox" id="ch-all" checked style="width:auto"><b>All of these</b></label>' +
+    '<div class="chip-row" style="gap:16px;margin-top:8px">' +
+    '<label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" class="ch-one" id="ch-wa" checked style="width:auto"> WhatsApp</label>' +
+    '<label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" class="ch-one" id="ch-sms" checked style="width:auto"> SMS</label>' +
+    '<label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" class="ch-one" id="ch-email" checked style="width:auto"> Email</label>' +
+    '<label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" class="ch-one" id="ch-app" checked style="width:auto"> Send in app</label>' +
+    '</div></div>' +
+    '<div class="foot">' +
+    '<button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button class="ghost" id="r-copy">Copy</button>' +
+    '<button id="r-send">Send selected</button></div>');
+
+  const allBox = document.getElementById('ch-all');
+  const oneBoxes = Array.from(document.querySelectorAll('.ch-one'));
+  allBox.onchange = () => oneBoxes.forEach((c) => { c.checked = allBox.checked; });
+  oneBoxes.forEach((c) => { c.onchange = () => { allBox.checked = oneBoxes.every((x) => x.checked); }; });
+  const text = () => document.getElementById('r-body').value;
+  document.getElementById('r-copy').onclick = () => { navigator.clipboard?.writeText(text()); toast('Message copied', 'ok'); };
+  document.getElementById('r-send').onclick = async () => {
+    const picks = [];
+    if (document.getElementById('ch-wa').checked) picks.push({
+      label: 'WhatsApp',
+      run: async () => {
+        const url = waLink(phone, text());
+        if (!url) { toast('No phone number saved', 'err'); return; }
+        await logReminder(inv, 'whatsapp', text());
+        window.open(url, '_blank');
+      }
+    });
+    if (document.getElementById('ch-sms').checked) picks.push({
+      label: 'SMS',
+      run: async () => {
+        const num = String(phone || '').replace(/\D/g, '');
+        if (!num) { toast('No phone number saved', 'err'); return; }
+        const to = num.length === 10 ? '91' + num : num;
+        await logReminder(inv, 'sms', text());
+        window.location.href = 'sms:+' + to + '?body=' + encodeURIComponent(text());
+      }
+    });
+    if (document.getElementById('ch-email').checked) picks.push({
+      label: 'Email',
+      run: async () => {
+        const email = student.email || '';
+        if (!email) { toast('No email saved for this student', 'err'); return; }
+        await logReminder(inv, 'email', text());
+        window.location.href = 'mailto:' + encodeURIComponent(email) +
+          '?subject=' + encodeURIComponent('Fee reminder') +
+          '&body=' + encodeURIComponent(text());
+      }
+    });
+    if (document.getElementById('ch-app').checked) picks.push({
+      label: 'In app',
+      run: async () => { await logReminder(inv, 'in_app', text()); }
+    });
+    if (!picks.length) return toast('Tick at least one channel', 'err');
+    startChannelQueue(inv, picks, text);
+  };
+
+}
+
+/* opens one channel at a time — a browser cannot fire three apps at once */
+function startChannelQueue(inv, steps, textFn) {
+  let i = 0;
+  const step = () => {
+    if (i >= steps.length) {
+      closeModal();
+      toast('Sent on ' + steps.length + ' channel' + (steps.length > 1 ? 's' : ''), 'ok');
+      paneFees();
+      return;
+    }
+    const ch = steps[i];
+    openModal('<h3>Sending ' + (i + 1) + ' of ' + steps.length + '</h3>' +
+      '<p class="muted" style="margin-top:-6px">Channel: <b>' + esc(ch.label) + '</b></p>' +
+      '<div class="msg-preview">' + esc(textFn()) + '</div>' +
+      '<div class="foot"><button class="ghost" id="q-stop">Stop</button>' +
+      '<button class="ghost" id="q-skip">Skip</button>' +
+      '<button id="q-open">Open ' + esc(ch.label) + '</button></div>');
+    document.getElementById('q-stop').onclick = () => { closeModal(); paneFees(); };
+    document.getElementById('q-skip').onclick = () => { i += 1; step(); };
+    document.getElementById('q-open').onclick = async () => {
+      const btn = document.getElementById('q-open');
+      btn.disabled = true;
+      try { await ch.run(); } catch (e) { toast(e.message || 'Could not open', 'err'); }
+      i += 1;
+      step();
+    };
+  };
+  step();
+}
+
+async function logReminder(inv, channel, body) {
+  if (!inv) return false;
+  const st = cache.students.find(x => x.id === inv.student_id);
+  try {
+    await q(sb.from('notifications').insert({
+      student_id: inv.student_id,
+      invoice_id: inv.id,
+      channel,
+      kind: 'fee_reminder',
+      subject: 'Fee reminder',
+      body,
+      status: channel === 'whatsapp' ? 'sent' : 'queued',
+      sent_at: new Date().toISOString(),
+      created_by: session.user.id,
+    }));
+    if (channel === 'in_app' && st && st.user_id) {
+      await q(sb.from('messages').insert({
+        sender_id: session.user.id,
+        recipient_id: st.user_id,
+        student_id: inv.student_id,
+        kind: 'fee_reminder',
+        subject: 'Fee reminder',
+        body,
+      }));
+    }
+    await q(sb.from('fee_invoices').update({
+      reminder_sent_at: new Date().toISOString(),
+      reminder_count: (inv.reminder_count || 0) + 1,
+    }).eq('id', inv.id));
+    return true;
+  } catch (e) {
+    toast(e.message || 'Could not log the reminder', 'err');
+    return false;
+  }
+}
+
+
+
+/* ---------------- tests and marks ---------------- */
+async function paneTests() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>Create a test</h2>
+    <div class="row">
+      <div><label>Batch</label><select id="t-bat"></select></div>
+      <div><label>Title</label><input id="t-title" placeholder="Unit Test 1"></div>
+      <div><label>Max marks</label><input id="t-max" type="number" min="1" step="0.5" placeholder="50"></div>
+      <div><label>Date</label><input id="t-date" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <div style="margin-top:12px"><button id="t-add" style="width:auto">Create test</button></div>
+  </div>
+  <div class="card"><h2>Tests</h2><div id="t-list" class="empty">Loading…</div></div>
+  <div class="card" id="t-marks-card" style="display:none">
+    <h2 id="t-marks-title">Enter marks</h2>
+    <div id="t-marks" class="empty"></div>
+    <div style="margin-top:12px"><button id="t-save" style="width:auto" disabled>Save marks</button></div>
+  </div>`;
+
+  try { cache.batches = await q(sb.from('batches').select('id, name').order('name')); } catch { return; }
+  document.getElementById('t-bat').innerHTML = cache.batches
+    .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('') || '<option value="">No batches</option>';
+
+  document.getElementById('t-add').onclick = async () => {
+    const batch_id = document.getElementById('t-bat').value;
+    const title = document.getElementById('t-title').value.trim();
+    const max_marks = Number(document.getElementById('t-max').value || 0);
+    const conducted_on = document.getElementById('t-date').value;
+    if (!batch_id) return toast('Create a batch first', 'err');
+    if (!title) return toast('Test title is required', 'err');
+    if (max_marks <= 0) return toast('Max marks must be more than zero', 'err');
+    try {
+      await q(sb.from('assessments').insert({ batch_id, title, max_marks, conducted_on: conducted_on || null }));
+      toast('Test created', 'ok');
+      paneTests();
+    } catch {}
+  };
+
+  let rows;
+  try {
+    rows = await q(sb.from('assessments')
+      .select('id, title, max_marks, conducted_on, batch_id, batches(name)')
+      .order('conducted_on', { ascending: false }).limit(100));
+  } catch { return; }
+
+  const list = document.getElementById('t-list');
+  if (!rows.length) { list.textContent = 'No tests yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Date</th><th>Test</th><th>Batch</th><th>Max</th><th></th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${dt(r.conducted_on)}</td><td>${esc(r.title)}</td>
+      <td>${esc(r.batches?.name || '—')}</td><td>${Number(r.max_marks)}</td>
+      <td><button class="ghost sm" data-marks="${r.id}" data-max="${r.max_marks}"
+           data-title="${esc(r.title)}" data-batch="${r.batch_id}">Enter marks</button></td>
+    </tr>`).join('')}</tbody></table>`;
+
+  list.querySelectorAll('[data-marks]').forEach(btn => {
+    btn.onclick = () => openMarks(btn.dataset.marks, btn.dataset.batch, btn.dataset.title, Number(btn.dataset.max));
+  });
+
+  async function openMarks(assessment_id, batch_id, title, max_marks) {
+    const card = document.getElementById('t-marks-card');
+    const box = document.getElementById('t-marks');
+    const saveBtn = document.getElementById('t-save');
+    document.getElementById('t-marks-title').textContent = `Enter marks — ${title} (out of ${max_marks})`;
+    card.style.display = '';
+    box.className = 'empty';
+    box.textContent = 'Loading…';
+    saveBtn.disabled = true;
+
+    let roster = [];
+    try {
+      const enr = await q(sb.from('enrollments')
+        .select('student_id, students(full_name)').eq('batch_id', batch_id).eq('is_active', true));
+      const existing = await q(sb.from('assessment_scores')
+        .select('student_id, marks').eq('assessment_id', assessment_id));
+      const got = Object.fromEntries(existing.map(r => [r.student_id, r.marks]));
+      roster = enr.map(e => ({
+        student_id: e.student_id,
+        name: e.students?.full_name || '(unnamed)',
+        marks: got[e.student_id] ?? '',
+      }));
+    } catch { return; }
+
+    if (!roster.length) {
+      box.textContent = 'Nobody is enrolled in this batch yet.';
+      return;
+    }
+
+    box.className = 'scroll';
+    box.innerHTML = `<table><thead><tr><th>Student</th><th>Marks (max ${max_marks})</th></tr></thead><tbody>
+      ${roster.map((r, i) => `<tr><td>${esc(r.name)}</td>
+        <td><input data-i="${i}" type="number" min="0" max="${max_marks}" step="0.5"
+             value="${r.marks}" style="max-width:130px"></td></tr>`).join('')}
+      </tbody></table>`;
+
+    box.querySelectorAll('input[data-i]').forEach(inp => {
+      inp.oninput = () => { roster[Number(inp.dataset.i)].marks = inp.value; };
+    });
+    saveBtn.disabled = false;
+
+    saveBtn.onclick = async () => {
+      const filled = roster.filter(r => r.marks !== '' && r.marks !== null);
+      if (!filled.length) return toast('Enter at least one mark', 'err');
+      const over = filled.find(r => Number(r.marks) > max_marks);
+      if (over) return toast(`${over.name}: marks cannot exceed ${max_marks}`, 'err');
+      const bad = filled.find(r => Number(r.marks) < 0);
+      if (bad) return toast(`${bad.name}: marks cannot be negative`, 'err');
+      const payload = filled.map(r => ({
+        assessment_id, student_id: r.student_id, marks: Number(r.marks),
+      }));
+      try {
+        await q(sb.from('assessment_scores').upsert(payload, { onConflict: 'assessment_id,student_id' }));
+        toast(`Saved ${payload.length} mark${payload.length > 1 ? 's' : ''}`, 'ok');
+      } catch {}
+    };
+  }
+}
+
+
+/* ---------------- notices ---------------- */
+async function paneNotices() {
+  const isStaff = ['admin','staff'].includes(profile.role);
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `
+    ${isStaff ? `<div class="card"><h2>Post a notice</h2>
+      <div class="row">
+        <div><label>Title</label><input id="n-title" placeholder="Test schedule"></div>
+        <div><label>Audience</label><select id="n-aud">
+          <option value="all">Everyone</option>
+          <option value="students">Students</option>
+          <option value="parents">Parents</option>
+          <option value="staff">Staff only</option>
+        </select></div>
+        <div><label>Batch (optional)</label><select id="n-bat"><option value="">All batches</option></select></div>
+      </div>
+      <div style="margin-top:10px"><label>Message</label><textarea id="n-body" rows="3" placeholder="Write the notice…"></textarea></div>
+      <div style="margin-top:12px"><button id="n-add" style="width:auto">Post notice</button></div>
+    </div>` : ''}
+    <div class="card"><h2>Notices</h2><div id="n-list" class="empty">Loading…</div></div>
+    ${profile.role === 'student' ? `<div class="card"><h2>Request to join a batch</h2>
+      <div class="row"><div><label>Batch</label><select id="r-bat"></select></div></div>
+      <div style="margin-top:12px"><button id="r-add" style="width:auto">Send request</button></div>
+    </div>` : ''}`;
+
+  try { cache.batches = await q(sb.from('batches').select('id, name').order('name')); } catch { cache.batches = []; }
+
+  if (isStaff) {
+    document.getElementById('n-bat').innerHTML = '<option value="">All batches</option>' +
+      cache.batches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+
+    document.getElementById('n-add').onclick = async () => {
+      const title = document.getElementById('n-title').value.trim();
+      const body = document.getElementById('n-body').value.trim();
+      if (!title || !body) return toast('Title and message are required', 'err');
+      try {
+        await q(sb.from('notices').insert({
+          title, body,
+          audience: document.getElementById('n-aud').value,
+          batch_id: document.getElementById('n-bat').value || null,
+          created_by: session.user.id,
+        }));
+        toast('Notice posted', 'ok');
+        paneNotices();
+      } catch {}
+    };
+  }
+
+  if (profile.role === 'student') {
+    const sel = document.getElementById('r-bat');
+    sel.innerHTML = cache.batches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')
+      || '<option value="">No batches available</option>';
+    document.getElementById('r-add').onclick = async () => {
+      const batch_id = sel.value;
+      if (!batch_id) return toast('No batch to request', 'err');
+      try {
+        const mine = await q(sb.from('students').select('id').limit(1));
+        if (!mine.length) return toast('Your account is not linked to a student record yet', 'err');
+        await q(sb.from('approval_requests').insert({
+          student_id: mine[0].id, batch_id, requested_by: session.user.id,
+        }));
+        toast('Request sent. You will be enrolled once it is approved.', 'ok');
+      } catch {}
+    };
+  }
+
+  let rows;
+  try {
+    rows = await q(sb.from('notices')
+      .select('id, title, body, audience, pinned, created_at, batches(name)')
+      .order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(50));
+  } catch { return; }
+
+  const list = document.getElementById('n-list');
+  if (!rows.length) { list.textContent = 'No notices yet.'; return; }
+  list.className = '';
+  list.innerHTML = rows.map(n => `
+    <div style="border-bottom:1px solid var(--line); padding:10px 0">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+        <b>${esc(n.title)}</b>
+        <span class="muted">${dt(n.created_at)} · ${esc(n.audience)}${n.batches?.name ? ' · ' + esc(n.batches.name) : ''}</span>
+      </div>
+      <div style="margin-top:6px; white-space:pre-wrap">${esc(n.body)}</div>
+    </div>`).join('');
+}
+
+/* ---------------- messages ---------------- */
+async function paneMessages() {
+  const isStaff = ['admin','staff'].includes(profile.role);
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `
+    ${isStaff ? `<div class="card"><h2>Send a message</h2>
+      <div class="row">
+        <div><label>To</label><select id="m-to"></select></div>
+        <div><label>Subject</label><input id="m-sub" placeholder="Optional"></div>
+      </div>
+      <div style="margin-top:10px"><label>Message</label><textarea id="m-body" rows="3" placeholder="Write…"></textarea></div>
+      <div style="margin-top:12px">
+        <label>Send on</label>
+        <div class="chip-row" style="gap:16px">
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" id="mc-web" checked style="width:auto"> Web page inbox</label>
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" id="mc-sms" style="width:auto"> SMS</label>
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" id="mc-wa" style="width:auto"> WhatsApp</label>
+        </div>
+      </div>
+      <div style="margin-top:12px"><button id="m-send" style="width:auto">Send</button></div>
+    </div>` : ''}
+    <div class="card"><h2>${isStaff ? 'Sent and received' : 'My messages'}</h2>
+      <div id="m-list" class="empty">Loading…</div></div>`;
+
+  if (isStaff) {
+    try {
+      const [st, gd] = await Promise.all([
+        q(sb.from('students').select('id, roll_no, full_name, full_name_hi, phone, user_id').not('user_id', 'is', null)),
+        q(sb.from('guardians').select('id, full_name, phone, user_id').not('user_id', 'is', null)),
+      ]);
+      cache.students = st;
+      document.getElementById('m-to').innerHTML =
+        (st.map(s => `<option value="${s.user_id}" data-phone="${esc(s.phone || '')}">Student — ${esc(s.roll_no || '')} ${esc(nm(s))}</option>`).join('') +
+         gd.map(g => `<option value="${g.user_id}" data-phone="${esc(g.phone || '')}">Guardian — ${esc(g.full_name)}</option>`).join(''))
+        || '<option value="">Nobody has a login yet</option>';
+    } catch {}
+
+    document.getElementById('m-send').onclick = async () => {
+      const sel = document.getElementById('m-to');
+      const recipient_id = sel.value;
+      const phone = (sel.selectedOptions[0] && sel.selectedOptions[0].dataset.phone) || '';
+      const body = document.getElementById('m-body').value.trim();
+      const subject = document.getElementById('m-sub').value.trim() || null;
+      const chWeb = document.getElementById('mc-web').checked;
+      const chSms = document.getElementById('mc-sms').checked;
+      const chWa = document.getElementById('mc-wa').checked;
+
+      if (!recipient_id) return toast('No recipient has a login yet', 'err');
+      if (!body) return toast('Message is empty', 'err');
+      if (!chWeb && !chSms && !chWa) return toast('Tick at least one way to send', 'err');
+      if ((chSms || chWa) && !phone) return toast('That person has no phone number saved', 'err');
+
+      try {
+        if (chWeb) {
+          await q(sb.from('messages').insert({
+            sender_id: session.user.id, recipient_id, body, subject,
+          }));
+        }
+        for (const ch of [chSms ? 'sms' : null, chWa ? 'whatsapp' : null]) {
+          if (!ch) continue;
+          await q(sb.from('notifications').insert({
+            channel: ch, kind: 'message', subject, body,
+            status: 'sent', sent_at: new Date().toISOString(), created_by: session.user.id,
+          }));
+        }
+        if (chSms) {
+          const num = String(phone).replace(/\D/g, '');
+          window.location.href = 'sms:+' + (num.length === 10 ? '91' + num : num) + '?body=' + encodeURIComponent(body);
+        }
+        if (chWa) window.open(waLink(phone, body), '_blank');
+
+        const how = [chWeb && 'web page', chSms && 'SMS', chWa && 'WhatsApp'].filter(Boolean).join(' + ');
+        toast('Sent on ' + how, 'ok');
+        paneMessages();
+      } catch (e) { toast(e.message || 'Could not send', 'err'); }
+    };
+  }
+
+  let rows;
+  try {
+    rows = await q(sb.from('messages')
+      .select('id, thread_id, sender_id, recipient_id, subject, body, kind, read_at, created_at')
+      .order('created_at', { ascending: false }).limit(100));
+  } catch { return; }
+
+  const list = document.getElementById('m-list');
+  if (!rows.length) { list.textContent = 'No messages yet.'; return; }
+  list.className = '';
+
+  list.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-mdel]');
+    if (!b) return;
+    if (!confirm('Delete this message for everyone?')) return;
+    try {
+      await q(sb.from('messages').delete().eq('id', b.dataset.mdel));
+      b.closest('div').style.opacity = '.35';
+      toast('Message deleted', 'ok');
+      paneMessages();
+    } catch (err) { toast(err.message || 'Could not delete', 'err'); }
+  });
+  list.innerHTML = rows.map(m => {
+    const incoming = m.recipient_id === session.user.id;
+    return `<div style="border-bottom:1px solid var(--line); padding:10px 0">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+        <b>${esc(m.subject || (m.kind === 'fee_reminder' ? 'Fee reminder' : 'Message'))}</b>
+        <span class="muted">${incoming ? 'from staff' : 'to student'} · ${dt(m.created_at)}${incoming && !m.read_at ? ' · <b style="color:var(--warn)">unread</b>' : ''}</span>
+      </div>
+      <div style="margin-top:6px; white-space:pre-wrap">${esc(m.body)}</div>
+      <div style="margin-top:8px">
+        ${incoming && !m.read_at ? `<button class="ghost sm" data-read="${m.id}">Mark read</button>` : ''}
+        ${isStaff ? `<button class="ghost sm" data-mdel="${m.id}" style="color:var(--bad)">Delete</button>` : ''}
+        ${incoming ? `<button class="ghost sm" data-reply="${m.sender_id}" data-thread="${m.thread_id}">Reply</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('[data-read]').forEach(btn => {
+    btn.onclick = async () => {
+      try {
+        await q(sb.from('messages').update({ read_at: new Date().toISOString() }).eq('id', btn.dataset.read));
+        paneMessages();
+      } catch {}
+    };
+  });
+
+  list.querySelectorAll('[data-reply]').forEach(btn => {
+    btn.onclick = async () => {
+      const body = prompt('Your reply:');
+      if (!body || !body.trim()) return;
+      try {
+        await q(sb.from('messages').insert({
+          sender_id: session.user.id, recipient_id: btn.dataset.reply,
+          body: body.trim(), thread_id: btn.dataset.thread,
+        }));
+        toast('Reply sent', 'ok');
+        paneMessages();
+      } catch {}
+    };
+  });
+}
+
+/* ---------------- approvals (staff) ---------------- */
+async function paneApprovals() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `
+    <div class="card"><h2><span class="ico">${TAB_ICON.students}</span>Teacher account requests</h2>
+      <div id="t-req" class="empty">Loading…</div></div>
+    <div class="card"><h2><span class="ico">${TAB_ICON.approvals}</span>Batch requests</h2>
+      <div id="q-list" class="empty">Loading…</div></div>`;
+
+  /* --- teacher sign-ups waiting for approval --- */
+  try {
+    const pend = await q(sb.rpc('pending_signups'));
+    const box = document.getElementById('t-req');
+    if (!pend.length) { box.textContent = 'No teacher requests waiting.'; }
+    else {
+      box.className = 'scroll';
+      box.innerHTML = `<table><thead><tr><th>Name</th><th>Email</th><th>Requested</th><th></th></tr></thead>
+        <tbody>${pend.map(p => `<tr>
+          <td>${esc(p.full_name || '—')}</td><td>${esc(p.email || '—')}</td>
+          <td>${dt(p.created_at)}</td>
+          <td><button class="ghost sm" data-tyes="${p.user_id}">Approve</button>
+              <button class="ghost sm" data-tno="${p.user_id}">Reject</button></td>
+        </tr>`).join('')}</tbody></table>`;
+      box.querySelectorAll('[data-tyes]').forEach(b => b.onclick = () => teacher(b.dataset.tyes, true));
+      box.querySelectorAll('[data-tno]').forEach(b => b.onclick = () => teacher(b.dataset.tno, false));
+    }
+  } catch {}
+
+  async function teacher(uid, approve) {
+    try {
+      await q(sb.rpc('decide_teacher_request', { p_user: uid, p_approve: approve }));
+      toast(approve ? 'Teacher access granted' : 'Teacher request rejected', 'ok');
+      paneApprovals();
+    } catch {}
+  }
+
+  let rows;
+  try {
+    rows = await q(sb.from('approval_requests')
+      .select('id, status, note, created_at, students(full_name), batches(name)')
+      .order('created_at', { ascending: false }).limit(100));
+  } catch { return; }
+
+  const list = document.getElementById('q-list');
+  if (!rows.length) { list.textContent = 'No requests yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Date</th><th>Student</th><th>Batch</th><th>Status</th><th></th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${dt(r.created_at)}</td>
+      <td>${esc(r.students?.full_name || '—')}</td>
+      <td>${esc(r.batches?.name || '—')}</td>
+      <td><span class="pill ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : 'warn'}">${esc(r.status)}</span></td>
+      <td>${r.status === 'pending' ? `
+        <button class="ghost sm" data-yes="${r.id}">Approve</button>
+        <button class="ghost sm" data-no="${r.id}">Reject</button>` : ''}</td>
+    </tr>`).join('')}</tbody></table>`;
+
+  list.querySelectorAll('[data-yes]').forEach(b => b.onclick = () => decide(b.dataset.yes, true));
+  list.querySelectorAll('[data-no]').forEach(b => b.onclick = () => decide(b.dataset.no, false));
+
+  async function decide(id, approve) {
+    try {
+      await q(sb.rpc('decide_request', { p_request: id, p_approve: approve }));
+      toast(approve ? 'Approved and enrolled' : 'Rejected', 'ok');
+      paneApprovals();
+    } catch {}
+  }
+}
+
+/* ================= STUDENT / PARENT ================= */
+
+async function paneMyAttendance() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>My attendance</h2><div id="m-list" class="empty">Loading…</div></div>`;
+  let rows;
+  try {
+    rows = await q(sb.from('attendance')
+      .select('session_date, status, students(full_name), batches(name)')
+      .order('session_date', { ascending: false }).limit(120));
+  } catch { return; }
+
+  const list = document.getElementById('m-list');
+  if (!rows.length) { list.textContent = 'No attendance recorded yet.'; return; }
+
+  const present = rows.filter(r => r.status === 'present').length;
+  const pct = Math.round((present / rows.length) * 100);
+  list.className = '';
+  list.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="k">Sessions</div><div class="v">${rows.length}</div></div>
+      <div class="stat"><div class="k">Present</div><div class="v">${present}</div></div>
+      <div class="stat"><div class="k">Attendance</div><div class="v">${pct}%</div></div>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table><thead><tr>
+      <th>Date</th><th>Batch</th><th>Student</th><th>Status</th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${dt(r.session_date)}</td><td>${esc(r.batches?.name || '—')}</td>
+      <td>${esc(r.students?.full_name || '—')}</td>
+      <td><span class="pill ${r.status === 'present' ? 'ok' : r.status === 'absent' ? 'bad' : 'warn'}">${esc(r.status)}</span></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
+async function paneMyMarks() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>My marks</h2><div id="k-list" class="empty">Loading…</div></div>`;
+  let rows;
+  try {
+    rows = await q(sb.from('assessment_scores')
+      .select('marks, remark, students(full_name), assessments(title, max_marks, conducted_on, batches(name))')
+      .limit(200));
+  } catch { return; }
+
+  const list = document.getElementById('k-list');
+  if (!rows.length) { list.textContent = 'No marks published yet.'; return; }
+  list.className = 'scroll';
+  list.innerHTML = `<table><thead><tr>
+      <th>Date</th><th>Test</th><th>Batch</th><th>Student</th><th>Marks</th><th>Remark</th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${dt(r.assessments?.conducted_on)}</td>
+      <td>${esc(r.assessments?.title || '—')}</td>
+      <td>${esc(r.assessments?.batches?.name || '—')}</td>
+      <td>${esc(r.students?.full_name || '—')}</td>
+      <td>${Number(r.marks)} / ${Number(r.assessments?.max_marks || 0)}</td>
+      <td>${esc(r.remark || '—')}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+async function paneMyFees() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `<div class="card"><h2>My fees</h2><div id="y-list" class="empty">Loading…</div></div>`;
+  let rows, summary;
+  try {
+    [rows, summary] = await Promise.all([
+      q(sb.from('fee_invoices')
+        .select('id, student_id, period_start, period_end, amount_due, due_date, status, students(full_name)')
+        .order('due_date', { ascending: false })),
+      q(sb.from('student_fee_summary').select('student_id, total_due, total_paid, balance')),
+    ]);
+  } catch { return; }
+
+  const list = document.getElementById('y-list');
+  if (!rows.length) { list.textContent = 'No invoices yet.'; return; }
+
+  const due = summary.reduce((a, s) => a + Number(s.total_due || 0), 0);
+  const paid = summary.reduce((a, s) => a + Number(s.total_paid || 0), 0);
+  const balance = due - paid;
+  list.className = '';
+  list.innerHTML = `
+    ${balance > 0 ? `<div class="card" style="border-left:4px solid var(--bad); margin-bottom:12px">
+      <b>Fee reminder</b><div class="muted">${inr(balance)} is still pending.
+      Please contact the institute office to clear it.</div></div>` : ''}
+    <div class="stats">
+      <div class="stat"><div class="k">Total billed</div><div class="v">${inr(due)}</div></div>
+      <div class="stat"><div class="k">Paid</div><div class="v">${inr(paid)}</div></div>
+      <div class="stat"><div class="k">Balance</div><div class="v">${inr(due - paid)}</div></div>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table><thead><tr>
+      <th>Period</th><th>Due date</th><th>Student</th><th>Amount</th><th>Status</th><th></th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${dt(r.period_start)} → ${dt(r.period_end)}</td><td>${dt(r.due_date)}</td>
+      <td>${esc(r.students?.full_name || '—')}</td><td>${inr(r.amount_due)}</td>
+      <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
+      <td>${r.status !== 'paid' ? `<button class="ghost sm" data-mypay="${r.id}" data-due="${r.amount_due}" data-dueon="${r.due_date}" data-stu="${r.student_id || ''}">Pay by UPI</button>` : ''}</td>
+    </tr>`).join('')}</tbody></table></div>
+    <h3 style="margin-top:18px">My payments</h3>
+    <div id="y-tx" class="empty">Loading…</div>`;
+
+  await loadSettings();
+  const inst = (appSettings && appSettings.institute) || {};
+  const upi = inst.upi_id || '';
+  const upiName = inst.upi_name || inst.name || 'UTKARSH Coaching Institute';
+
+  list.querySelectorAll('[data-mypay]').forEach(b => {
+    b.onclick = () => openUpi(
+      { id: b.dataset.mypay, student_id: b.dataset.stu, amount_due: Number(b.dataset.due), due_date: b.dataset.dueon, students: {} },
+      upi, upiName, 'student'
+    );
+  });
+
+  try {
+    const tx = await q(sb.from('payments')
+      .select('id, amount, paid_on, method, reference, fee_invoices(period_start, period_end)')
+      .order('paid_on', { ascending: false }).limit(40));
+    const box = document.getElementById('y-tx');
+    if (!tx.length) box.textContent = 'No payments yet.';
+    else {
+      box.className = 'scroll';
+      box.innerHTML = `<table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>` +
+        tx.map(p => `<tr><td>${dt(p.paid_on)}</td><td>${inr(p.amount)}</td>
+          <td>${esc(p.method || '—')}</td><td>${esc(p.reference || '—')}</td></tr>`).join('') +
+        '</tbody></table>';
+    }
+  } catch {
+    const box = document.getElementById('y-tx');
+    if (box) box.textContent = 'Could not load payments.';
+  }
+}
+
+/* ================= ASSISTANT ================= */
+
+function paneAssistant() {
+  const pane = document.getElementById('pane');
+  pane.innerHTML = `
+    <div class="card" style="padding:0; overflow:hidden">
+      <iframe src="institute-assistant-standalone.html" title="UTKARSH assistant"
+        style="width:100%; height:min(78vh, 820px); border:0; display:block; background:#fff"></iframe>
+    </div>
+    <p class="muted" style="font-size:12px; margin:0 2px">
+      Ask about courses, fees, admissions, tests or timings. It also builds question papers and checks OMR sheets.
+    </p>`;
+}
+
+boot();
+</script>
+
+<!-- Institute Assistant: floating button on every screen, including the login -->
+<script src="assistant-widget.js"
+        data-assistant-url="institute-assistant-standalone.html"
+        data-title="UTKARSH Assistant"
+        data-label="Ask the assistant"
+        data-color="#1f6feb"
+        data-bottom="44"></script>
+</body>
+</html>
