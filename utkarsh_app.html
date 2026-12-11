@@ -46,7 +46,7 @@
   table{width:100%; border-collapse:collapse; font-size:14px}
   th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
   th{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; font-weight:600}
-  .scroll{overflow-x:auto; margin:0 -4px}
+  .scroll{ overscroll-behavior:contain; -webkit-overflow-scrolling:touch;overflow-x:auto; margin:0 -4px}
   .tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px}
   .tabs button{flex:0 0 auto; width:auto; background:transparent; color:var(--muted); border-color:var(--line); font-weight:500}
   .tabs button.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
@@ -55,7 +55,7 @@
   .pill.ok{background:rgba(47,191,113,.15); color:var(--ok)}
   .pill.bad{background:rgba(232,86,79,.15); color:var(--bad)}
   .pill.warn{background:rgba(232,178,58,.15); color:var(--warn)}
-  .modal-back{position:fixed;inset:0;background:rgba(15,27,45,.5);display:flex;align-items:center;
+  .modal-back{position:fixed;inset:0;background:rgba(15,27,45,.55);display:flex;align-items:center;
     justify-content:center;padding:16px;z-index:50}
   .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:520px;width:100%;
     max-height:90vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(16,24,40,.3)}
@@ -108,6 +108,7 @@
 /* ================= liquid glass layer ================= */
 :root{
   --glass: rgba(255,255,255,.58);
+  --glass-solid: rgba(255,255,255,.90);
   --glass-2: rgba(255,255,255,.34);
   --glass-line: rgba(255,255,255,.72);
   --glass-shadow: 0 22px 44px -22px rgba(16,24,40,.5), 0 2px 10px rgba(16,24,40,.06);
@@ -115,36 +116,48 @@
 }
 body[data-theme="dark"]{
   --glass: rgba(26,32,44,.62);
+  --glass-solid: rgba(24,30,42,.94);
   --glass-2: rgba(255,255,255,.06);
   --glass-line: rgba(255,255,255,.13);
   --glass-shadow: 0 22px 44px -22px rgba(0,0,0,.75), 0 2px 10px rgba(0,0,0,.35);
 }
 body{
+  background: var(--bg);
+  transition: background-color .3s;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:
     radial-gradient(60rem 40rem at 8% -6%, rgba(109,94,252,.30), transparent 62%),
     radial-gradient(52rem 38rem at 100% 0%, rgba(47,184,216,.26), transparent 60%),
-    radial-gradient(46rem 34rem at 50% 108%, rgba(247,155,109,.20), transparent 62%),
-    var(--bg);
-  background-attachment: fixed;
-  transition: background-color .3s;
+    radial-gradient(46rem 34rem at 50% 108%, rgba(247,155,109,.20), transparent 62%);
 }
 body[data-theme="dark"]{
+  background: #0b0e14;
+}
+body[data-theme="dark"]::before{
   background:
     radial-gradient(60rem 40rem at 8% -6%, rgba(109,94,252,.22), transparent 62%),
     radial-gradient(52rem 38rem at 100% 0%, rgba(47,184,216,.16), transparent 60%),
-    radial-gradient(46rem 34rem at 50% 108%, rgba(247,155,109,.12), transparent 62%),
-    #0b0e14;
-  background-attachment: fixed;
+    radial-gradient(46rem 34rem at 50% 108%, rgba(247,155,109,.12), transparent 62%);
 }
 
 .card{
-  background: var(--glass);
-  border: 1px solid var(--glass-line);
+  position: relative;
+  background:
+    linear-gradient(158deg, rgba(255,255,255,.82), rgba(255,255,255,.58) 58%, rgba(255,255,255,.66));
+  border: 1px solid rgba(255,255,255,.85);
   border-radius: 20px;
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: var(--glass-shadow);
-  transition: transform .22s cubic-bezier(.2,.8,.25,1), box-shadow .22s;
+  box-shadow:
+    0 14px 30px -20px rgba(16,24,40,.55),
+    0 1px 0 rgba(255,255,255,.9) inset,
+    0 -18px 40px -34px rgba(109,94,252,.55) inset;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+body[data-theme="dark"] .card{
+  background: linear-gradient(158deg, rgba(38,46,62,.92), rgba(22,28,40,.88));
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 16px 32px -22px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.08) inset;
 }
 @media (hover:hover){
   .card:hover{ transform: translateY(-2px); box-shadow: 0 28px 52px -24px rgba(16,24,40,.55), 0 2px 10px rgba(16,24,40,.07); }
@@ -156,11 +169,14 @@ body[data-theme="dark"]{
 body[data-theme="dark"] .hdr h1{ background: linear-gradient(100deg,#fff,#9fc0ff 85%); -webkit-background-clip:text; background-clip:text; }
 
 input, select, textarea{
-  background: var(--glass-2);
-  border: 1px solid var(--glass-line);
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.9);
   border-radius: 14px;
-  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 2px rgba(16,24,40,.06), 0 1px 0 rgba(255,255,255,.9);
   transition: box-shadow .2s, border-color .2s, background .2s;
+}
+body[data-theme="dark"] input, body[data-theme="dark"] select, body[data-theme="dark"] textarea{
+  background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16);
 }
 input:focus, select:focus, textarea:focus{
   outline: none;
@@ -190,11 +206,9 @@ button.ghost:hover{ background: var(--glass); }
   position: sticky; top: 8px; z-index: 8;
   display: flex; gap: 2px; padding: 6px;
   border-radius: 20px;
-  background: var(--glass);
-  border: 1px solid var(--glass-line);
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  box-shadow: var(--glass-shadow);
+  background: linear-gradient(160deg, rgba(255,255,255,.88), rgba(255,255,255,.66));
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 10px 22px -18px rgba(16,24,40,.6), 0 1px 0 rgba(255,255,255,.95) inset;
   flex-wrap: nowrap;
   overflow-x: auto; overflow-y: hidden;
   scrollbar-width: none;
@@ -235,14 +249,10 @@ body[data-theme="dark"] .ico{ background: linear-gradient(160deg, rgba(255,255,2
 .tabs button:hover .ico{ transform: translateY(-1px) scale(1.06); }
 
 /* pane entrance */
-@keyframes paneIn{ from{ opacity: 0; transform: translateY(10px) scale(.995); } to{ opacity: 1; transform: none; } }
-.pane-in{ animation: paneIn .3s cubic-bezier(.2,.8,.25,1) both; }
-@keyframes cardIn{ from{ opacity: 0; transform: translateY(14px); } to{ opacity: 1; transform: none; } }
-.card{ animation: cardIn .42s cubic-bezier(.2,.8,.25,1) both; }
-.card:nth-child(2){ animation-delay: .04s; }
-.card:nth-child(3){ animation-delay: .08s; }
-.card:nth-child(4){ animation-delay: .12s; }
-.card:nth-child(5){ animation-delay: .16s; }
+@keyframes paneIn{ from{ opacity: 0 } to{ opacity: 1 } }
+.pane-in{ animation: paneIn .14s ease-out both; }
+@keyframes cardIn{ from{ opacity: 0 } to{ opacity: 1 } }
+.card{ animation: cardIn .16s ease-out both; }
 
 /* table polish */
 .table th, table th{
@@ -257,10 +267,13 @@ table td{ border-bottom: 1px solid rgba(120,140,180,.16); }
 
 /* stat tiles get a glass glow */
 .stat{
-  background: linear-gradient(150deg, rgba(109,94,252,.16), rgba(47,184,216,.12));
-  border: 1px solid var(--glass-line);
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.86), rgba(255,255,255,.6)),
+    linear-gradient(150deg, rgba(109,94,252,.16), rgba(47,184,216,.12));
+  background-blend-mode: normal, multiply;
+  border: 1px solid rgba(255,255,255,.85);
   border-radius: 16px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+  box-shadow: 0 10px 22px -18px rgba(16,24,40,.5), inset 0 1px 0 rgba(255,255,255,.85);
 }
 
 /* toast */
@@ -297,11 +310,13 @@ table td{ border-bottom: 1px solid rgba(120,140,180,.16); }
 }
 .cal-btn:hover{background:var(--glass-3)}
 .picker{position:relative}
+.picker:focus-within{z-index:120}
+.card:has(.picker:focus-within){z-index:60}
 .pk-input{width:100%}
 .pk-list{
-  position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; max-height:260px; overflow:auto;
-  background:var(--glass); backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%);
-  border:1px solid var(--glass-line); border-radius:14px; box-shadow:0 22px 44px -20px rgba(16,24,40,.6);
+  position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:200; max-height:260px; overflow:auto;
+  background:var(--glass-solid);
+  border:1px solid var(--glass-line); border-radius:14px; box-shadow:0 18px 36px -20px rgba(16,24,40,.6);
   padding:6px;
 }
 .pk-item{padding:9px 11px; border-radius:10px; cursor:pointer; font-size:13.5px}
@@ -527,7 +542,11 @@ function moveTabPill(instant) {
   pill.style.height = height + 'px';
   pill.style.top = top + 'px';
   pill.style.transform = 'translateX(' + left + 'px)';
-  try { active.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+  const barRect = bar.getBoundingClientRect();
+  const tabRect = active.getBoundingClientRect();
+  if (tabRect.left < barRect.left + 8 || tabRect.right > barRect.right - 8) {
+    try { active.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+  }
   if (instant) requestAnimationFrame(() => { pill.style.transition = ''; });
 }
 
@@ -707,9 +726,10 @@ function watchLang() {
   const obs = new MutationObserver(() => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      initSmartDates(target);
+      /* only walk the tree when there is actually something to do */
+      if (target.querySelector('input[data-smart-date]:not(.__smart), [data-cal]:not(.__cal)')) initSmartDates(target);
       if (lang === 'hi') translateDom(target);
-    }, 30);
+    }, 120);
   });
   obs.observe(target, { childList: true, subtree: true });
   window.__langObserver = obs;
@@ -834,21 +854,69 @@ function initSmartDates(scope) {
   });
 }
 
+/* ================= built-in transliteration ================= */
+/* names typed only in Hindi get a readable English spelling, and the other
+   way round, so no student ever shows as "—" in one language */
+const DEV_LETTERS = {
+  'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au',
+  'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n',
+  'ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n',
+  'प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh',
+  'स':'s','ह':'h','ळ':'l','क़':'q','ख़':'kh','ग़':'g','ज़':'z','ड़':'r','ढ़':'rh','फ़':'f',
+  'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au',
+  'ं':'n','ँ':'n','ः':'h','्':'','़':'','।':'','॥':''
+};
+const DEV_VOWELS = 'अआइईउऊऋएऐओऔ';
+
+function hasDevanagari(str) { return /[\u0900-\u097F]/.test(String(str || '')); }
+
+function translitWord(w) {
+  let out = '';
+  for (let i = 0; i < w.length; i++) {
+    const ch = w[i];
+    const next = w[i + 1] || '';
+    if (DEV_LETTERS[ch] !== undefined) {
+      const isConsonant = /[\u0915-\u0939\u0958-\u095F]/.test(ch);
+      const nextIsMark = /[\u093E-\u094D\u0900-\u0903]/.test(next);
+      out += DEV_LETTERS[ch];
+      /* a consonant carries an 'a' unless a vowel sign follows or it ends the word */
+      if (isConsonant && !nextIsMark && i < w.length - 1) out += 'a';
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function devToLatin(str) {
+  const src = String(str || '').trim();
+  if (!src) return '';
+  return src
+    .split(/\s+/)
+    .map((w) => {
+      const t = translitWord(w);
+      return t ? t[0].toUpperCase() + t.slice(1) : t;
+    })
+    .join(' ');
+}
+
 /* ================= names in the chosen language ================= */
 /* the office can store a Hindi spelling once; we never guess a spelling */
+function pickName(latin, dev) {
+  const L = String(latin || '').trim();
+  const D = String(dev || '').trim();
+  if (lang === 'hi') return D || L;
+  if (L && !hasDevanagari(L)) return L;
+  if (D) return devToLatin(D) || D;
+  return L || D || '';
+}
 function nm(o) {
   if (!o) return '';
-  /* Hindi chosen -> Hindi spelling, English chosen -> English spelling.
-     Each falls back to the other so a name is never blank. */
-  return lang === 'hi'
-    ? (o.full_name_hi || o.full_name || '')
-    : (o.full_name || o.full_name_hi || '');
+  return pickName(o.full_name, o.full_name_hi);
 }
 function nmFather(o) {
   if (!o) return '';
-  return lang === 'hi'
-    ? (o.father_name_hi || o.father_name || '')
-    : (o.father_name || o.father_name_hi || '');
+  return pickName(o.father_name, o.father_name_hi);
 }
 function initials(str) {
   return String(str || '').toLowerCase().split(/\s+/).filter(Boolean).map(w => w[0]).join('');
@@ -1206,8 +1274,12 @@ async function paneStudents() {
     const full_name = document.getElementById('s-name').value.trim();
     if (!full_name) return toast('Student name is required', 'err');
     try {
+      const typedName = full_name;
+      const typedHi = document.getElementById('s-name-hi').value.trim();
+      const enName = (!typedName || hasDevanagari(typedName)) && typedHi ? devToLatin(typedHi) : typedName;
+      const hiName = typedHi;
       await q(sb.from('students').insert({
-        full_name,
+        full_name: enName,
         phone: document.getElementById('s-phone').value.trim() || null,
         school: document.getElementById('s-school').value.trim() || null,
         school_class: document.getElementById('s-class').value || null,
@@ -1218,7 +1290,7 @@ async function paneStudents() {
         address: document.getElementById('s-address').value.trim() || null,
         email: document.getElementById('s-email').value.trim() || null,
         joined_on: smartDateISO(document.getElementById('s-joined').value) || null,
-        full_name_hi: document.getElementById('s-name-hi').value.trim() || null,
+        full_name_hi: hiName || null,
         father_name_hi: document.getElementById('s-father-hi').value.trim() || null,
         mother_name_hi: document.getElementById('s-mother-hi').value.trim() || null,
       }));
