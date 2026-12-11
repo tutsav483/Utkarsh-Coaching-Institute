@@ -1,0 +1,98 @@
+# Weekly encrypted backup of the UTKARSH database.
+#
+# WHERE TO PUT IT:  .github/workflows/backup.yml   (create the folders if needed)
+#
+# ONE-TIME SETUP (5 minutes)
+#   1. GitHub → your repo → Settings → Secrets and variables → Actions → New repository secret
+#        Name: SUPABASE_URL          Value: https://vjllanyjnuuvhvcyktqy.supabase.co
+#        Name: SUPABASE_SERVICE_KEY  Value: the service_role key from Supabase → Project Settings → API
+#        Name: BACKUP_PASSWORD       Value: a long password you invent (you will need it to open the file)
+#   2. Commit this file. It runs every Sunday at 02:00 IST and can also be run by hand from the Actions tab.
+#   3. Each run leaves an encrypted file under Actions → the run → Artifacts, kept for 90 days.
+#
+# WHY IT IS ENCRYPTED: this repository is public (GitHub Pages needs it). Anyone could download the
+# artifact, so it is sealed with AES-256 using BACKUP_PASSWORD. Without that password the file is noise.
+#
+# TO OPEN A BACKUP:
+#   openssl enc -d -aes-256-cbc -pbkdf2 -in utkarsh-backup.zip.enc -out utkarsh-backup.zip -pass pass:YOUR_PASSWORD
+#   unzip utkarsh-backup.zip
+
+name: Weekly database backup
+
+on:
+  schedule:
+    - cron: '30 20 * * 0'      # Sunday 20:30 UTC = Monday 02:00 IST
+  workflow_dispatch:            # or press Run workflow whenever you want one
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check secrets exist
+        run: |
+          test -n "${{ secrets.SUPABASE_URL }}" || { echo "SUPABASE_URL secret missing"; exit 1; }
+          test -n "${{ secrets.SUPABASE_SERVICE_KEY }}" || { echo "SUPABASE_SERVICE_KEY secret missing"; exit 1; }
+          test -n "${{ secrets.BACKUP_PASSWORD }}" || { echo "BACKUP_PASSWORD secret missing"; exit 1; }
+
+      - name: Download every table
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          mkdir -p backup
+          python3 - <<'PY'
+          import csv, json, os, urllib.request
+
+          base = os.environ['SUPABASE_URL'].rstrip('/')
+          key  = os.environ['SUPABASE_SERVICE_KEY']
+
+          TABLES = ["students","profiles","batches","enrollments","attendance",
+                    "assessments","assessment_scores","fee_invoices","payments","fee_extras",
+                    "payment_claims","guardians","student_guardians","messages","notices",
+                    "notifications","homework","homework_submissions","gk_questions",
+                    "enquiries","approval_requests","app_settings","audit_log"]
+
+          total = 0
+          for t in TABLES:
+              req = urllib.request.Request(
+                  f"{base}/rest/v1/{t}?select=*&limit=100000",
+                  headers={"apikey": key, "Authorization": f"Bearer {key}",
+                           "Accept": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      rows = json.loads(r.read().decode())
+              except Exception as e:
+                  print(f"{t}: FAILED {e}")
+                  continue
+              cols = []
+              for row in rows:
+                  for k in row:
+                      if k not in cols:
+                          cols.append(k)
+              with open(f"backup/{t}.csv", "w", newline="", encoding="utf-8-sig") as fh:
+                  w = csv.DictWriter(fh, fieldnames=cols or ["empty"], extrasaction="ignore")
+                  w.writeheader()
+                  for row in rows:
+                      w.writerow({k: ("" if row.get(k) is None else row.get(k)) for k in cols})
+              total += len(rows)
+              print(f"{t}: {len(rows)} rows")
+          print(f"TOTAL {total} rows")
+          PY
+
+      - name: Seal the backup
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          zip -qr utkarsh-backup.zip backup
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in utkarsh-backup.zip -out utkarsh-backup.zip.enc -pass pass:"$BACKUP_PASSWORD"
+          rm -rf backup utkarsh-backup.zip
+          ls -l utkarsh-backup.zip.enc
+
+      - name: Keep it
+        uses: actions/upload-artifact@v4
+        with:
+          name: utkarsh-backup-${{ github.run_number }}
+          path: utkarsh-backup.zip.enc
+          retention-days: 90
