@@ -278,6 +278,14 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .doc-logo{display:block;margin:0 auto 6px;width:22mm;height:auto}
 .p-head .doc-logo{width:20mm}
 
+/* action buttons under an assistant bubble */
+.bubble-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mini-btn{
+  font:inherit; font-size:12.5px; padding:5px 10px; border-radius:999px; cursor:pointer;
+  border:1px solid #cbd5e6; background:#fff; color:#173a8a; text-decoration:none; line-height:1.3;
+}
+.mini-btn:hover{background:#eef2fb; border-color:#a9c0ea}
+
 </style>
 </head>
 <body>
@@ -597,6 +605,9 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
               <textarea id="setKB" rows="12" placeholder="Courses, fees, admission dates, faculty, timings, contact numbers, hostel, transport…"></textarea>
             </label>
             <label class="field"><span data-i18n="iContact">Contact line shown in chat</span><input id="setContact" /></label>
+            <label class="field"><span data-i18n="iSources">Extra sources (links, notices, past answers)</span>
+              <textarea id="setSources" rows="5" placeholder="https://yoursite.com/admission-form&#10;Scholarship: 20% for 90%+ in Class 10&#10;Any question and the exact answer you want given"></textarea>
+            </label>
             <div class="row2">
               <label class="field"><span data-i18n="iBoard">Board</span>
                 <select id="setBoard">
@@ -647,6 +658,12 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
               <label class="btn ghost sm file-inline"><span data-i18n="importCfg">Import config</span><input type="file" id="cfgFile" accept=".json" /></label>
             </div>
             <p class="hint" data-i18n="cfgHint">Export config moves the institute profile and question bank to another browser or a live server.</p>
+            <hr />
+            <h3 data-i18n="authTitle">Sign-in and access</h3>
+            <p class="hint" data-i18n="authHint">Students and staff sign in on the institute app, not here. Password resets, email OTP and passkeys are handled by the app's own sign-in screen.</p>
+            <div class="btn-row">
+              <a class="btn ghost sm" href="https://tutsav483.github.io/Utkarsh-Coaching-Institute/utkarsh_app.html" target="_blank" rel="noopener">Open the institute app</a>
+            </div>
           </div>
         </div>
       </div>
@@ -896,6 +913,7 @@ window.INSTITUTE_INFO = {
         'Address and phone number: shown in the Contact section of the website.'
       ].join('\n')
     },
+    sources: '',
     provider: 'demo',
     proxyUrl: '/api/chat',
     apiKey: '',
@@ -1108,8 +1126,10 @@ window.INSTITUTE_INFO = {
 
   /* ------------------------------------------------------------ demo answers */
   function kbChunks() {
+    const extra = (state.cfg.sources || '').split(/\n+/).filter((l) => l.trim());
     return (state.cfg.institute.kb || '')
       .split(/\n+/)
+      .concat(extra)
       .map((s) => s.trim())
       .filter((s) => s.length > 3);
   }
@@ -1198,6 +1218,44 @@ window.INSTITUTE_INFO = {
     return out.slice(0, limit || 8);
   }
 
+  /* when the built-in knowledge cannot answer, hand the question to a full AI */
+  function handoffActions(question) {
+    const q = String(question || '').trim();
+    return [
+      { label: 'Ask ChatGPT', href: 'https://chatgpt.com/?q=' + encodeURIComponent(q) },
+      {
+        label: 'Ask Gemini',
+        onClick: function () {
+          try { navigator.clipboard.writeText(q); } catch (e) {}
+          window.open('https://gemini.google.com/app', '_blank');
+          toast('Question copied — paste it in Gemini');
+        }
+      },
+      { label: 'Add this to my sources', onClick: function () { setView('settings'); $('#setSources') && $('#setSources').focus(); } }
+    ];
+  }
+
+  function feeReminderText() {
+    const inst = state.cfg.institute;
+    const hi = state.cfg.lang === 'hi';
+    const lines = hi
+      ? ['नमस्ते,', '', inst.name + ' की ओर से फीस रिमाइंडर।',
+         'बाकी राशि: ₹[राशि]', 'देय तिथि: [तारीख]', '',
+         'UPI से भुगतान कर सकते हैं: [UPI आईडी]', '',
+         'अगर भुगतान कर दिया है तो कृपया ऑफ़िस को बताएँ।']
+      : ['Namaste,', '', 'This is a fee reminder from ' + inst.name + '.',
+         'Pending amount: Rs [amount]', 'Due date: [date]', '',
+         'You can pay by UPI: [UPI ID]', '',
+         'Please contact the office if you have already paid.'];
+    if (inst.contact) lines.push('', inst.contact);
+    return lines.join('\n');
+  }
+
+  function isFeeReminderAsk(text) {
+    const t2 = String(text).toLowerCase();
+    return /(fee|fees|फीस).*(remind|reminder|याद)|remind.*(fee|फीस)/.test(t2);
+  }
+
   const GREET = {
     en: 'Namaste. I am the assistant for {name}. Ask me about courses, fees, admissions, timings or facilities.',
     hi: 'नमस्ते। मैं {name} का सहायक हूँ। कोर्स, फीस, प्रवेश, समय या सुविधाओं के बारे में पूछें।'
@@ -1221,12 +1279,25 @@ window.INSTITUTE_INFO = {
     return c ? '\n\n' + c : '';
   }
 
-  function pushBubble(role, text, store) {
+  function pushBubble(role, text, store, actions) {
     const log = $('#chatLog');
     const wrap = document.createElement('div');
     wrap.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
     wrap.innerHTML = '<div class="avatar">' + (role === 'user' ? 'You' : 'IA') + '</div><div class="bubble"></div>';
     $('.bubble', wrap).textContent = text;
+    if (actions && actions.length) {
+      const bar = document.createElement('div');
+      bar.className = 'bubble-actions';
+      actions.forEach((a) => {
+        const el = document.createElement(a.href ? 'a' : 'button');
+        el.className = 'mini-btn';
+        el.textContent = a.label;
+        if (a.href) { el.href = a.href; el.target = '_blank'; el.rel = 'noopener'; }
+        if (a.onClick) el.addEventListener('click', a.onClick);
+        bar.appendChild(el);
+      });
+      $('.bubble', wrap).appendChild(bar);
+    }
     log.appendChild(wrap);
     log.scrollTop = log.scrollHeight;
     if (store !== false) { state.chat.push({ role, text }); save(); }
@@ -1270,6 +1341,19 @@ window.INSTITUTE_INFO = {
 
     if (prov === 'demo') {
       await new Promise((r) => setTimeout(r, 380));
+
+      if (isFeeReminderAsk(q)) {
+        bubble.remove();
+        const text = feeReminderText();
+        const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
+        pushBubble('bot', text, true, [
+          { label: 'Send on WhatsApp', href: wa },
+          { label: 'Copy message', onClick: function () { try { navigator.clipboard.writeText(text); toast('Copied'); } catch (e) {} } },
+          { label: 'Open fee reminders', onClick: function () { window.open('https://tutsav483.github.io/Utkarsh-Coaching-Institute/utkarsh_app.html', '_blank'); } }
+        ]);
+        return;
+      }
+
       const hit = localAnswer(q);
       bubble.remove();
       if (hit) pushBubble('bot', hit + contactLine(), true);
@@ -1279,7 +1363,7 @@ window.INSTITUTE_INFO = {
         const msg = hi
           ? 'यह जानकारी मेरे पास नहीं है। मैं इनके बारे में बता सकता हूँ: ' + topics.join(', ') + '। बाकी जानकारी के लिए ऑफ़िस से संपर्क करें।'
           : 'I do not have that yet. I can answer about: ' + topics.join(', ') + '. For anything else, please contact the office.';
-        pushBubble('bot', msg + contactLine(), true);
+        pushBubble('bot', msg + contactLine(), true, handoffActions(q));
       }
       const intent = detectIntent(q);
       if (intent) pushBubble('bot', (state.cfg.lang === 'hi' ? 'इसके लिए ' : 'For that, open ') + t('titles')[intent][0] + (state.cfg.lang === 'hi' ? ' खोलें।' : ' from the menu.'), true);
@@ -1295,6 +1379,7 @@ window.INSTITUTE_INFO = {
       '',
       'INSTITUTE INFORMATION:',
       state.cfg.institute.kb || '(none)',
+      (state.cfg.sources ? '\nEXTRA SOURCES:\n' + state.cfg.sources : ''),
       state.cfg.institute.contact ? '\nCONTACT: ' + state.cfg.institute.contact : ''
     ].filter(Boolean).join('\n');
 
@@ -1331,6 +1416,7 @@ window.INSTITUTE_INFO = {
     $('#setTagline').value = c.institute.tagline || '';
     $('#setKB').value = c.institute.kb || '';
     $('#setContact').value = c.institute.contact || '';
+    if ($('#setSources')) $('#setSources').value = c.sources || '';
     $('#setProvider').value = c.provider || 'demo';
     $('#setProxy').value = c.proxyUrl || '/api/chat';
     $('#setKey').value = c.apiKey || '';
@@ -1431,6 +1517,7 @@ window.INSTITUTE_INFO = {
       state.cfg.institute.tagline = $('#setTagline').value.trim();
       state.cfg.institute.kb = $('#setKB').value;
       state.cfg.institute.contact = $('#setContact').value.trim();
+      state.cfg.sources = $('#setSources') ? $('#setSources').value : (state.cfg.sources || '');
       state.cfg.institute.board = $('#setBoard') ? $('#setBoard').value : (state.cfg.institute.board || 'CBSE');
       state.cfg.institute.medium = $('#setMedium') ? $('#setMedium').value : (state.cfg.institute.medium || 'English');
       state.cfg.provider = $('#setProvider').value;

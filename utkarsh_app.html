@@ -288,6 +288,26 @@ table td{ border-bottom: 1px solid rgba(120,140,180,.16); }
   .card{ border-radius: 18px; }
 }
 
+/* searchable picker */
+.date-row{display:flex; gap:6px; align-items:center}
+.date-row input{flex:1; min-width:0}
+.cal-btn{
+  flex:0 0 auto; width:40px; padding:9px 0; font-size:15px; line-height:1; border-radius:12px;
+  background:var(--glass-2); color:var(--ink); border:1px solid var(--glass-line); box-shadow:none;
+}
+.cal-btn:hover{background:var(--glass-3)}
+.picker{position:relative}
+.pk-input{width:100%}
+.pk-list{
+  position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; max-height:260px; overflow:auto;
+  background:var(--glass); backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid var(--glass-line); border-radius:14px; box-shadow:0 22px 44px -20px rgba(16,24,40,.6);
+  padding:6px;
+}
+.pk-item{padding:9px 11px; border-radius:10px; cursor:pointer; font-size:13.5px}
+.pk-item:hover{background:var(--glass-2)}
+.pk-item b{color:var(--accent)}
+
 </style>
 </head>
 <body>
@@ -743,8 +763,64 @@ function smartDatePad(el) {
   el.value = d + '/' + m + '/' + y;
 }
 
+/* a real calendar picker behind the fast-typing date field */
+function openCalendar(textInput) {
+  if (!textInput) return;
+  const probe = document.createElement('input');
+  probe.type = 'date';
+  probe.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  document.body.appendChild(probe);
+  const iso = smartDateISO(textInput.value);
+  if (iso) probe.value = iso;
+  const clean = () => setTimeout(() => { try { probe.remove(); } catch (e) {} }, 300);
+  probe.addEventListener('change', () => {
+    if (probe.value) {
+      const p = probe.value.split('-');
+      textInput.value = p[2] + '/' + p[1] + '/' + p[0];
+      textInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    clean();
+  });
+  probe.addEventListener('blur', clean);
+  try {
+    if (probe.showPicker) probe.showPicker();
+    else { probe.focus(); probe.click(); }
+  } catch (e) {
+    probe.focus();
+    probe.click();
+  }
+}
+
+function lastDayOfMonth(iso) {
+  const p = iso.split('-');
+  const d = new Date(Number(p[0]), Number(p[1]), 0);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function addDays(iso, n) {
+  const p = iso.split('-').map(Number);
+  const d = new Date(p[0], p[1] - 1, p[2] + n);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function isoToText(iso) {
+  if (!iso) return '';
+  const p = iso.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+
 function initSmartDates(scope) {
-  (scope || document).querySelectorAll('input[data-smart-date]').forEach((el) => {
+  const root = scope || document;
+  root.querySelectorAll('[data-cal]').forEach((btn) => {
+    if (btn.__cal) return;
+    btn.__cal = true;
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const input = document.getElementById(btn.dataset.cal);
+      openCalendar(input);
+    });
+  });
+  root.querySelectorAll('input[data-smart-date]').forEach((el) => {
     if (el.__smart) return;
     el.__smart = true;
     el.addEventListener('input', () => {
@@ -756,6 +832,65 @@ function initSmartDates(scope) {
     });
     el.addEventListener('blur', () => smartDatePad(el));
   });
+}
+
+/* ================= names in the chosen language ================= */
+/* the office can store a Hindi spelling once; we never guess a spelling */
+function nm(o) {
+  if (!o) return '';
+  return (lang === 'hi' && o.full_name_hi) ? o.full_name_hi : (o.full_name || '');
+}
+function nmFather(o) {
+  if (!o) return '';
+  return (lang === 'hi' && o.father_name_hi) ? o.father_name_hi : (o.father_name || '');
+}
+function initials(str) {
+  return String(str || '').toLowerCase().split(/\s+/).filter(Boolean).map(w => w[0]).join('');
+}
+
+/* searchable student picker: roll number, name or initials ("dv" -> Diya Verma) */
+function makePicker(hostId, students, onPick, placeholder) {
+  const host = document.getElementById(hostId);
+  if (!host) return;
+  host.innerHTML =
+    '<div class="picker">' +
+      '<input class="pk-input" autocomplete="off" placeholder="' + esc(placeholder || 'Roll no, name or initials…') + '">' +
+      '<input type="hidden" class="pk-id">' +
+      '<div class="pk-list" hidden></div>' +
+    '</div>';
+  const input = host.querySelector('.pk-input');
+  const hidden = host.querySelector('.pk-id');
+  const list = host.querySelector('.pk-list');
+
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    const hits = students.filter(st => {
+      if (!q) return true;
+      return String(st.roll_no || '').toLowerCase().indexOf(q) >= 0 ||
+             String(nm(st)).toLowerCase().indexOf(q) >= 0 ||
+             initials(nm(st)).indexOf(q) === 0 ||
+             initials(st.full_name || '').indexOf(q) === 0;
+    }).slice(0, 40);
+    list.hidden = false;
+    list.innerHTML = hits.length
+      ? hits.map(st => '<div class="pk-item" data-id="' + st.id + '"><b>' + esc(st.roll_no || '') + '</b> ' + esc(nm(st)) + '</div>').join('')
+      : '<div class="pk-item muted">No student matches</div>';
+    list.querySelectorAll('[data-id]').forEach(el => {
+      el.onclick = () => {
+        hidden.value = el.dataset.id;
+        input.value = el.textContent.trim();
+        list.hidden = true;
+        const st = students.find(x => x.id === el.dataset.id);
+        if (onPick && st) onPick(st);
+      };
+    });
+  };
+
+  input.addEventListener('focus', render);
+  input.addEventListener('input', () => { hidden.value = ''; render(); });
+  input.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 160));
+  host.__getValue = () => hidden.value;
+  host.__setOptions = () => {};
 }
 
 /* ================= fees, UPI and reminders ================= */
@@ -1014,6 +1149,14 @@ async function paneStudents() {
     <div class="row" style="margin-top:10px">
       <div><label>School</label><input id="s-school" placeholder="St. Xavier's"></div>
       <div><label>Address</label><input id="s-address" placeholder="House, area, city"></div>
+      <div><label>Joining date</label>
+        <div class="date-row"><input id="s-joined" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
+        <button type="button" class="cal-btn" data-cal="s-joined" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Name in Hindi</label><input id="s-name-hi" placeholder="आरव शर्मा"></div>
+      <div><label>Father in Hindi</label><input id="s-father-hi" placeholder="रमेश शर्मा"></div>
+      <div><label>Mother in Hindi</label><input id="s-mother-hi" placeholder="सुनीता शर्मा"></div>
     </div>
     <div style="margin-top:12px"><button id="s-add" style="width:auto">Add student</button></div>
   </div>
@@ -1046,6 +1189,10 @@ async function paneStudents() {
         mother_name: document.getElementById('s-mother').value.trim() || null,
         address: document.getElementById('s-address').value.trim() || null,
         email: document.getElementById('s-email').value.trim() || null,
+        joined_on: smartDateISO(document.getElementById('s-joined').value) || null,
+        full_name_hi: document.getElementById('s-name-hi').value.trim() || null,
+        father_name_hi: document.getElementById('s-father-hi').value.trim() || null,
+        mother_name_hi: document.getElementById('s-mother-hi').value.trim() || null,
       }));
       toast('Student added', 'ok');
       paneStudents();
@@ -1066,7 +1213,7 @@ async function paneStudents() {
 
   try {
     [cache.students, cache.batches] = await Promise.all([
-      q(sb.from('students').select('id, roll_no, full_name, phone, email, school, school_class, board, medium, father_name, mother_name, address, user_id, is_active').order('roll_no')),
+      q(sb.from('students').select('id, roll_no, full_name, full_name_hi, phone, email, school, school_class, board, medium, father_name, father_name_hi, mother_name, mother_name_hi, address, user_id, is_active').order('roll_no')),
       q(sb.from('batches').select('id, name').order('name')),
     ]);
   } catch { return; }
@@ -1076,7 +1223,7 @@ async function paneStudents() {
   if (nextEl) nextEl.textContent = nextNo;
 
   document.getElementById('e-stu').innerHTML = cache.students
-    .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(s.full_name)}</option>`).join('') || '<option value="">No students</option>';
+    .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(nm(s))}</option>`).join('') || '<option value="">No students</option>';
   document.getElementById('e-bat').innerHTML = cache.batches
     .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('') || '<option value="">No batches</option>';
 
@@ -1088,9 +1235,9 @@ async function paneStudents() {
     </tr></thead><tbody>${cache.students.map((s, i) => `<tr data-k="${esc([s.roll_no, s.full_name, s.phone, s.father_name, s.school_class].filter(Boolean).join(' ').toLowerCase())}">
       <td class="num sn">${i + 1}</td>
       <td><b>${esc(s.roll_no || '—')}</b></td>
-      <td>${esc(s.full_name)}${s.is_active === false ? ' <span class="pill bad">inactive</span>' : ''}</td>
+      <td>${esc(nm(s))}${s.is_active === false ? ' <span class="pill bad">inactive</span>' : ''}</td>
       <td>${esc(s.school_class || '—')}${s.board ? ' · ' + esc(s.board) : ''}</td>
-      <td>${esc(s.father_name || '—')}</td>
+      <td>${esc(nmFather(s) || '—')}</td>
       <td>${esc(s.phone || '—')}</td>
       <td>${s.user_id ? '<span class="pill ok">linked</span>' : '<span class="pill warn">no login</span>'}</td>
       <td style="white-space:nowrap">
@@ -1212,6 +1359,8 @@ function editStudent(st) {
     '<div class="row" style="margin-top:10px"><div><label>Phone</label><input id="m-phone" value="' + esc(st.phone || '') + '"></div>' +
     '<div><label>School</label><input id="m-school" value="' + esc(st.school || '') + '"></div></div>' +
     '<div style="margin-top:10px"><label>Address</label><input id="m-address" value="' + esc(st.address || '') + '"></div>' +
+    '<div class="row" style="margin-top:10px"><div><label>Name in Hindi</label><input id="m-name-hi" value="' + esc(st.full_name_hi || '') + '"></div>' +
+    '<div><label>Father in Hindi</label><input id="m-father-hi" value="' + esc(st.father_name_hi || '') + '"></div></div>' +
     '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
     '<button id="m-save">Save changes</button></div>');
   document.getElementById('m-save').onclick = async () => {
@@ -1228,6 +1377,8 @@ function editStudent(st) {
         phone: val('m-phone'),
         school: val('m-school'),
         address: val('m-address'),
+        full_name_hi: val('m-name-hi'),
+        father_name_hi: val('m-father-hi'),
       }).eq('id', st.id));
       closeModal();
       toast('Saved', 'ok');
@@ -1346,16 +1497,21 @@ async function paneFees() {
 
   <div class="card"><h2>Create an invoice</h2>
     <div class="row">
-      <div><label>Student</label><select id="f-stu"></select></div>
-      <div><label>Period start</label><input id="f-ps" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy"></div>
-      <div><label>Period end</label><input id="f-pe" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy"></div>
+      <div><label>Student</label><div id="f-stu-wrap"></div><select id="f-stu" hidden></select></div>
+      <div><label>Period start</label>
+        <div class="date-row"><input id="f-ps" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
+        <button type="button" class="cal-btn" data-cal="f-ps" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
+      <div><label>Period end</label>
+        <div class="date-row"><input id="f-pe" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
+        <button type="button" class="cal-btn" data-cal="f-pe" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
     </div>
     <div class="row" style="margin-top:10px">
       <div><label>Amount due (₹)</label><input id="f-amt" type="number" min="0" step="0.01" placeholder="2500"></div>
-      <div><label>Due date</label><input id="f-due" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy"></div>
+      <div><label>Due date</label>
+        <div class="date-row"><input id="f-due" data-smart-date inputmode="numeric" placeholder="dd/mm/yyyy">
+        <button type="button" class="cal-btn" data-cal="f-due" title="Pick from calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>
     </div>
-    <p class="hint" style="margin:8px 0 0">Type dates fast: <b>7</b> → 07, <b>9</b> → 09, <b>25</b> → 2025,
-    <b>26</b> → 2026. Example: 7 9 25 → 07/09/2025.</p>
+    <p class="hint" style="margin:8px 0 0">Type dates fast (<b>7</b> → 07, <b>9</b> → 09, <b>25</b> → 2025) or tap the calendar button. Period end and due date fill themselves from the period start.</p>
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;text-transform:none;font-size:13px">
       <input type="checkbox" id="f-free" style="width:auto"> Free / waived — no fee for this student
     </label>
@@ -1366,7 +1522,7 @@ async function paneFees() {
     <p class="muted" style="margin-top:-6px">One-off charges on top of the monthly fee — test series, books, tour,
     exam form. They can be added to the student's latest unpaid invoice or kept separate.</p>
     <div class="row">
-      <div><label>Student</label><select id="x-stu"></select></div>
+      <div><label>Student</label><div id="x-stu-wrap"></div><select id="x-stu" hidden></select></div>
       <div><label>What for</label><input id="x-label" placeholder="Test series"></div>
       <div><label>Amount (₹)</label><input id="x-amt" type="number" min="0" step="0.01" placeholder="500"></div>
       <div><label>Put it on</label><select id="x-add">
@@ -1424,13 +1580,15 @@ async function paneFees() {
       .order('roll_no'));
   } catch { return; }
   const studentOptions = cache.students
-    .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(s.full_name)}</option>`).join('')
+    .map(s => `<option value="${s.id}">${esc(s.roll_no || '')} · ${esc(nm(s))}</option>`).join('')
     || '<option value="">No students</option>';
   document.getElementById('f-stu').innerHTML = studentOptions;
   document.getElementById('x-stu').innerHTML = studentOptions;
+  makePicker('f-stu-wrap', cache.students, null, 'Roll no, name or initials…');
+  makePicker('x-stu-wrap', cache.students, null, 'Roll no, name or initials…');
 
   document.getElementById('x-save').onclick = async () => {
-    const student_id = document.getElementById('x-stu').value;
+    const student_id = document.getElementById('x-stu-wrap').__getValue() || document.getElementById('x-stu').value;
     const label = document.getElementById('x-label').value.trim();
     const amount = Number(document.getElementById('x-amt').value || 0);
     const attach = document.getElementById('x-add').value === 'yes';
@@ -1477,7 +1635,7 @@ async function paneFees() {
         </tr></thead><tbody>${extras.map(x => `<tr>
           <td>${dt(String(x.created_at).slice(0, 10))}</td>
           <td><b>${esc(x.students?.roll_no || '—')}</b></td>
-          <td>${esc(x.students?.full_name || '—')}</td>
+          <td>${esc(nm(x.students) || '—')}</td>
           <td>${esc(x.label)}</td>
           <td>${inr(x.amount)}</td>
           <td><button class="ghost sm" data-xdel="${x.id}" style="color:var(--bad)">Remove</button></td>
@@ -1495,8 +1653,21 @@ async function paneFees() {
     }
   }
 
+  /* period start drives the other two dates */
+  const psEl = document.getElementById('f-ps');
+  if (psEl) {
+    psEl.addEventListener('blur', () => {
+      const start = smartDateISO(psEl.value);
+      if (!start) return;
+      const peEl = document.getElementById('f-pe');
+      const dueEl = document.getElementById('f-due');
+      if (peEl && !peEl.value.trim()) peEl.value = isoToText(lastDayOfMonth(start));
+      if (dueEl && !dueEl.value.trim()) dueEl.value = isoToText(addDays(start, 10));
+    });
+  }
+
   document.getElementById('f-add').onclick = async () => {
-    const student_id = document.getElementById('f-stu').value;
+    const student_id = document.getElementById('f-stu-wrap').__getValue() || document.getElementById('f-stu').value;
     const ps = smartDateISO(document.getElementById('f-ps').value);
     const pe = smartDateISO(document.getElementById('f-pe').value);
     const due = smartDateISO(document.getElementById('f-due').value);
@@ -1518,7 +1689,7 @@ async function paneFees() {
   let rows;
   try {
     rows = await q(sb.from('fee_invoices')
-      .select('id, student_id, period_start, period_end, amount_due, due_date, status, reminder_sent_at, reminder_count, students(full_name, roll_no)')
+      .select('id, student_id, period_start, period_end, amount_due, due_date, status, note, reminder_sent_at, reminder_count, students(full_name, full_name_hi, roll_no)')
       .order('due_date', { ascending: false }).limit(100));
   } catch { return; }
 
@@ -1566,6 +1737,7 @@ async function paneFees() {
         <td>${inr(r.amount_due)}</td>
         <td><span class="pill ${r.status === 'paid' ? 'ok' : r.status === 'partial' ? 'warn' : 'bad'}">${esc(r.status)}</span></td>
         <td style="white-space:nowrap">
+          <button class="ghost sm" data-iedit="${r.id}">Edit</button>
           ${r.status !== 'paid' ? `<button class="ghost sm" data-upi="${r.id}">UPI / QR</button>` : ''}
           <button class="ghost sm" data-pay="${r.id}" data-due="${r.amount_due}">Record payment</button>
           ${r.status !== 'paid' ? `<button class="ghost sm" data-remind="${r.id}">Remind</button>` : ''}
@@ -1615,7 +1787,7 @@ async function paneFees() {
           <th>Roll</th><th>Student</th><th>Amount</th><th>UTR</th><th>Note</th><th>When</th><th></th>
         </tr></thead><tbody>${claims.map(c => `<tr>
           <td><b>${esc(c.students?.roll_no || '—')}</b></td>
-          <td>${esc(c.students?.full_name || '—')}</td>
+          <td>${esc(nm(c.students) || '—')}</td>
           <td>${inr(c.amount)}</td>
           <td style="font-family:ui-monospace,monospace">${esc(c.reference || '—')}</td>
           <td>${esc(c.note || '—')}</td>
@@ -1634,6 +1806,9 @@ async function paneFees() {
   }
 
   /* ---------- actions ---------- */
+  document.querySelectorAll('[data-iedit]').forEach(b => {
+    b.onclick = () => editInvoice(rows.find(r => r.id === b.dataset.iedit));
+  });
   document.querySelectorAll('[data-remind]').forEach(b => {
     b.onclick = () => openReminder(rows.find(r => r.id === b.dataset.remind), upi, upiName);
   });
@@ -1643,6 +1818,48 @@ async function paneFees() {
   document.querySelectorAll('[data-pay]').forEach(b => {
     b.onclick = () => recordPayment(b.dataset.pay, Number(b.dataset.due));
   });
+}
+
+/* ---------- edit an invoice ---------- */
+function editInvoice(inv) {
+  if (!inv) return;
+  const st = inv.students || {};
+  openModal('<h3>Edit invoice</h3>' +
+    '<p class="muted" style="margin-top:-6px">' + esc(st.roll_no || '') + ' · ' + esc(nm(st) || '') + '</p>' +
+    '<div class="row">' +
+      '<div><label>Period start</label><div class="date-row"><input id="ei-ps" data-smart-date inputmode="numeric" value="' + isoToText(inv.period_start) + '"><button type="button" class="cal-btn" data-cal="ei-ps"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>' +
+      '<div><label>Period end</label><div class="date-row"><input id="ei-pe" data-smart-date inputmode="numeric" value="' + isoToText(inv.period_end) + '"><button type="button" class="cal-btn" data-cal="ei-pe"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>' +
+    '</div>' +
+    '<div class="row" style="margin-top:10px">' +
+      '<div><label>Amount due (₹)</label><input id="ei-amt" type="number" min="0" step="0.01" value="' + Number(inv.amount_due || 0) + '"></div>' +
+      '<div><label>Due date</label><div class="date-row"><input id="ei-due" data-smart-date inputmode="numeric" value="' + isoToText(inv.due_date) + '"><button type="button" class="cal-btn" data-cal="ei-due"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3"/></svg></button></div></div>' +
+    '</div>' +
+    '<div class="row" style="margin-top:10px">' +
+      '<div><label>Status</label><select id="ei-status">' +
+        ['unpaid','partial','paid'].map(x => '<option value="' + x + '"' + (inv.status === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+      '</select></div>' +
+      '<div><label>Note</label><input id="ei-note" value="' + esc(inv.note || '') + '" placeholder="Optional"></div>' +
+    '</div>' +
+    '<div class="foot"><button class="ghost" onclick="closeModal()">Cancel</button>' +
+    '<button id="ei-save">Save invoice</button></div>');
+
+  document.getElementById('ei-save').onclick = async () => {
+    const amount = Number(document.getElementById('ei-amt').value || 0);
+    if (!(amount >= 0)) return toast('Amount must be zero or more', 'err');
+    try {
+      await q(sb.from('fee_invoices').update({
+        period_start: smartDateISO(document.getElementById('ei-ps').value),
+        period_end: smartDateISO(document.getElementById('ei-pe').value),
+        amount_due: amount,
+        due_date: smartDateISO(document.getElementById('ei-due').value),
+        status: document.getElementById('ei-status').value,
+        note: document.getElementById('ei-note').value.trim() || null,
+      }).eq('id', inv.id));
+      closeModal();
+      toast('Invoice updated', 'ok');
+      paneFees();
+    } catch (e) { toast(e.message || 'Could not save', 'err'); }
+  };
 }
 
 /* ---------- payment ---------- */
@@ -2124,6 +2341,14 @@ async function paneMessages() {
         <div><label>Subject</label><input id="m-sub" placeholder="Optional"></div>
       </div>
       <div style="margin-top:10px"><label>Message</label><textarea id="m-body" rows="3" placeholder="Write…"></textarea></div>
+      <div style="margin-top:12px">
+        <label>Send on</label>
+        <div class="chip-row" style="gap:16px">
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" id="mc-web" checked style="width:auto"> Web page inbox</label>
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" id="mc-sms" style="width:auto"> SMS</label>
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" id="mc-wa" style="width:auto"> WhatsApp</label>
+        </div>
+      </div>
       <div style="margin-top:12px"><button id="m-send" style="width:auto">Send</button></div>
     </div>` : ''}
     <div class="card"><h2>${isStaff ? 'Sent and received' : 'My messages'}</h2>
@@ -2132,28 +2357,54 @@ async function paneMessages() {
   if (isStaff) {
     try {
       const [st, gd] = await Promise.all([
-        q(sb.from('students').select('id, full_name, user_id').not('user_id', 'is', null)),
-        q(sb.from('guardians').select('id, full_name, user_id').not('user_id', 'is', null)),
+        q(sb.from('students').select('id, roll_no, full_name, full_name_hi, phone, user_id').not('user_id', 'is', null)),
+        q(sb.from('guardians').select('id, full_name, phone, user_id').not('user_id', 'is', null)),
       ]);
+      cache.students = st;
       document.getElementById('m-to').innerHTML =
-        st.map(s => `<option value="${s.user_id}">Student — ${esc(s.full_name)}</option>`).join('') +
-        gd.map(g => `<option value="${g.user_id}">Guardian — ${esc(g.full_name)}</option>`).join('')
+        (st.map(s => `<option value="${s.user_id}" data-phone="${esc(s.phone || '')}">Student — ${esc(s.roll_no || '')} ${esc(nm(s))}</option>`).join('') +
+         gd.map(g => `<option value="${g.user_id}" data-phone="${esc(g.phone || '')}">Guardian — ${esc(g.full_name)}</option>`).join(''))
         || '<option value="">Nobody has a login yet</option>';
     } catch {}
 
     document.getElementById('m-send').onclick = async () => {
-      const recipient_id = document.getElementById('m-to').value;
+      const sel = document.getElementById('m-to');
+      const recipient_id = sel.value;
+      const phone = (sel.selectedOptions[0] && sel.selectedOptions[0].dataset.phone) || '';
       const body = document.getElementById('m-body').value.trim();
+      const subject = document.getElementById('m-sub').value.trim() || null;
+      const chWeb = document.getElementById('mc-web').checked;
+      const chSms = document.getElementById('mc-sms').checked;
+      const chWa = document.getElementById('mc-wa').checked;
+
       if (!recipient_id) return toast('No recipient has a login yet', 'err');
       if (!body) return toast('Message is empty', 'err');
+      if (!chWeb && !chSms && !chWa) return toast('Tick at least one way to send', 'err');
+      if ((chSms || chWa) && !phone) return toast('That person has no phone number saved', 'err');
+
       try {
-        await q(sb.from('messages').insert({
-          sender_id: session.user.id, recipient_id, body,
-          subject: document.getElementById('m-sub').value.trim() || null,
-        }));
-        toast('Message sent', 'ok');
+        if (chWeb) {
+          await q(sb.from('messages').insert({
+            sender_id: session.user.id, recipient_id, body, subject,
+          }));
+        }
+        for (const ch of [chSms ? 'sms' : null, chWa ? 'whatsapp' : null]) {
+          if (!ch) continue;
+          await q(sb.from('notifications').insert({
+            channel: ch, kind: 'message', subject, body,
+            status: 'sent', sent_at: new Date().toISOString(), created_by: session.user.id,
+          }));
+        }
+        if (chSms) {
+          const num = String(phone).replace(/\D/g, '');
+          window.location.href = 'sms:+' + (num.length === 10 ? '91' + num : num) + '?body=' + encodeURIComponent(body);
+        }
+        if (chWa) window.open(waLink(phone, body), '_blank');
+
+        const how = [chWeb && 'web page', chSms && 'SMS', chWa && 'WhatsApp'].filter(Boolean).join(' + ');
+        toast('Sent on ' + how, 'ok');
         paneMessages();
-      } catch {}
+      } catch (e) { toast(e.message || 'Could not send', 'err'); }
     };
   }
 
@@ -2167,6 +2418,18 @@ async function paneMessages() {
   const list = document.getElementById('m-list');
   if (!rows.length) { list.textContent = 'No messages yet.'; return; }
   list.className = '';
+
+  list.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-mdel]');
+    if (!b) return;
+    if (!confirm('Delete this message for everyone?')) return;
+    try {
+      await q(sb.from('messages').delete().eq('id', b.dataset.mdel));
+      b.closest('div').style.opacity = '.35';
+      toast('Message deleted', 'ok');
+      paneMessages();
+    } catch (err) { toast(err.message || 'Could not delete', 'err'); }
+  });
   list.innerHTML = rows.map(m => {
     const incoming = m.recipient_id === session.user.id;
     return `<div style="border-bottom:1px solid var(--line); padding:10px 0">
@@ -2177,6 +2440,7 @@ async function paneMessages() {
       <div style="margin-top:6px; white-space:pre-wrap">${esc(m.body)}</div>
       <div style="margin-top:8px">
         ${incoming && !m.read_at ? `<button class="ghost sm" data-read="${m.id}">Mark read</button>` : ''}
+        ${isStaff ? `<button class="ghost sm" data-mdel="${m.id}" style="color:var(--bad)">Delete</button>` : ''}
         ${incoming ? `<button class="ghost sm" data-reply="${m.sender_id}" data-thread="${m.thread_id}">Reply</button>` : ''}
       </div>
     </div>`;
