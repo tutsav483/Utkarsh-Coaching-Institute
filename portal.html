@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070B18">
+<title>UTKARSH COACHING INSTITUTE — Spatial Portal</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ---------- icon sprite (inline SVG: renders identically on every device) ---------- -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M8.5 7.5h8"/><path d="M8.5 11.5h5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.4"/><path d="M3.5 20c0-3.6 2.7-5.6 6-5.6s6 2 6 5.6"/><path d="M16.5 5.6a3.2 3.2 0 0 1 0 6.3"/><path d="M18 14.6c2.1.5 3.5 2.1 3.5 4.4"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2.4"/><path d="M8 20.5h8"/><path d="M12 16v4.5"/><path d="M7.5 8.5h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13"/><path d="M5.5 12h13"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10.5h18"/><path d="M7.5 14.5h2M12 14.5h2M16.5 14.5h.5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.2l8.6 4.6L12 12.4 3.4 7.8z"/><path d="M3.4 12.6L12 17.2l8.6-4.6"/><path d="M3.4 16.8L12 21.4l8.6-4.6"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16.5V4.2"/><path d="M7.2 9l4.8-4.8L16.8 9"/><path d="M4 15.5v2.3A3.2 3.2 0 0 0 7.2 21h9.6a3.2 3.2 0 0 0 3.2-3.2v-2.3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L21 21"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4.5h2.6A2.4 2.4 0 0 1 20 6.9v10.2a2.4 2.4 0 0 1-2.4 2.4H15"/><path d="M10 16.2L5.8 12 10 7.8"/><path d="M6 12h8.4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.4 2.3 3.6 5.2 3.6 8.6S14.4 18.3 12 20.6c-2.4-2.3-3.6-5.2-3.6-8.6S9.6 5.7 12 3.4z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.6"/><path d="M7.2 10.8L12 15.6l4.8-4.8"/><path d="M4 19.8h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5L9.3 17.2 4 11.9"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.2l8.8 15.6H3.2z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4.2 7.2L12 13l7.8-5.8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.4 20.6c0-3.9 3.4-6.2 7.6-6.2s7.6 2.3 7.6 6.2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.6" y="2.4" width="10.8" height="19.2" rx="2.6"/><path d="M10.6 18.4h2.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.4" y="10" width="15.2" height="10.4" rx="2.6"/><path d="M8.2 10V7.4a3.8 3.8 0 0 1 7.6 0V10"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="M12.4 6.4L18 12l-5.6 5.6"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.4l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z"/><path d="M18.6 16.4l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+</svg>
+<!-- ============================ AUTH ============================ -->
+<section id="authScreen" class="auth">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+  <div class="grid-lines"></div>
+
+  <div class="auth-card">
+    <div class="brand">
+      <div class="logo">U</div>
+      <div class="txt"><strong>UTKARSH</strong><small>COACHING INSTITUTE</small></div>
+    </div>
+
+    <!-- ---------- LOGIN ---------- -->
+    <div id="paneLogin" class="pane">
+      <div class="auth-head" style="margin-top:22px">
+        <h1>Welcome Back</h1>
+        <p>Sign in to continue to your learning portal</p>
+      </div>
+
+      <div class="seg" role="tablist" aria-label="Login role">
+        <button type="button" class="on" data-role="Student" role="tab">Student</button>
+        <button type="button" data-role="Teacher" role="tab">Teacher</button>
+        <button type="button" data-role="Admin" role="tab">Admin</button>
+      </div>
+
+      <div class="field">
+        <label for="identity">Email address or mobile number</label>
+        <div class="iw"><span class="ic">@</span><input id="identity" autocomplete="username" placeholder="Enter email or mobile"></div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="iw"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+          <button type="button" class="eye" id="togglePass">Show</button>
+        </div>
+      </div>
+
+      <div class="rowline">
+        <label class="check"><input type="checkbox" id="remember"> Remember me</label>
+        <button class="link" id="forgot" type="button">Forgot password?</button>
+      </div>
+
+      <button class="btn block rp" id="loginBtn"><span>Sign In</span><span>&rarr;</span></button>
+      <p class="err" id="loginError" role="alert"></p>
+
+      <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
+      <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
+    </div>
+
+    <!-- ---------- OTP ---------- -->
+    <div id="paneOtp" class="pane hidden">
+      <div class="auth-head" style="margin-top:22px">
+        <h1>Verify your login</h1>
+        <p id="otpSub">Enter the 4-digit verification code</p>
+      </div>
+      <div class="otp" id="otpBox">
+        <input maxlength="1" inputmode="numeric" aria-label="OTP digit 1">
+        <input maxlength="1" inputmode="numeric" aria-label="OTP digit 2">
+        <input maxlength="1" inputmode="numeric" aria-label="OTP digit 3">
+        <input maxlength="1" inputmode="numeric" aria-label="OTP digit 4">
+      </div>
+      <div class="demo-chip"><span><svg class="i"><use href="#i-warn"/></svg></span> Demo code: 1234</div>
+      <p class="err" id="otpError"></p>
+      <button class="btn block rp" id="verifyBtn" style="margin-top:14px"><span>Verify &amp; Continue</span></button>
+      <div class="switch-line" style="margin-top:14px"><button class="link" id="backLogin" type="button">&larr; Back to login</button></div>
+    </div>
+
+    <!-- ---------- STUDENT SIGNUP (verified) ---------- -->
+    <div id="paneSignup" class="pane hidden">
+      <div class="auth-head" style="margin-top:22px">
+        <h1>Student Sign Up</h1>
+        <p>Self sign-up is verified by OTP</p>
+      </div>
+
+      <div class="verify-banner"><span><svg class="i"><use href="#i-check"/></svg></span><div><b>Verification required.</b> Students who register themselves must verify an email or mobile OTP before the account is created.</div></div>
+
+      <div id="signupForm">
+        <div class="field"><label for="suName">Full name</label>
+          <div class="iw"><span class="ic"><svg class="i"><use href="#i-user"/></svg></span><input id="suName" placeholder="e.g. Aarav Sharma" autocomplete="name"></div></div>
+        <div class="field"><label for="suEmail">Email address</label>
+          <div class="iw"><span class="ic">@</span><input id="suEmail" type="email" placeholder="you@example.com" autocomplete="email"></div></div>
+        <div class="field"><label for="suMobile">Mobile number</label>
+          <div class="iw"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><input id="suMobile" inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel"></div></div>
+        <div class="field"><label for="suClass">Class / Batch</label>
+          <select id="suClass" class="plain">
+            <option>Class 9</option><option>Class 10</option><option>Class 11 Commerce</option>
+            <option>Class 11 Science</option><option>Class 12 Commerce</option><option>Class 12 Science</option>
+          </select></div>
+        <div class="field"><label for="suPass">Create password</label>
+          <div class="iw"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span>
+            <input id="suPass" type="password" placeholder="Minimum 6 characters" autocomplete="new-password">
+            <button type="button" class="eye" id="suEye">Show</button></div></div>
+        <div class="rowline"><label class="check"><input type="checkbox" id="suAgree"> I accept the institute rules</label></div>
+        <p class="err" id="suError"></p>
+        <button class="btn block rp" id="suSend"><span>Send verification OTP</span></button>
+      </div>
+
+      <div id="signupOtp" class="hidden">
+        <div class="verify-banner"><span><svg class="i"><use href="#i-mail"/></svg></span><div>Code sent to <b id="suTarget">your email</b>. Enter it below to activate the account.</div></div>
+        <div class="otp" id="suOtpBox">
+          <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 1">
+          <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 2">
+          <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 3">
+          <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 4">
+        </div>
+        <div class="demo-chip"><span><svg class="i"><use href="#i-warn"/></svg></span> Demo code: 1234</div>
+        <p class="err" id="suOtpError"></p>
+        <button class="btn block rp" id="suVerify" style="margin-top:14px"><span>Verify &amp; create account</span></button>
+        <div class="switch-line" style="margin-top:12px"><button class="link" id="suResend" type="button">Resend code</button></div>
+      </div>
+
+      <div class="switch-line" style="margin-top:16px">Already have an ID? <button class="link" id="toLogin" type="button">Sign in</button></div>
+      <p class="auth-foot">Teachers and students can also be issued an ID directly by the<br>admin desk &mdash; those accounts are created <b>without</b> self-verification.</p>
+    </div>
+  </div>
+</section>
+<!-- ============================ APP ============================ -->
+<section id="appScreen" class="app hidden">
+  <header class="topbar">
+    <button class="icon-btn only-mobile rp" id="menuBtn" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    <div class="brand">
+      <div class="logo">U</div>
+      <div class="txt"><strong>UTKARSH COACHING INSTITUTE</strong><small>LEARNING PORTAL</small></div>
+    </div>
+    <div class="top-spacer"></div>
+    <div class="top-actions">
+      <button class="chip hide-sm rp" id="langBtn"><svg class="i"><use href="#i-globe"/></svg> हिंदी</button>
+      <span class="chip solid" id="roleBadge"><span class="dot"></span>Student</span>
+      <div class="avatar" id="avatar">S</div>
+      <button class="icon-btn rp" id="logoutBtn" aria-label="Logout" title="Logout"><svg class="i"><use href="#i-logout"/></svg></button>
+    </div>
+  </header>
+
+  <div class="rail-scrim hidden" id="railScrim"></div>
+
+  <div class="shell">
+    <aside class="rail" id="rail">
+      <div class="rail-label">MAIN MENU</div>
+      <button class="nav active rp" data-page="overview"><span class="ico"><svg class="i"><use href="#i-grid"/></svg></span><span class="lbl">Overview</span></button>
+      <button class="nav rp" data-page="record"><span class="ico"><svg class="i"><use href="#i-book"/></svg></span><span class="lbl">Record Room</span><span class="cnt">5</span></button>
+      <button class="nav rp" data-page="students"><span class="ico"><svg class="i"><use href="#i-users"/></svg></span><span class="lbl">Students</span><span class="cnt" id="navStudents">0</span></button>
+      <button class="nav rp" data-page="teachers"><span class="ico"><svg class="i"><use href="#i-board"/></svg></span><span class="lbl">Teachers</span><span class="cnt" id="navTeachers">0</span></button>
+
+      <div class="rail-label">MANAGEMENT</div>
+      <button class="nav rp" data-page="create"><span class="ico"><svg class="i"><use href="#i-plus"/></svg></span><span class="lbl">Create ID</span></button>
+      <button class="nav rp" data-page="settings"><span class="ico"><svg class="i"><use href="#i-gear"/></svg></span><span class="lbl">Settings</span></button>
+
+      <div class="rail-card">
+        <h4>Record Room</h4>
+        <p>Attendance, marks, test dates, subjects and submissions &mdash; kept as separate history ledgers.</p>
+        <button class="btn sm block rp" data-goto="record"><span>Open records</span></button>
+      </div>
+    </aside>
+
+    <main class="stage">
+
+      <!-- ---------- OVERVIEW ---------- -->
+      <section class="page on" id="pg-overview">
+        <div class="wrap">
+          <div class="page-head">
+            <div>
+              <h2 id="welcomeTitle">Good to see you, Student</h2>
+              <p id="welcomeDesc">Here is what is happening at your institute today.</p>
+            </div>
+            <div class="actions">
+              <span class="chip" id="today">--</span>
+              <button class="btn sm ghost rp" data-goto="record"><span><svg class="i"><use href="#i-file"/></svg> Records</span></button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat glac lift"><div class="k" id="m1k">Enrolled Courses</div><div class="v" id="m1">06</div><div class="t">Your learning journey</div><div class="stat-bar"><i style="width:72%"></i></div></div>
+            <div class="stat lav lift"><div class="k" id="m2k">Tests Completed</div><div class="v" id="m2">12</div><div class="t">Keep learning</div><div class="stat-bar"><i style="width:58%"></i></div></div>
+            <div class="stat lift"><div class="k" id="m3k">Average Score</div><div class="v" id="m3">84%</div><div class="t">Progress overview</div><div class="stat-bar"><i style="width:84%"></i></div></div>
+            <div class="stat coral lift"><div class="k" id="m4k">Attendance</div><div class="v" id="m4">92%</div><div class="t">This term</div><div class="stat-bar"><i style="width:92%"></i></div></div>
+          </div>
+
+          <div class="section-grid">
+            <div class="card lift">
+              <div class="card-h">
+                <div><h3 id="chartTitle">Learning Activity</h3><div class="sub">Hours of study, this week</div></div>
+                <span class="tag b">7 days</span>
+              </div>
+              <div class="bars" id="bars">
+                <div class="bar" style="height:35%"><span>2.1h</span></div>
+                <div class="bar" style="height:55%"><span>3.4h</span></div>
+                <div class="bar" style="height:44%"><span>2.7h</span></div>
+                <div class="bar" style="height:76%"><span>4.6h</span></div>
+                <div class="bar" style="height:62%"><span>3.8h</span></div>
+                <div class="bar" style="height:88%"><span>5.3h</span></div>
+                <div class="bar" style="height:70%"><span>4.2h</span></div>
+              </div>
+              <div class="bar-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+            </div>
+
+            <div class="card lift">
+              <div class="card-h"><div><h3 id="activityTitle">Recent Activity</h3><div class="sub">Latest across the institute</div></div></div>
+              <div class="act"><span class="dot"></span><div><strong>New study material available</strong><small>Class 11 Accountancy &middot; Today</small></div></div>
+              <div class="act"><span class="dot lav"></span><div><strong>Weekly test scheduled</strong><small>Mathematics &middot; Upcoming</small></div></div>
+              <div class="act"><span class="dot coral"></span><div><strong>Attendance marked short</strong><small>3 students &middot; Yesterday</small></div></div>
+              <div class="act"><span class="dot"></span><div><strong>Institute announcement</strong><small>Check latest notice &middot; 2 days ago</small></div></div>
+            </div>
+          </div>
+
+          <div class="card lift" style="margin-top:14px">
+            <div class="card-h">
+              <div><h3 id="tableTitle">Upcoming Schedule</h3><div class="sub">Classes and tests in the next 7 days</div></div>
+              <button class="btn xs ghost rp" data-goto="record"><span>All test dates</span></button>
+            </div>
+            <div class="tscroll" style="max-height:320px">
+              <table class="table compact" id="ovSchedule">
+                <thead><tr><th>SUBJECT</th><th>CLASS</th><th>TEACHER</th><th>DATE</th><th>TIME</th><th>STATUS</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- RECORD ROOM ---------- -->
+      <section class="page" id="pg-record">
+        <div class="wrap">
+          <div class="page-head">
+            <div>
+              <h2>Record Room</h2>
+              <p>Separate history ledgers for attendance, marks, test dates, subjects and student submissions.</p>
+            </div>
+            <div class="actions">
+              <button class="btn sm ghost rp" id="recExport"><span><svg class="i"><use href="#i-download"/></svg> Export CSV</span></button>
+            </div>
+          </div>
+
+          <div class="subtabs" id="recTabs" role="tablist">
+            <button class="on" data-panel="attendance" role="tab"><svg class="i"><use href="#i-calendar"/></svg> Attendance</button>
+            <button data-panel="marks" role="tab"><svg class="i"><use href="#i-target"/></svg> Marks</button>
+            <button data-panel="tests" role="tab"><svg class="i"><use href="#i-file"/></svg> Test Dates</button>
+            <button data-panel="subjects" role="tab"><svg class="i"><use href="#i-book"/></svg> Subjects</button>
+            <button data-panel="submissions" role="tab"><svg class="i"><use href="#i-upload"/></svg> Submissions</button>
+          </div>
+
+          <!-- attendance -->
+          <div class="panel on" id="pn-attendance">
+            <div class="mini-stats">
+              <div class="mini"><div class="k">Present</div><div class="v" id="attPresent">0</div></div>
+              <div class="mini"><div class="k">Absent</div><div class="v" id="attAbsent" style="color:#FFB4A8">0</div></div>
+              <div class="mini"><div class="k">Late</div><div class="v" id="attLate" style="color:var(--lavender)">0</div></div>
+              <div class="mini"><div class="k">Attendance %</div><div class="v" id="attPct" style="color:var(--glacier)">0%</div></div>
+            </div>
+            <div class="card">
+              <div class="card-h">
+                <div><h3>Attendance History</h3><div class="sub">Every marked day, newest first</div></div>
+                <div class="right">
+                  <input class="mini-select" id="attMonth" type="month" aria-label="Attendance month">
+                  <select class="mini-select" id="attFilter">
+                    <option value="">All students</option>
+                  </select>
+                </div>
+              </div>
+              <div class="tscroll" style="max-height:calc(100dvh - 420px);min-height:260px">
+                <table class="table" id="tblAttendance">
+                  <thead><tr><th>DATE</th><th>STUDENT</th><th>CLASS</th><th>SUBJECT</th><th>SLOT</th><th>STATUS</th><th class="right">MARKED BY</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- marks -->
+          <div class="panel" id="pn-marks">
+            <div class="mini-stats">
+              <div class="mini"><div class="k">Highest</div><div class="v" id="mkHigh" style="color:var(--glacier)">0</div></div>
+              <div class="mini"><div class="k">Average</div><div class="v" id="mkAvg">0</div></div>
+              <div class="mini"><div class="k">Lowest</div><div class="v" id="mkLow" style="color:#FFB4A8">0</div></div>
+              <div class="mini"><div class="k">Records</div><div class="v" id="mkCount">0</div></div>
+            </div>
+            <div class="card">
+              <div class="card-h">
+                <div><h3>Marks History</h3><div class="sub">Score of every test, by subject</div></div>
+                <div class="right">
+                  <select class="mini-select" id="mkSubject"><option value="">All subjects</option></select>
+                  <select class="mini-select" id="mkStudent"><option value="">All students</option></select>
+                </div>
+              </div>
+              <div class="tscroll" style="max-height:calc(100dvh - 420px);min-height:260px">
+                <table class="table" id="tblMarks">
+                  <thead><tr><th>TEST</th><th>DATE</th><th>STUDENT</th><th>SUBJECT</th><th>SCORE</th><th>PERCENT</th><th>GRADE</th><th class="right">RESULT</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- tests -->
+          <div class="panel" id="pn-tests">
+            <div class="card">
+              <div class="card-h">
+                <div><h3>Test Dates</h3><div class="sub">Scheduled, open and completed tests</div></div>
+                <div class="right">
+                  <select class="mini-select" id="testStatus"><option value="">All status</option><option>Scheduled</option><option>Open</option><option>Completed</option></select>
+                </div>
+              </div>
+              <div class="tscroll" style="max-height:calc(100dvh - 330px);min-height:280px">
+                <table class="table" id="tblTests">
+                  <thead><tr><th>TEST</th><th>SUBJECT</th><th>CLASS</th><th>DATE</th><th>TIME</th><th>DURATION</th><th>MAX MARKS</th><th class="right">STATUS</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- subjects -->
+          <div class="panel" id="pn-subjects">
+            <div class="card">
+              <div class="card-h">
+                <div><h3>Subject Ledger</h3><div class="sub">Syllabus coverage and assigned faculty</div></div>
+              </div>
+              <div class="tscroll" style="max-height:calc(100dvh - 330px);min-height:280px">
+                <table class="table" id="tblSubjects">
+                  <thead><tr><th>SUBJECT</th><th>CODE</th><th>FACULTY</th><th>CLASSES</th><th>TESTS</th><th>SYLLABUS</th><th class="right">AVG SCORE</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- submissions -->
+          <div class="panel" id="pn-submissions">
+            <div class="mini-stats">
+              <div class="mini"><div class="k">Submitted</div><div class="v" id="subSubmitted" style="color:var(--glacier)">0</div></div>
+              <div class="mini"><div class="k">Pending</div><div class="v" id="subPending" style="color:#FFB4A8">0</div></div>
+              <div class="mini"><div class="k">Late</div><div class="v" id="subLate" style="color:var(--lavender)">0</div></div>
+              <div class="mini"><div class="k">Completion</div><div class="v" id="subPct">0%</div></div>
+            </div>
+            <div class="card">
+              <div class="card-h">
+                <div><h3>Student Submissions</h3><div class="sub">Data submitted by every student</div></div>
+                <div class="right">
+                  <select class="mini-select" id="subStatus"><option value="">All status</option><option>Submitted</option><option>Late</option><option>Pending</option></select>
+                </div>
+              </div>
+              <div class="tscroll" style="max-height:calc(100dvh - 420px);min-height:260px">
+                <table class="table" id="tblSubmissions">
+                  <thead><tr><th>STUDENT</th><th>ITEM</th><th>TYPE</th><th>SUBJECT</th><th>SUBMITTED ON</th><th>SIZE</th><th class="right">STATUS</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- STUDENTS ---------- -->
+      <section class="page fixed" id="pg-students">
+        <div class="wrap" style="display:flex;flex-direction:column;min-height:0;height:100%">
+          <div class="page-head">
+            <div><h2>Students</h2><p>Enrolled students with attendance, latest score and submission count.</p></div>
+            <div class="actions">
+              <button class="btn sm rp" data-goto="create"><span><svg class="i"><use href="#i-plus"/></svg> Create student ID</span></button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="search"><span style="color:var(--glacier);opacity:.7"><svg class="i"><use href="#i-search"/></svg></span><input id="stSearch" placeholder="Search name, ID, class or mobile"></div>
+            <select class="mini-select" id="stClass"><option value="">All classes</option></select>
+            <select class="mini-select" id="stSort"><option value="name">Sort: Name</option><option value="att">Sort: Attendance</option><option value="score">Sort: Score</option></select>
+          </div>
+          <div class="card" style="min-height:0">
+            <div class="tscroll">
+              <table class="table" id="tblStudents">
+                <thead><tr><th>STUDENT</th><th>ID</th><th>CLASS</th><th>MOBILE</th><th>ATTENDANCE</th><th>AVG SCORE</th><th>SUBMISSIONS</th><th class="right">STATUS</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- TEACHERS ---------- -->
+      <section class="page fixed" id="pg-teachers">
+        <div class="wrap" style="display:flex;flex-direction:column;min-height:0;height:100%">
+          <div class="page-head">
+            <div><h2>Teachers</h2><p>Faculty, subjects handled and class load.</p></div>
+            <div class="actions">
+              <button class="btn sm rp" data-goto="create"><span><svg class="i"><use href="#i-plus"/></svg> Create teacher ID</span></button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="search"><span style="color:var(--glacier);opacity:.7"><svg class="i"><use href="#i-search"/></svg></span><input id="tcSearch" placeholder="Search teacher, ID or subject"></div>
+          </div>
+          <div class="card" style="min-height:0">
+            <div class="tscroll">
+              <table class="table" id="tblTeachers">
+                <thead><tr><th>TEACHER</th><th>ID</th><th>SUBJECTS</th><th>CLASSES</th><th>STUDENTS</th><th>TESTS</th><th>JOINED</th><th class="right">STATUS</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- CREATE ID ---------- -->
+      <section class="page" id="pg-create">
+        <div class="wrap">
+          <div class="page-head">
+            <div><h2>Create New ID</h2><p>Admin and teachers can issue teacher or student IDs directly &mdash; no OTP verification step.</p></div>
+            <div class="actions"><span class="chip solid" id="createAccess"><span class="dot"></span>Access</span></div>
+          </div>
+
+          <div class="no-verify-banner verify-banner"><span><svg class="i"><use href="#i-warn"/></svg></span><div><b>No verification.</b> IDs created here are active immediately. Only Admin and Teacher roles can open this section. Student self sign-up from the login page still requires OTP verification.</div></div>
+
+          <div id="createDenied" class="card hidden">
+            <h3 style="margin:0 0 6px">Restricted section</h3>
+            <p style="margin:0;color:var(--pearl-55);font-size:13px">Your role (<b id="deniedRole">Student</b>) cannot create IDs. Ask an admin or teacher to issue one from this desk.</p>
+          </div>
+
+          <div id="createBody">
+            <div class="form-grid">
+              <div class="form-card">
+                <h3>ID type</h3>
+                <p class="hint">Pick who the new account belongs to.</p>
+                <div class="mode-switch" id="modeSwitch">
+                  <button type="button" class="on" data-mode="Teacher"><span class="mt"><svg class="i"><use href="#i-board"/></svg> Teacher ID</span><span class="ms">Faculty access to classes, marks and tests</span></button>
+                  <button type="button" data-mode="Student"><span class="mt"><svg class="i"><use href="#i-users"/></svg> Student ID</span><span class="ms">Learner access to courses and results</span></button>
+                </div>
+
+                <div class="form-grid" style="grid-template-columns:1fr">
+                  <div class="field"><label for="cName">Full name</label><div class="iw"><span class="ic"><svg class="i"><use href="#i-user"/></svg></span><input id="cName" placeholder="e.g. Meera Iyer"></div></div>
+                  <div class="field"><label for="cMobile">Mobile number</label><div class="iw"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><input id="cMobile" inputmode="numeric" placeholder="10-digit mobile"></div></div>
+                  <div class="field" id="cSubjWrap"><label for="cSubject">Primary subject</label><select id="cSubject" class="plain"></select></div>
+                  <div class="field hidden" id="cClassWrap"><label for="cClass">Class / Batch</label><select id="cClass" class="plain"></select></div>
+                  <div class="field"><label for="cPass">Temporary password</label><div class="iw"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span><input id="cPass" placeholder="Auto-generated if left empty"></div></div>
+                </div>
+
+                <p class="err" id="cError"></p>
+                <button class="btn block rp" id="cCreate" style="margin-top:8px"><span><svg class="i"><use href="#i-sparkle"/></svg> Generate ID &amp; activate</span></button>
+              </div>
+
+              <div class="form-card">
+                <h3>Recently created IDs</h3>
+                <p class="hint">Issued from this desk in this session. Accounts are live straight away.</p>
+                <div id="createdList"><p style="font-size:12px;color:var(--pearl-55);margin:0">No IDs created yet in this session.</p></div>
+                <div class="rail-card" style="margin-top:18px">
+                  <h4>Verification policy</h4>
+                  <p style="margin:0;font-size:11.5px;color:var(--pearl-55);line-height:1.6">
+                    <b style="color:#FFB4A8">Admin / Teacher issue:</b> no verification.<br>
+                    <b style="color:var(--lavender)">Student self sign-up:</b> OTP verification required.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- SETTINGS ---------- -->
+      <section class="page" id="pg-settings">
+        <div class="wrap">
+          <div class="page-head"><div><h2>Settings</h2><p>Institute profile, appearance and portal information.</p></div></div>
+          <div class="form-grid">
+            <div class="form-card">
+              <h3>Institute profile</h3>
+              <p class="hint">Shown on reports and printed marksheets.</p>
+              <div class="field"><label>Institute name</label><div class="iw"><input value="UTKARSH COACHING INSTITUTE" readonly></div></div>
+              <div class="field"><label>Academic session</label><div class="iw"><input value="2026 – 2027" readonly></div></div>
+              <div class="field"><label>Contact</label><div class="iw"><input value="+91 90000 00000 · office@utkarsh.example" readonly></div></div>
+            </div>
+            <div class="form-card">
+              <h3>Appearance &amp; language</h3>
+              <p class="hint">Palette, motion and locale for this device.</p>
+              <div class="field"><label>Palette</label>
+                <select class="plain" id="setPalette">
+                  <option>Glacier &amp; Lavender (default)</option>
+                  <option>Midnight Neon</option>
+                  <option>Ink &amp; Coral</option>
+                </select></div>
+              <div class="field"><label>Language</label>
+                <select class="plain" id="setLang"><option>English</option><option>हिंदी</option></select></div>
+              <div class="field"><label>Motion</label>
+                <select class="plain" id="setMotion"><option>Full (ripple &amp; lift)</option><option>Reduced</option></select></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
+            <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
+              Version <b style="color:var(--pearl)">2.0.0</b> &middot; built 2026-12-13 &middot; single-file demo build.<br>
+              Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ---------- NOTCH DOCK ---------- -->
+  <nav class="dock" id="dock" aria-label="Quick navigation">
+    <button class="dock-btn on rp" data-page="overview"><span class="di"><svg class="i"><use href="#i-grid"/></svg></span><span class="dl">HOME</span></button>
+    <button class="dock-btn rp" data-page="record"><span class="di"><svg class="i"><use href="#i-book"/></svg></span><span class="dl">RECORD</span></button>
+    <button class="dock-btn rp" data-page="students"><span class="di"><svg class="i"><use href="#i-users"/></svg></span><span class="dl">STUDENTS</span></button>
+    <button class="dock-btn rp" data-page="create"><span class="di"><svg class="i"><use href="#i-plus"/></svg></span><span class="dl">NEW ID</span></button>
+    <span class="dock-sep"></span>
+    <button class="dock-btn rp" data-page="settings"><span class="di"><svg class="i"><use href="#i-gear"/></svg></span><span class="dl">SETUP</span></button>
+  </nav>
+
+  <div class="toasts" id="toasts"></div>
+</section>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+Build a premium, responsive website UI for UTKARSH COACHING INSTITUTE.
+
+VISUAL REFERENCES:
+- Use the supplied dashboard reference video as inspiration for a professional institute portal: dark analytics dashboard, left sidebar, statistic cards, charts, recent activity and schedule.
+- Use the supplied login reference video as inspiration for a centered glassmorphism login card, black/navy background, electric-blue glow, rounded fields and subtle neon effects.
+- Do not copy any unrelated clinic/brand identity. Use only UTKARSH COACHING INSTITUTE branding.
+
+BRAND:
+- Primary colors: deep navy, royal blue and electric cyan.
+- Premium, clean, modern and trustworthy educational look.
+- Institute name: UTKARSH COACHING INSTITUTE.
+- Language: English and Hindi.
+- Mobile-first and fully responsive for Android phones, tablets and desktop.
+
+LOGIN:
+- Welcome Back heading.
+- Email address or mobile number.
+- Password field with show/hide.
+- Role selector: Student, Teacher, Administrator.
+- Remember me and forgot password.
+- OTP verification screen.
+- Clear validation and loading/error states.
+- Never store plaintext passwords or pretend frontend-only authentication is secure. Connect to Firebase Authentication or a secure backend for production.
+
+PORTAL:
+- Responsive sidebar and top navigation.
+- Student dashboard: courses, tests, scores, study materials, announcements and schedule.
+- Teacher dashboard: classes, assignments, study materials, tests and marks.
+- Admin dashboard: student/teacher management, classes, reports and institute settings.
+- Statistics cards, learning/activity chart, recent activity and schedule table.
+- English/Hindi language toggle.
+- Accessible contrast, keyboard navigation, clear focus states and readable typography.
+
+DELIVERABLE:
+- Complete working source code, setup instructions and clear separation between frontend demo and production authentication/database.
+- Use realistic sample data only and label it as demo data.
