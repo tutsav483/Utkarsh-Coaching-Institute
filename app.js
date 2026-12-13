@@ -236,20 +236,41 @@ qsa("#paneLogin .seg button").forEach((b) => b.addEventListener("click", () => {
 $("togglePass").addEventListener("click", () => {
   const p = $("password");
   p.type = p.type === "password" ? "text" : "password";
-  $("togglePass").textContent = p.type === "password" ? "Show" : "Hide";
+  $("togglePass").textContent = p.type === "password" ? "SHOW" : "HIDE";
 });
 $("suEye").addEventListener("click", () => {
   const p = $("suPass");
   p.type = p.type === "password" ? "text" : "password";
-  $("suEye").textContent = p.type === "password" ? "Show" : "Hide";
+  $("suEye").textContent = p.type === "password" ? "SHOW" : "HIDE";
 });
 
 function showPane(which) {
-  ["paneLogin", "paneOtp", "paneSignup"].forEach((p) => $(p).classList.add("hidden"));
+  ["paneLogin", "paneOtp", "paneSignup", "paneDone"].forEach((p) => $(p).classList.add("hidden"));
   $(which).classList.remove("hidden");
+  const tabs = $("authTabs");
+  if (tabs) tabs.classList.toggle("hidden", which === "paneOtp" || which === "paneDone");
+  qsa(".auth-tabs button").forEach((b) => {
+    const signupTab = which === "paneSignup";
+    b.classList.toggle("on", signupTab ? b.dataset.tab === "signup" : b.dataset.tab === "signin");
+  });
   const first = qs("input", $(which));
   if (first) first.focus();
 }
+/* success screen, then the portal */
+function showDone(role, who, name) {
+  $("doneTitle").textContent = "Welcome" + (name ? ", " + name.trim().split(" ")[0] : "");
+  $("doneSub").textContent = role + " access is ready";
+  $("doneWho").textContent = who || "your institute ID";
+  $("doneMeta").textContent = "UTKARSH COACHING INSTITUTE · " + role.toLowerCase() + " portal";
+  showPane("paneDone");
+}
+qsa(".auth-tabs button").forEach((b) => b.addEventListener("click", () => {
+  showPane(b.dataset.tab === "signup" ? "paneSignup" : "paneLogin");
+}));
+qsa(".socials button").forEach((b) => b.addEventListener("click", () => {
+  toast(b.dataset.social + " sign-in needs a connected auth provider — demo build.", "coral");
+}));
+$("enterPortal").addEventListener("click", () => enterApp(currentRole));
 $("toSignup").addEventListener("click", () => showPane("paneSignup"));
 $("toLogin").addEventListener("click", () => showPane("paneLogin"));
 $("backLogin").addEventListener("click", () => {
@@ -271,14 +292,14 @@ $("loginBtn").addEventListener("click", () => {
   if (password.length < 4) { $("loginError").textContent = "Password must be at least 4 characters in this demo."; return; }
 
   const btn = $("loginBtn");
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span><span>Signing in…</span>';
+  btn.classList.add("loading");
+  btn.setAttribute("aria-busy", "true");
   setTimeout(() => {
-    btn.disabled = false;
-    btn.innerHTML = "<span>Sign In</span><span>&rarr;</span>";
-    $("otpSub").textContent = "Code sent to " + identity + " · login as " + currentRole;
+    btn.classList.remove("loading");
+    btn.removeAttribute("aria-busy");
+    $("otpSub").textContent = "Code sent to " + identity + " · " + currentRole.toLowerCase();
     showPane("paneOtp");
-  }, 620);
+  }, 700);
 });
 
 $("verifyBtn").addEventListener("click", () => {
@@ -288,7 +309,12 @@ $("verifyBtn").addEventListener("click", () => {
   $("otpError").textContent = "";
   if ($("remember").checked) store.set("utk_session", { role: currentRole, identity: $("identity").value.trim() });
   else store.set("utk_session", null);
-  enterApp(currentRole);
+  const vb = $("verifyBtn");
+  vb.classList.add("loading");
+  setTimeout(() => {
+    vb.classList.remove("loading");
+    showDone(currentRole, $("identity").value.trim());
+  }, 420);
 });
 
 /* --- student signup with verification --- */
@@ -327,8 +353,9 @@ $("suVerify").addEventListener("click", () => {
   };
   STUDENTS.push(s);
   $("suOtpError").textContent = "";
+  currentRole = "Student";
   toast("Verified. Your ID is " + s.id);
-  enterApp("Student");
+  showDone("Student", s.id, s.name);
 });
 
 /* --- otp box behaviour --- */
