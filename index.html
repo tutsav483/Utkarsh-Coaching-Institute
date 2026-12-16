@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070B18">
 <title>UTKARSH COACHING INSTITUTE — Spatial Portal</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238FD3F4%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23CFE9FA%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23C0B0FF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%230A1024%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216.5%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M20%2016.5v17.4c0%207.3%204.9%2012.4%2010.5%2012.4S41%2041.2%2041%2033.9V16.5%22%20fill%3D%22none%22%20stroke%3D%22%230A1024%22%20stroke-width%3D%226.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2220%22%20r%3D%224%22%20fill%3D%22%23FF5F4A%22%2F%3E%3C%2Fsvg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238FD3F4%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23CFE9FA%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23C0B0FF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%230A1024%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216.5%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M20%2016.5v17.4c0%207.3%204.9%2012.4%2010.5%2012.4S41%2041.2%2041%2033.9V16.5%22%20fill%3D%22none%22%20stroke%3D%22%230A1024%22%20stroke-width%3D%226.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2220%22%20r%3D%224%22%20fill%3D%22%23FF5F4A%22%2F%3E%3C%2Fsvg%3E">
-<meta name="application-name" content="UTKARSH Portal">
-<meta name="apple-mobile-web-app-title" content="UTKARSH">
 <style>
 /* ============================================================
    UTKARSH COACHING INSTITUTE — Spatial UI
@@ -130,353 +126,114 @@ a{color:var(--glacier);text-decoration:none}
 .brand .txt{min-width:0;overflow:hidden}
 
 /* ============================================================
-   AUTH / LOGIN — floating card, light beams, morphing action
+   AUTH / LOGIN — spatial glass
    ============================================================ */
 .auth{
   position:relative;height:100%;width:100%;
-  display:grid;place-items:center;padding:30px 20px;
-  overflow-y:auto;overscroll-behavior:contain;isolation:isolate;
-}
-/* ---- drifting light beams behind the card ---- */
-.beams{position:fixed;inset:-20% -10%;z-index:0;pointer-events:none;overflow:hidden}
-.beam{
-  position:absolute;width:150vmax;height:26vmax;left:50%;top:50%;
-  transform:translate(-50%,-50%) rotate(var(--a));
-  background:linear-gradient(90deg,transparent,rgba(64,120,255,.30) 32%,rgba(120,170,255,.55) 50%,rgba(64,120,255,.30) 68%,transparent);
-  filter:blur(46px);opacity:.75;mix-blend-mode:screen;
-  animation:beamDrift var(--t) ease-in-out infinite alternate;
-}
-.beam.b1{--a:-24deg;--t:17s}
-.beam.b2{--a:38deg;--t:23s;opacity:.55;background:linear-gradient(90deg,transparent,rgba(123,92,255,.32) 35%,rgba(160,140,255,.5) 50%,rgba(123,92,255,.32) 65%,transparent)}
-.beam.b3{--a:96deg;--t:29s;opacity:.40}
-@keyframes beamDrift{
-  0%{transform:translate(-50%,-50%) rotate(var(--a)) scale(1)}
-  50%{transform:translate(-46%,-54%) rotate(calc(var(--a) + 5deg)) scale(1.08)}
-  100%{transform:translate(-54%,-46%) rotate(calc(var(--a) - 4deg)) scale(.96)}
+  display:grid;place-items:center;padding:26px 18px;overflow-y:auto;overscroll-behavior:contain;
 }
 .orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
-.orb.a{width:420px;height:420px;background:rgba(46,92,255,.30);top:-140px;left:-110px;animation:orbFloat 19s ease-in-out infinite}
-.orb.b{width:380px;height:380px;background:rgba(192,176,255,.22);bottom:-150px;right:-90px;animation:orbFloat 25s ease-in-out infinite reverse}
-.orb.c{width:260px;height:260px;background:rgba(255,95,74,.12);top:44%;right:12%;animation:orbFloat 31s ease-in-out infinite}
-@keyframes orbFloat{
-  0%,100%{transform:translate3d(0,0,0) scale(1)}
-  50%{transform:translate3d(28px,-34px,0) scale(1.09)}
-}
+.orb.a{width:460px;height:460px;background:rgba(123,92,255,.34);top:-160px;left:-120px}
+.orb.b{width:400px;height:400px;background:rgba(143,211,244,.26);bottom:-170px;right:-110px}
+.orb.c{width:300px;height:300px;background:rgba(255,95,74,.14);top:46%;right:14%}
 .grid-lines{
-  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.30;
-  background-image:linear-gradient(rgba(143,211,244,.05) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(143,211,244,.05) 1px,transparent 1px);
-  background-size:58px 58px;
-  mask-image:radial-gradient(circle at 50% 42%,#000 0%,transparent 76%);
-  -webkit-mask-image:radial-gradient(circle at 50% 42%,#000 0%,transparent 76%);
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(143,211,244,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(143,211,244,.055) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 78%);
 }
-
-/* ---- the floating card ---- */
 .auth-card{
-  position:relative;z-index:2;
-  width:min(100%,1040px);
-  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
-  border-radius:34px;overflow:hidden;
-  background:linear-gradient(158deg,rgba(26,37,68,.94) 0%,rgba(12,18,36,.96) 46%,rgba(8,13,27,.98) 100%);
+  position:relative;z-index:1;width:min(100%,470px);
+  padding:30px 30px 26px;border-radius:var(--r-xl);
+  background:linear-gradient(165deg,rgba(26,37,68,.90) 0%,rgba(11,17,34,.95) 58%,rgba(9,14,28,.97) 100%);
   border:1px solid rgba(143,211,244,.20);
-  box-shadow:0 50px 120px rgba(2,5,14,.80), 0 0 0 1px rgba(247,245,240,.05) inset,
-             0 -1px 0 rgba(247,245,240,.12) inset, 0 0 90px rgba(60,110,255,.22);
-  backdrop-filter:blur(26px) saturate(1.25);-webkit-backdrop-filter:blur(26px) saturate(1.25);
-  animation:cardIn .95s cubic-bezier(.16,.84,.28,1) both;
-}
-@keyframes cardIn{
-  0%{opacity:0;transform:translateY(34px) scale(.975)}
-  100%{opacity:1;transform:none}
-}
-/* glowing rim: bright top edge + breathing halo */
-.auth-card::before{
-  content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:0;
-  background:radial-gradient(120% 60% at 50% -10%,rgba(96,150,255,.55),transparent 62%);
-  opacity:.55;animation:rimBreathe 7s ease-in-out infinite;
+  box-shadow:0 40px 100px rgba(2,5,14,.75), 0 0 0 1px rgba(247,245,240,.05) inset,
+             0 -1px 0 rgba(247,245,240,.10) inset, 0 0 70px rgba(123,92,255,.20);
+  backdrop-filter:blur(26px) saturate(1.25);
+  -webkit-backdrop-filter:blur(26px) saturate(1.25);
 }
 .auth-card::after{
-  content:"";position:absolute;left:8%;right:8%;top:0;height:1.5px;border-radius:99px;
-  background:linear-gradient(90deg,transparent,rgba(143,211,244,.9),rgba(192,176,255,.9),transparent);
-  box-shadow:0 0 26px rgba(120,170,255,.85);z-index:3;
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(247,245,240,.10),transparent 34%);
+  mix-blend-mode:overlay;
 }
-@keyframes rimBreathe{0%,100%{opacity:.42}50%{opacity:.78}}
-
-/* ---- left: brand + floating product chips ---- */
-.auth-art{
-  position:relative;z-index:1;padding:34px 32px;overflow:hidden;min-width:0;
-  background:
-    radial-gradient(90% 70% at 18% 8%,rgba(123,92,255,.32),transparent 62%),
-    radial-gradient(80% 60% at 90% 96%,rgba(143,211,244,.22),transparent 64%),
-    linear-gradient(165deg,rgba(30,44,84,.55),rgba(10,16,32,.30));
-  border-right:1px solid rgba(143,211,244,.12);
-  display:flex;flex-direction:column;
-}
-.auth-art .art-head{display:flex;align-items:center;gap:11px;position:relative;z-index:2}
-.auth-art .art-head strong{font-size:12px;letter-spacing:.12em;font-weight:800}
-.auth-art .art-head small{display:block;font-size:9px;letter-spacing:.20em;color:var(--pearl-55);margin-top:1px}
-.art-stage{position:relative;flex:1;min-height:250px;margin:14px 0 10px}
-/* orbit rings behind the mark */
-.orbit{
-  position:absolute;left:50%;top:47%;translate:-50% -50%;border-radius:50%;
-  border:1px solid rgba(143,211,244,.16);
-  animation:spin 26s linear infinite;
-}
-.orbit.o1{width:210px;height:210px}
-.orbit.o2{width:290px;height:290px;border-style:dashed;border-color:rgba(192,176,255,.16);animation-duration:38s;animation-direction:reverse}
-.orbit.o3{width:370px;height:370px;border-color:rgba(143,211,244,.08);animation-duration:52s}
-@keyframes spin{to{transform:rotate(360deg)}}
-.art-mark{
-  position:absolute;left:50%;top:47%;translate:-50% -50%;
-  width:118px;height:118px;border-radius:34px;
-  display:grid;place-items:center;
-  background:linear-gradient(150deg,rgba(143,211,244,.22),rgba(192,176,255,.16));
-  border:1px solid rgba(247,245,240,.22);
-  box-shadow:0 24px 60px rgba(30,70,180,.45), 0 0 70px rgba(123,92,255,.45), 0 1px 0 rgba(247,245,240,.30) inset;
-  animation:markFloat 8s ease-in-out infinite;
-}
-.art-mark svg{width:66px;height:66px}
-@keyframes markFloat{
-  0%,100%{transform:translateY(0) rotate(-1.5deg)}
-  50%{transform:translateY(-12px) rotate(1.5deg)}
-}
-/* floating product chips */
-.fchip{
-  position:absolute;display:flex;align-items:center;gap:9px;
-  padding:10px 14px;border-radius:15px;white-space:nowrap;
-  background:linear-gradient(150deg,rgba(34,48,88,.92),rgba(14,21,42,.94));
-  border:1px solid rgba(143,211,244,.24);
-  box-shadow:0 16px 40px rgba(3,7,18,.55), 0 1px 0 rgba(247,245,240,.10) inset;
-  backdrop-filter:blur(10px);
-  font-size:11.5px;font-weight:700;color:var(--pearl);
-}
-.fchip small{display:block;font-size:9.5px;font-weight:600;color:var(--pearl-55);margin-top:1px}
-.fchip .fi{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;flex:none;
-  background:linear-gradient(145deg,rgba(143,211,244,.28),rgba(192,176,255,.22));
-  border:1px solid rgba(247,245,240,.16)}
-.fchip .fi svg{width:14px;height:14px}
-.fchip.f1{left:-6px;top:16%;animation:chipFloat 9s ease-in-out infinite}
-.fchip.f2{right:-10px;top:44%;animation:chipFloat 11s ease-in-out infinite .8s}
-.fchip.f3{left:14px;bottom:12%;animation:chipFloat 10s ease-in-out infinite 1.6s}
-@keyframes chipFloat{
-  0%,100%{transform:translate3d(0,0,0)}
-  50%{transform:translate3d(6px,-14px,0)}
-}
-/* twinkles */
-.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--glacier);
-  box-shadow:0 0 12px var(--glacier);animation:twinkle 3.4s ease-in-out infinite}
-.spark.s1{left:22%;top:12%;animation-delay:.2s}
-.spark.s2{right:24%;top:20%;animation-delay:1.1s;background:var(--lavender);box-shadow:0 0 12px var(--lavender)}
-.spark.s3{left:30%;bottom:20%;animation-delay:1.9s}
-.spark.s4{right:18%;bottom:26%;animation-delay:2.6s;background:var(--coral);box-shadow:0 0 12px var(--coral)}
-@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
-.art-copy{position:relative;z-index:2}
-.art-copy h2{margin:0 0 8px;font-size:22px;line-height:1.2;letter-spacing:-.03em;font-weight:800}
-.art-copy h2 em{font-style:normal;background:linear-gradient(100deg,var(--glacier),var(--lavender));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.art-copy p{margin:0;font-size:12.5px;color:var(--pearl-55);line-height:1.6;max-width:34ch}
-
-/* ---- right: form ---- */
-.auth-form{
-  position:relative;z-index:1;padding:30px 34px 26px;min-width:0;
-  display:flex;flex-direction:column;justify-content:center;
-}
-.auth-head{margin:0 0 18px}
-.auth-head h1{margin:0 0 5px;font-size:27px;letter-spacing:-.03em;font-weight:800;line-height:1.15}
-.auth-head p{margin:0;color:var(--pearl-55);font-size:12.5px}
-
-/* sign in / sign up pill tabs */
-.auth-tabs{
-  display:inline-flex;gap:4px;padding:4px;border-radius:99px;margin:0 0 20px;
-  background:rgba(7,11,24,.70);border:1px solid rgba(143,211,244,.16);align-self:flex-start;
-}
-.auth-tabs button{
-  padding:8px 20px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.01em;
-  color:var(--pearl-55);transition:all .26s cubic-bezier(.22,.9,.28,1);
-}
-.auth-tabs button:hover{color:var(--pearl)}
-.auth-tabs button.on{
-  color:#08101F;background:linear-gradient(135deg,var(--glacier),var(--lavender));
-  box-shadow:0 6px 18px rgba(79,168,220,.34), 0 0 0 1px rgba(247,245,240,.22) inset;
-}
+.auth-head{text-align:center;margin:20px 0 22px}
+.auth-head .logo{margin:0 auto;width:60px;height:60px;font-size:23px;border-radius:19px}
+.auth-head h1{margin:16px 0 5px;font-size:24px;letter-spacing:-.02em;font-weight:800}
+.auth-head p{margin:0;color:var(--pearl-55);font-size:13px}
+.auth-foot{font-size:11px;color:rgba(247,245,240,.42);text-align:center;margin:18px 0 0;line-height:1.6}
+.auth-foot b{color:var(--glacier);font-weight:600}
 
 /* role segmented control */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;margin:0 0 4px;
-  background:rgba(7,11,24,.62);border:1px solid var(--line-soft)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;border-radius:15px;
+  background:rgba(7,11,24,.72);border:1px solid var(--line-soft);box-shadow:0 1px 0 rgba(247,245,240,.05) inset}
 .seg button{
-  padding:9px 6px;border-radius:11px;font-size:11.5px;font-weight:700;color:var(--pearl-55);
-  transition:all .22s ease;
+  padding:10px 6px;border-radius:11px;font-size:12px;font-weight:700;color:var(--pearl-55);
+  transition:all .22s ease;letter-spacing:.01em
 }
 .seg button:hover{color:var(--pearl);background:rgba(247,245,240,.05)}
 .seg button.on{
   color:#07101F;background:linear-gradient(135deg,var(--glacier),var(--lavender));
-  box-shadow:0 6px 16px rgba(79,168,220,.30)
+  box-shadow:0 6px 18px rgba(79,168,220,.34), 0 0 0 1px rgba(247,245,240,.24) inset
 }
 
-/* pill fields */
-.field{margin:13px 0;animation:fieldIn .6s cubic-bezier(.22,.9,.28,1) both;animation-delay:var(--d,0s)}
-@keyframes fieldIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.field>label{
-  display:block;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--pearl-35);margin:0 0 6px 16px;
-}
-.iw{
-  display:flex;align-items:center;gap:9px;padding:0 16px;border-radius:99px;
-  background:rgba(8,13,27,.78);border:1px solid rgba(143,211,244,.18);
-  transition:border-color .24s ease,box-shadow .24s ease,background .24s ease;
-}
-.iw:focus-within{
-  border-color:rgba(143,211,244,.75);
-  background:rgba(10,17,34,.92);
-  box-shadow:0 0 0 4px rgba(143,211,244,.12),0 0 30px rgba(90,140,255,.35);
-}
-.iw .ic{color:var(--glacier);opacity:.85;flex:none;display:grid;place-items:center}
+/* fields */
+.field{margin:15px 0}
+.field>label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--pearl-55);margin-bottom:8px}
+.iw{display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:14px;
+  background:rgba(7,11,24,.72);border:1px solid rgba(143,211,244,.18);
+  transition:border-color .22s ease,box-shadow .22s ease,background .22s ease}
+.iw:focus-within{border-color:var(--glacier);box-shadow:0 0 0 4px rgba(143,211,244,.12),0 0 26px rgba(123,92,255,.20);background:rgba(9,15,30,.9)}
+.iw .ic{color:var(--glacier);opacity:.8;font-size:14px;flex:none;width:16px;text-align:center}
 .iw input,.iw select{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--pearl);padding:13px 0;font-size:14px}
 .iw input::placeholder{color:rgba(247,245,240,.30)}
-.iw .eye{border:0;background:none;color:var(--glacier);font-size:11px;font-weight:800;padding:6px 8px;border-radius:99px;letter-spacing:.04em}
-.iw .eye:hover{background:rgba(143,211,244,.14)}
-select.plain{width:100%;padding:13px 16px;border-radius:99px;background:rgba(8,13,27,.78);
+.iw .eye{border:0;background:none;color:var(--glacier);font-size:11.5px;font-weight:700;padding:6px;border-radius:8px}
+.iw .eye:hover{background:rgba(143,211,244,.12)}
+select.plain{width:100%;padding:13px 14px;border-radius:14px;background:rgba(7,11,24,.72);
   border:1px solid rgba(143,211,244,.18);color:var(--pearl);outline:0;-webkit-appearance:none;appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--glacier) 50%),linear-gradient(135deg,var(--glacier) 50%,transparent 50%);
   background-position:calc(100% - 20px) calc(50% + 2px),calc(100% - 15px) calc(50% + 2px);
   background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 select.plain option{background:#0B1122;color:var(--pearl)}
-textarea.plain{width:100%;padding:13px 16px;border-radius:20px;background:rgba(8,13,27,.78);
+textarea.plain{width:100%;padding:13px 14px;border-radius:14px;background:rgba(7,11,24,.72);
   border:1px solid rgba(143,211,244,.18);color:var(--pearl);outline:0;resize:vertical;min-height:78px}
 textarea.plain:focus{border-color:var(--glacier);box-shadow:0 0 0 4px rgba(143,211,244,.12)}
 
-.rowline{display:flex;justify-content:space-between;align-items:center;gap:12px;
-  font-size:12px;color:var(--pearl-55);margin:6px 0 16px;flex-wrap:wrap}
+.rowline{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;color:var(--pearl-55);margin:4px 0 18px;flex-wrap:wrap}
 .check{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
-.check input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:5px;flex:none;
+.check input{appearance:none;-webkit-appearance:none;width:17px;height:17px;border-radius:6px;flex:none;
   border:1.5px solid rgba(143,211,244,.42);background:rgba(7,11,24,.7);cursor:pointer;position:relative;transition:.2s}
 .check input:checked{background:linear-gradient(135deg,var(--glacier),var(--lavender));border-color:transparent}
-.check input:checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;
+.check input:checked::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;
   border:solid #07101F;border-width:0 2px 2px 0;transform:rotate(42deg)}
-.link{border:0;background:none;color:var(--glacier);padding:0;font-size:12px;font-weight:700}
-.link:hover{color:var(--lavender);text-decoration:underline;text-underline-offset:3px}
 
-/* primary action — arrow morphs to spinner, then a tick */
-.btn.block{width:100%}
-.btn-submit{
-  position:relative;width:100%;padding:15px 20px;border-radius:99px;margin-top:2px;
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  font-size:14px;font-weight:800;letter-spacing:.01em;color:#08101F;
-  background:linear-gradient(135deg,var(--glacier) 0%,#CFE9FA 44%,var(--lavender) 100%);
-  box-shadow:0 14px 34px rgba(79,168,220,.34), 0 0 0 1px rgba(247,245,240,.24) inset;
-  transition:transform .2s ease,box-shadow .26s ease,filter .2s ease;
-  overflow:hidden;
-}
-.btn-submit:hover{filter:brightness(1.06);box-shadow:0 18px 44px rgba(79,168,220,.46), 0 0 0 1px rgba(247,245,240,.32) inset}
-.btn-submit:active{transform:translateY(1px) scale(.996)}
-.btn-submit .go{
-  display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
-  background:rgba(8,16,31,.16);transition:transform .3s cubic-bezier(.34,1.56,.64,1)
-}
-.btn-submit:hover .go{transform:translateX(3px)}
-.btn-submit.loading{pointer-events:none;filter:saturate(.9)}
-.btn-submit.loading .go{background:transparent}
-.btn-submit.loading .go svg{display:none}
-.btn-submit.loading .go::after{
-  content:"";width:16px;height:16px;border-radius:50%;
-  border:2px solid rgba(8,16,31,.25);border-top-color:#08101F;animation:sp .7s linear infinite
-}
-.btn-submit.done{background:linear-gradient(135deg,#5FE0B7,#8CF0CE);color:#04231A}
-.btn-submit.done .go::after{content:"";width:13px;height:7px;border:2.5px solid #04231A;border-top:0;border-right:0;
-  transform:rotate(-45deg);animation:none;border-radius:0;background:none}
-@keyframes sp{to{transform:rotate(360deg)}}
-
-.err{font-size:12px;color:#FF9A8C;margin:8px 0 0;min-height:15px;line-height:1.45}
-.demo-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;
-  background:var(--coral-soft);border:1px solid rgba(255,95,74,.32);color:#FFB4A8;font-size:10.5px;font-weight:700;margin:10px 0 0}
-
-/* or-divider + socials */
-.or{display:flex;align-items:center;gap:12px;margin:16px 0 12px;color:var(--pearl-35);font-size:11px;font-weight:700;letter-spacing:.10em}
-.or::before,.or::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(143,211,244,.30),transparent)}
-.socials{display:flex;gap:9px;justify-content:center}
-.socials button{
-  width:46px;height:34px;border-radius:10px;display:grid;place-items:center;
-  background:rgba(247,245,240,.05);border:1px solid rgba(247,245,240,.16);
-  color:var(--pearl-70);transition:.22s
-}
-.socials button:hover{color:var(--pearl);border-color:rgba(143,211,244,.45);background:rgba(143,211,244,.12);transform:translateY(-2px)}
-.socials svg{width:15px;height:15px}
+.err{font-size:12px;color:#FF9A8C;margin:9px 0 0;min-height:16px;line-height:1.45}
+.ok{font-size:12px;color:var(--mint);margin:9px 0 0;min-height:16px}
 
 /* OTP */
-.otp{display:flex;gap:9px;margin:8px 0 2px}
-.otp input{
-  flex:1;width:0;min-width:0;text-align:center;font-size:22px;font-weight:800;
-  padding:14px 0;border-radius:16px;background:rgba(8,13,27,.80);
-  border:1px solid rgba(143,211,244,.22);color:var(--pearl);outline:0;transition:.22s
-}
-.otp input:focus{border-color:var(--glacier);box-shadow:0 0 0 4px rgba(143,211,244,.14),0 0 26px rgba(90,140,255,.30)}
-.otp input.filled{border-color:rgba(192,176,255,.65);background:rgba(123,92,255,.16)}
+.otp{display:flex;gap:9px;margin:6px 0 4px}
+.otp input{flex:1;min-width:0;text-align:center;font-size:22px;font-weight:800;letter-spacing:.02em;
+  padding:14px 0;border-radius:14px;background:rgba(7,11,24,.78);border:1px solid rgba(143,211,244,.22);color:var(--pearl);outline:0;transition:.2s}
+.otp input:focus{border-color:var(--glacier);box-shadow:0 0 0 4px rgba(143,211,244,.14),0 0 22px rgba(123,92,255,.25)}
+.otp input.filled{border-color:rgba(192,176,255,.6);background:rgba(123,92,255,.14)}
+.demo-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;
+  background:var(--coral-soft);border:1px solid rgba(255,95,74,.34);color:#FFB4A8;font-size:11px;font-weight:600;margin:12px 0 0}
+.spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(7,16,31,.28);border-top-color:#07101F;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 
-/* success screen (after verification) */
-.done-wrap{text-align:center;padding:6px 0 2px}
-.done-badge{
-  width:76px;height:76px;border-radius:26px;margin:0 auto 18px;display:grid;place-items:center;
-  background:linear-gradient(150deg,rgba(95,224,183,.30),rgba(143,211,244,.20));
-  border:1px solid rgba(95,224,183,.45);
-  box-shadow:0 18px 44px rgba(20,120,90,.35),0 0 50px rgba(95,224,183,.35);
-  animation:popIn .6s cubic-bezier(.34,1.56,.64,1) both
-}
-.done-badge svg{width:34px;height:34px;color:#8CF0CE}
-@keyframes popIn{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
-.done-wrap h1{margin:0 0 6px;font-size:24px;letter-spacing:-.03em;font-weight:800}
-.done-wrap>p{margin:0 0 20px;color:var(--pearl-55);font-size:12.5px}
-.verified-row{
-  display:flex;align-items:center;gap:11px;text-align:left;padding:12px 16px;border-radius:99px;
-  background:rgba(8,13,27,.78);border:1px solid rgba(95,224,183,.28);margin-bottom:10px
-}
-.verified-row .tick{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;
-  background:linear-gradient(145deg,#5FE0B7,#8CF0CE);color:#04231A}
-.verified-row .tick svg{width:13px;height:13px}
-.verified-row small{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--pearl-35);font-weight:800}
-.verified-row b{font-size:12.5px;font-weight:700}
-.done-meta{margin:16px 0 0;font-size:11px;color:var(--pearl-35)}
+/* small switch between login / signup */
+.switch-line{text-align:center;font-size:12.5px;color:var(--pearl-55);margin:16px 0 0}
+.pane{animation:paneIn .34s cubic-bezier(.22,.9,.28,1)}
+@keyframes paneIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
 
-.switch-line{text-align:center;font-size:12px;color:var(--pearl-55);margin:14px 0 0}
-.auth-foot{font-size:10.5px;color:rgba(247,245,240,.42);text-align:center;margin:14px 0 0;line-height:1.6}
-.auth-foot b{color:var(--glacier);font-weight:700}
-.verify-banner{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:15px;
-  background:rgba(123,92,255,.12);border:1px solid rgba(192,176,255,.26);margin:0 0 14px;font-size:11.5px;color:var(--pearl-70);line-height:1.5}
+/* verify badge */
+.verify-banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;
+  background:rgba(123,92,255,.12);border:1px solid rgba(192,176,255,.26);margin:0 0 16px;font-size:12px;color:var(--pearl-70);line-height:1.5}
 .verify-banner b{color:var(--lavender)}
 .no-verify-banner{background:var(--coral-soft);border-color:rgba(255,95,74,.30)}
 .no-verify-banner b{color:#FFB4A8}
-
-/* brand mark */
-.logo{
-  width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:14px;
-  background:linear-gradient(150deg,rgba(143,211,244,.18),rgba(192,176,255,.14));
-  border:1px solid rgba(247,245,240,.18);
-  box-shadow:0 10px 26px rgba(30,70,180,.34), 0 0 26px rgba(123,92,255,.28);
-  transition:transform .4s cubic-bezier(.34,1.56,.64,1),box-shadow .4s ease;
-}
-.logo:hover{transform:translateY(-2px) rotate(-2deg);box-shadow:0 14px 34px rgba(30,70,180,.45),0 0 36px rgba(123,92,255,.42)}
-.logo svg{width:30px;height:30px;display:block}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
-.brand strong{display:block;font-size:12.5px;letter-spacing:.10em;font-weight:800;color:var(--pearl);white-space:nowrap}
-.brand small{display:block;color:var(--pearl-55);font-size:9.5px;letter-spacing:.20em;margin-top:1px;white-space:nowrap}
-.brand .txt{min-width:0;overflow:hidden}
-
-/* auth responsive */
-@media(max-width:900px){
-  .auth{padding:18px 14px;place-items:start center}
-  .auth-card{grid-template-columns:1fr;width:min(100%,480px);border-radius:28px;margin:auto 0}
-  .auth-art{padding:20px 22px 18px;border-right:0;border-bottom:1px solid rgba(143,211,244,.12)}
-  .art-stage{display:none}
-  .art-copy{margin-top:12px}
-  .art-copy h2{font-size:16px;margin-bottom:4px;max-width:26ch}
-  .art-copy p{font-size:11.5px;max-width:none}
-  .auth-form{padding:22px 22px 22px}
-  .auth-head h1{font-size:23px}
-}
-@media(max-width:420px){
-  .auth-tabs button{padding:7px 16px}
-  .auth-form{padding:20px 17px}
-  .auth-art{padding:16px 17px}
-  .art-copy p{display:none}
-}
 
 /* ============================================================
    APP SHELL
@@ -550,11 +307,10 @@ textarea.plain:focus{border-color:var(--glacier);box-shadow:0 0 0 4px rgba(143,2
 .stage{min-width:0;min-height:0;overflow:hidden;position:relative}
 .page{
   display:none;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  padding:22px 24px 132px;scrollbar-gutter:stable;
+  padding:22px 24px 108px;scrollbar-gutter:stable;
 }
 .page.on{display:block}
-.page .btn,.page .btn-submit,.page .form-card,.page .card,.page .created{scroll-margin-bottom:120px}
-.page.fixed{overflow:hidden;display:none;flex-direction:column;padding:22px 24px 118px}
+.page.fixed{overflow:hidden;display:none;flex-direction:column;padding:22px 24px 96px}
 .page.fixed.on{display:flex}
 .wrap{max-width:1680px;margin:0 auto;width:100%}
 
@@ -882,17 +638,6 @@ input[type="month"]::-webkit-calendar-picker-indicator:hover{opacity:.9}
 
 <!-- ---------- icon sprite (inline SVG: renders identically on every device) ---------- -->
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
-  <symbol id="i-mark" viewBox="0 0 64 64">
-    <defs>
-      <linearGradient id="mkGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#8FD3F4"/><stop offset=".52" stop-color="#CFE9FA"/><stop offset="1" stop-color="#C0B0FF"/>
-      </linearGradient>
-    </defs>
-    <rect x="1.5" y="1.5" width="61" height="61" rx="18" fill="url(#mkGrad)"/>
-    <path d="M20 16.5v17.4c0 7.3 4.9 12.4 10.5 12.4S41 41.2 41 33.9V16.5"
-          fill="none" stroke="#0A1024" stroke-width="6.4" stroke-linecap="round"/>
-    <circle cx="48" cy="20" r="4" fill="#FF5F4A"/>
-  </symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M8.5 7.5h8"/><path d="M8.5 11.5h5"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.4"/><path d="M3.5 20c0-3.6 2.7-5.6 6-5.6s6 2 6 5.6"/><path d="M16.5 5.6a3.2 3.2 0 0 1 0 6.3"/><path d="M18 14.6c2.1.5 3.5 2.1 3.5 4.4"/></symbol>
@@ -920,212 +665,117 @@ input[type="month"]::-webkit-calendar-picker-indicator:hover{opacity:.9}
 </svg>
 <!-- ============================ AUTH ============================ -->
 <section id="authScreen" class="auth">
-  <div class="beams"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i></div>
   <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
   <div class="grid-lines"></div>
 
   <div class="auth-card">
+    <div class="brand">
+      <div class="logo">U</div>
+      <div class="txt"><strong>UTKARSH</strong><small>COACHING INSTITUTE</small></div>
+    </div>
 
-    <!-- ---------- left: brand + living illustration ---------- -->
-    <aside class="auth-art">
-      <div class="art-head">
-        <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-mark"/></svg></div>
-        <div>
-          <strong>UTKARSH</strong>
-          <small>COACHING INSTITUTE</small>
+    <!-- ---------- LOGIN ---------- -->
+    <div id="paneLogin" class="pane">
+      <div class="auth-head" style="margin-top:22px">
+        <h1>Welcome Back</h1>
+        <p>Sign in to continue to your learning portal</p>
+      </div>
+
+      <div class="seg" role="tablist" aria-label="Login role">
+        <button type="button" class="on" data-role="Student" role="tab">Student</button>
+        <button type="button" data-role="Teacher" role="tab">Teacher</button>
+        <button type="button" data-role="Admin" role="tab">Admin</button>
+      </div>
+
+      <div class="field">
+        <label for="identity">Email address or mobile number</label>
+        <div class="iw"><span class="ic">@</span><input id="identity" autocomplete="username" placeholder="Enter email or mobile"></div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="iw"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+          <button type="button" class="eye" id="togglePass">Show</button>
         </div>
       </div>
 
-      <div class="art-stage">
-        <span class="orbit o1"></span><span class="orbit o2"></span><span class="orbit o3"></span>
-        <div class="art-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-mark"/></svg></div>
-        <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
-
-        <div class="fchip f1">
-          <span class="fi"><svg class="i"><use href="#i-calendar"/></svg></span>
-          <div>Attendance 91%<small>this term</small></div>
-        </div>
-        <div class="fchip f2">
-          <span class="fi"><svg class="i"><use href="#i-target"/></svg></span>
-          <div>Marks updated<small>Class 11 · Accountancy</small></div>
-        </div>
-        <div class="fchip f3">
-          <span class="fi"><svg class="i"><use href="#i-book"/></svg></span>
-          <div>5 record ledgers<small>all in one place</small></div>
-        </div>
+      <div class="rowline">
+        <label class="check"><input type="checkbox" id="remember"> Remember me</label>
+        <button class="link" id="forgot" type="button">Forgot password?</button>
       </div>
 
-      <div class="art-copy">
-        <h2>One portal for <em>classes, marks and records</em></h2>
-        <p>Attendance, marks, test dates, subjects and submissions — kept together, in one place.</p>
+      <button class="btn block rp" id="loginBtn"><span>Sign In</span><span>&rarr;</span></button>
+      <p class="err" id="loginError" role="alert"></p>
+
+      <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
+      <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v2.0.1 &middot; 13 DEC 2026</p>
+    </div>
+
+    <!-- ---------- OTP ---------- -->
+    <div id="paneOtp" class="pane hidden">
+      <div class="auth-head" style="margin-top:22px">
+        <h1>Verify your login</h1>
+        <p id="otpSub">Enter the 4-digit verification code</p>
       </div>
-    </aside>
-
-    <!-- ---------- right: the form ---------- -->
-    <div class="auth-form">
-
-      <div class="auth-tabs" id="authTabs">
-        <button type="button" class="on" data-tab="signin">Sign in</button>
-        <button type="button" data-tab="signup">Sign Up</button>
+      <div class="otp" id="otpBox">
+        <input maxlength="1" inputmode="numeric" aria-label="OTP digit 1">
+        <input maxlength="1" inputmode="numeric" aria-label="OTP digit 2">
+        <input maxlength="1" inputmode="numeric" aria-label="OTP digit 3">
+        <input maxlength="1" inputmode="numeric" aria-label="OTP digit 4">
       </div>
+      <div class="demo-chip"><span><svg class="i"><use href="#i-warn"/></svg></span> Demo code: 1234</div>
+      <p class="err" id="otpError"></p>
+      <button class="btn block rp" id="verifyBtn" style="margin-top:14px"><span>Verify &amp; Continue</span></button>
+      <div class="switch-line" style="margin-top:14px"><button class="link" id="backLogin" type="button">&larr; Back to login</button></div>
+    </div>
 
-      <!-- ===== SIGN IN ===== -->
-      <div id="paneLogin" class="pane">
-        <div class="auth-head">
-          <h1>Welcome Back</h1>
-          <p>Sign in to continue to your learning portal</p>
-        </div>
-
-        <div class="seg" role="tablist" aria-label="Login role">
-          <button type="button" class="on" data-role="Student" role="tab">Student</button>
-          <button type="button" data-role="Teacher" role="tab">Teacher</button>
-          <button type="button" data-role="Admin" role="tab">Admin</button>
-        </div>
-
-        <div class="field" style="--d:.04s">
-          <label for="identity">Email address or mobile number</label>
-          <div class="iw">
-            <span class="ic"><svg class="i"><use href="#i-user"/></svg></span>
-            <input id="identity" autocomplete="username" placeholder="you@example.com">
-          </div>
-        </div>
-
-        <div class="field" style="--d:.10s">
-          <label for="password">Password</label>
-          <div class="iw">
-            <span class="ic"><svg class="i"><use href="#i-lock"/></svg></span>
-            <input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
-            <button type="button" class="eye" id="togglePass">SHOW</button>
-          </div>
-        </div>
-
-        <div class="rowline">
-          <label class="check"><input type="checkbox" id="remember"> Remember me</label>
-          <button class="link" id="forgot" type="button">Forgot Password?</button>
-        </div>
-
-        <button class="btn-submit rp" id="loginBtn" type="button">
-          <span>Sign In</span>
-          <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
-        </button>
-        <p class="err" id="loginError" role="alert"></p>
-
-        <div class="or">OR</div>
-        <div class="socials">
-          <button type="button" class="rp" data-social="Google" aria-label="Continue with Google">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.4z"/><path d="M12 22c2.7 0 4.9-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1a5.9 5.9 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path d="M6.4 14a6 6 0 0 1 0-3.8V7.6H3.1a10 10 0 0 0 0 8.9z"/><path d="M12 6.1c1.5 0 2.8.5 3.9 1.5l2.9-2.9A10 10 0 0 0 3.1 7.6l3.3 2.6A5.9 5.9 0 0 1 12 6.1z"/></svg>
-          </button>
-          <button type="button" class="rp" data-social="Mobile OTP" aria-label="Continue with mobile OTP">
-            <svg class="i" viewBox="0 0 24 24"><use href="#i-phone"/></svg>
-          </button>
-          <button type="button" class="rp" data-social="Email link" aria-label="Continue with an email link">
-            <svg class="i" viewBox="0 0 24 24"><use href="#i-mail"/></svg>
-          </button>
-        </div>
-
-        <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
-        <p class="auth-foot">Institute IDs are issued by the admin desk · demo <b>OTP 1234</b></p>
-        <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:9.5px;letter-spacing:.10em;opacity:.75">SPATIAL DESIGN BUILD v2.0.2 · 13 DEC 2026</p>
+    <!-- ---------- STUDENT SIGNUP (verified) ---------- -->
+    <div id="paneSignup" class="pane hidden">
+      <div class="auth-head" style="margin-top:22px">
+        <h1>Student Sign Up</h1>
+        <p>Self sign-up is verified by OTP</p>
       </div>
 
-      <!-- ===== OTP ===== -->
-      <div id="paneOtp" class="pane hidden">
-        <div class="auth-head">
-          <h1>Verify your login</h1>
-          <p id="otpSub">Enter the 4-digit verification code</p>
-        </div>
-        <div class="otp" id="otpBox">
-          <input maxlength="1" inputmode="numeric" aria-label="OTP digit 1">
-          <input maxlength="1" inputmode="numeric" aria-label="OTP digit 2">
-          <input maxlength="1" inputmode="numeric" aria-label="OTP digit 3">
-          <input maxlength="1" inputmode="numeric" aria-label="OTP digit 4">
-        </div>
-        <div class="demo-chip">Demo code 1234</div>
-        <p class="err" id="otpError"></p>
-        <button class="btn-submit rp" id="verifyBtn" type="button" style="margin-top:12px">
-          <span>Verify &amp; Continue</span>
-          <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
-        </button>
-        <div class="switch-line"><button class="link" id="backLogin" type="button">← Back to login</button></div>
+      <div class="verify-banner"><span><svg class="i"><use href="#i-check"/></svg></span><div><b>Verification required.</b> Students who register themselves must verify an email or mobile OTP before the account is created.</div></div>
+
+      <div id="signupForm">
+        <div class="field"><label for="suName">Full name</label>
+          <div class="iw"><span class="ic"><svg class="i"><use href="#i-user"/></svg></span><input id="suName" placeholder="e.g. Aarav Sharma" autocomplete="name"></div></div>
+        <div class="field"><label for="suEmail">Email address</label>
+          <div class="iw"><span class="ic">@</span><input id="suEmail" type="email" placeholder="you@example.com" autocomplete="email"></div></div>
+        <div class="field"><label for="suMobile">Mobile number</label>
+          <div class="iw"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><input id="suMobile" inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel"></div></div>
+        <div class="field"><label for="suClass">Class / Batch</label>
+          <select id="suClass" class="plain">
+            <option>Class 9</option><option>Class 10</option><option>Class 11 Commerce</option>
+            <option>Class 11 Science</option><option>Class 12 Commerce</option><option>Class 12 Science</option>
+          </select></div>
+        <div class="field"><label for="suPass">Create password</label>
+          <div class="iw"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span>
+            <input id="suPass" type="password" placeholder="Minimum 6 characters" autocomplete="new-password">
+            <button type="button" class="eye" id="suEye">Show</button></div></div>
+        <div class="rowline"><label class="check"><input type="checkbox" id="suAgree"> I accept the institute rules</label></div>
+        <p class="err" id="suError"></p>
+        <button class="btn block rp" id="suSend"><span>Send verification OTP</span></button>
       </div>
 
-      <!-- ===== SUCCESS ===== -->
-      <div id="paneDone" class="pane hidden">
-        <div class="done-wrap">
-          <div class="done-badge"><svg class="i"><use href="#i-check"/></svg></div>
-          <h1 id="doneTitle">Welcome</h1>
-          <p id="doneSub">Your portal is ready</p>
-
-          <div class="verified-row">
-            <span class="tick"><svg class="i"><use href="#i-check"/></svg></span>
-            <div style="min-width:0">
-              <small>Verified</small>
-              <b id="doneWho">you@example.com</b>
-            </div>
-          </div>
-
-          <button class="btn-submit rp" id="enterPortal" type="button" style="margin-top:6px">
-            <span>Open portal</span>
-            <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
-          </button>
-          <p class="done-meta" id="doneMeta">UTKARSH COACHING INSTITUTE · learning portal</p>
+      <div id="signupOtp" class="hidden">
+        <div class="verify-banner"><span><svg class="i"><use href="#i-mail"/></svg></span><div>Code sent to <b id="suTarget">your email</b>. Enter it below to activate the account.</div></div>
+        <div class="otp" id="suOtpBox">
+          <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 1">
+          <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 2">
+          <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 3">
+          <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 4">
         </div>
+        <div class="demo-chip"><span><svg class="i"><use href="#i-warn"/></svg></span> Demo code: 1234</div>
+        <p class="err" id="suOtpError"></p>
+        <button class="btn block rp" id="suVerify" style="margin-top:14px"><span>Verify &amp; create account</span></button>
+        <div class="switch-line" style="margin-top:12px"><button class="link" id="suResend" type="button">Resend code</button></div>
       </div>
 
-      <!-- ===== STUDENT SIGN UP (verified) ===== -->
-      <div id="paneSignup" class="pane hidden">
-        <div class="auth-head">
-          <h1>Student Sign Up</h1>
-          <p>Self sign-up is verified by OTP</p>
-        </div>
-
-        <div class="verify-banner"><span style="color:var(--lavender);display:grid"><svg class="i"><use href="#i-check"/></svg></span><div><b>Verification required.</b> Students who register themselves must verify an email or mobile OTP before the account is created.</div></div>
-
-        <div id="signupForm">
-          <div class="field" style="--d:.04s"><label for="suName">Full name</label>
-            <div class="iw"><span class="ic"><svg class="i"><use href="#i-user"/></svg></span><input id="suName" placeholder="e.g. Aarav Sharma" autocomplete="name"></div></div>
-          <div class="field" style="--d:.08s"><label for="suEmail">Email address</label>
-            <div class="iw"><span class="ic"><svg class="i"><use href="#i-mail"/></svg></span><input id="suEmail" type="email" placeholder="you@example.com" autocomplete="email"></div></div>
-          <div class="field" style="--d:.12s"><label for="suMobile">Mobile number</label>
-            <div class="iw"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><input id="suMobile" inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel"></div></div>
-          <div class="field" style="--d:.16s"><label for="suClass">Class / Batch</label>
-            <select id="suClass" class="plain">
-              <option>Class 9</option><option>Class 10</option><option>Class 11 Commerce</option>
-              <option>Class 11 Science</option><option>Class 12 Commerce</option><option>Class 12 Science</option>
-            </select></div>
-          <div class="field" style="--d:.20s"><label for="suPass">Create password</label>
-            <div class="iw"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span>
-              <input id="suPass" type="password" placeholder="Minimum 6 characters" autocomplete="new-password">
-              <button type="button" class="eye" id="suEye">SHOW</button></div></div>
-          <div class="rowline"><label class="check"><input type="checkbox" id="suAgree"> I accept the institute rules</label></div>
-          <p class="err" id="suError"></p>
-          <button class="btn-submit rp" id="suSend" type="button">
-            <span>Send verification OTP</span>
-            <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
-          </button>
-        </div>
-
-        <div id="signupOtp" class="hidden">
-          <div class="verify-banner"><span style="color:var(--lavender);display:grid"><svg class="i"><use href="#i-mail"/></svg></span><div>Code sent to <b id="suTarget">your email</b>. Enter it below to activate the account.</div></div>
-          <div class="otp" id="suOtpBox">
-            <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 1">
-            <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 2">
-            <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 3">
-            <input maxlength="1" inputmode="numeric" aria-label="Signup OTP digit 4">
-          </div>
-          <div class="demo-chip">Demo code 1234</div>
-          <p class="err" id="suOtpError"></p>
-          <button class="btn-submit rp" id="suVerify" type="button" style="margin-top:12px">
-            <span>Verify &amp; create account</span>
-            <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
-          </button>
-          <div class="switch-line"><button class="link" id="suResend" type="button">Resend code</button></div>
-        </div>
-
-        <p class="switch-line" style="margin-top:14px">Already have an ID? <button class="link" id="toLogin" type="button">Sign in</button></p>
-        <p class="auth-foot">Teachers and students can also be issued an ID by the admin desk —<br>those accounts are created <b>without</b> self-verification.</p>
-      </div>
-
+      <div class="switch-line" style="margin-top:16px">Already have an ID? <button class="link" id="toLogin" type="button">Sign in</button></div>
+      <p class="auth-foot">Teachers and students can also be issued an ID directly by the<br>admin desk &mdash; those accounts are created <b>without</b> self-verification.</p>
     </div>
   </div>
 </section>
@@ -1134,7 +784,7 @@ input[type="month"]::-webkit-calendar-picker-indicator:hover{opacity:.9}
   <header class="topbar">
     <button class="icon-btn only-mobile rp" id="menuBtn" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
     <div class="brand">
-      <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-mark"/></svg></div>
+      <div class="logo">U</div>
       <div class="txt"><strong>UTKARSH COACHING INSTITUTE</strong><small>LEARNING PORTAL</small></div>
     </div>
     <div class="top-spacer"></div>
@@ -1757,41 +1407,20 @@ qsa("#paneLogin .seg button").forEach((b) => b.addEventListener("click", () => {
 $("togglePass").addEventListener("click", () => {
   const p = $("password");
   p.type = p.type === "password" ? "text" : "password";
-  $("togglePass").textContent = p.type === "password" ? "SHOW" : "HIDE";
+  $("togglePass").textContent = p.type === "password" ? "Show" : "Hide";
 });
 $("suEye").addEventListener("click", () => {
   const p = $("suPass");
   p.type = p.type === "password" ? "text" : "password";
-  $("suEye").textContent = p.type === "password" ? "SHOW" : "HIDE";
+  $("suEye").textContent = p.type === "password" ? "Show" : "Hide";
 });
 
 function showPane(which) {
-  ["paneLogin", "paneOtp", "paneSignup", "paneDone"].forEach((p) => $(p).classList.add("hidden"));
+  ["paneLogin", "paneOtp", "paneSignup"].forEach((p) => $(p).classList.add("hidden"));
   $(which).classList.remove("hidden");
-  const tabs = $("authTabs");
-  if (tabs) tabs.classList.toggle("hidden", which === "paneOtp" || which === "paneDone");
-  qsa(".auth-tabs button").forEach((b) => {
-    const signupTab = which === "paneSignup";
-    b.classList.toggle("on", signupTab ? b.dataset.tab === "signup" : b.dataset.tab === "signin");
-  });
   const first = qs("input", $(which));
   if (first) first.focus();
 }
-/* success screen, then the portal */
-function showDone(role, who, name) {
-  $("doneTitle").textContent = "Welcome" + (name ? ", " + name.trim().split(" ")[0] : "");
-  $("doneSub").textContent = role + " access is ready";
-  $("doneWho").textContent = who || "your institute ID";
-  $("doneMeta").textContent = "UTKARSH COACHING INSTITUTE · " + role.toLowerCase() + " portal";
-  showPane("paneDone");
-}
-qsa(".auth-tabs button").forEach((b) => b.addEventListener("click", () => {
-  showPane(b.dataset.tab === "signup" ? "paneSignup" : "paneLogin");
-}));
-qsa(".socials button").forEach((b) => b.addEventListener("click", () => {
-  toast(b.dataset.social + " sign-in needs a connected auth provider — demo build.", "coral");
-}));
-$("enterPortal").addEventListener("click", () => enterApp(currentRole));
 $("toSignup").addEventListener("click", () => showPane("paneSignup"));
 $("toLogin").addEventListener("click", () => showPane("paneLogin"));
 $("backLogin").addEventListener("click", () => {
@@ -1813,14 +1442,14 @@ $("loginBtn").addEventListener("click", () => {
   if (password.length < 4) { $("loginError").textContent = "Password must be at least 4 characters in this demo."; return; }
 
   const btn = $("loginBtn");
-  btn.classList.add("loading");
-  btn.setAttribute("aria-busy", "true");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span><span>Signing in…</span>';
   setTimeout(() => {
-    btn.classList.remove("loading");
-    btn.removeAttribute("aria-busy");
-    $("otpSub").textContent = "Code sent to " + identity + " · " + currentRole.toLowerCase();
+    btn.disabled = false;
+    btn.innerHTML = "<span>Sign In</span><span>&rarr;</span>";
+    $("otpSub").textContent = "Code sent to " + identity + " · login as " + currentRole;
     showPane("paneOtp");
-  }, 700);
+  }, 620);
 });
 
 $("verifyBtn").addEventListener("click", () => {
@@ -1830,12 +1459,7 @@ $("verifyBtn").addEventListener("click", () => {
   $("otpError").textContent = "";
   if ($("remember").checked) store.set("utk_session", { role: currentRole, identity: $("identity").value.trim() });
   else store.set("utk_session", null);
-  const vb = $("verifyBtn");
-  vb.classList.add("loading");
-  setTimeout(() => {
-    vb.classList.remove("loading");
-    showDone(currentRole, $("identity").value.trim());
-  }, 420);
+  enterApp(currentRole);
 });
 
 /* --- student signup with verification --- */
@@ -1874,9 +1498,8 @@ $("suVerify").addEventListener("click", () => {
   };
   STUDENTS.push(s);
   $("suOtpError").textContent = "";
-  currentRole = "Student";
   toast("Verified. Your ID is " + s.id);
-  showDone("Student", s.id, s.name);
+  enterApp("Student");
 });
 
 /* --- otp box behaviour --- */
