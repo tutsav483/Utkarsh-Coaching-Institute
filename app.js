@@ -183,7 +183,7 @@ TESTS.filter((t) => t.status === "Completed").forEach((t) => {
 
 /* attendance: last 24 working days for a rotating set of students */
 const ATT = [];
-const today = new Date("2026-12-13T00:00:00");
+const today = new Date(); today.setHours(0,0,0,0);
 let attCursor = 0;
 for (let d = 0; d < 24; d++) {
   const dt = new Date(today.getTime() - d * 86400000);
@@ -236,41 +236,20 @@ qsa("#paneLogin .seg button").forEach((b) => b.addEventListener("click", () => {
 $("togglePass").addEventListener("click", () => {
   const p = $("password");
   p.type = p.type === "password" ? "text" : "password";
-  $("togglePass").textContent = p.type === "password" ? "SHOW" : "HIDE";
+  $("togglePass").textContent = p.type === "password" ? "Show" : "Hide";
 });
 $("suEye").addEventListener("click", () => {
   const p = $("suPass");
   p.type = p.type === "password" ? "text" : "password";
-  $("suEye").textContent = p.type === "password" ? "SHOW" : "HIDE";
+  $("suEye").textContent = p.type === "password" ? "Show" : "Hide";
 });
 
 function showPane(which) {
-  ["paneLogin", "paneOtp", "paneSignup", "paneDone"].forEach((p) => $(p).classList.add("hidden"));
+  ["paneLogin", "paneOtp", "paneSignup"].forEach((p) => $(p).classList.add("hidden"));
   $(which).classList.remove("hidden");
-  const tabs = $("authTabs");
-  if (tabs) tabs.classList.toggle("hidden", which === "paneOtp" || which === "paneDone");
-  qsa(".auth-tabs button").forEach((b) => {
-    const signupTab = which === "paneSignup";
-    b.classList.toggle("on", signupTab ? b.dataset.tab === "signup" : b.dataset.tab === "signin");
-  });
   const first = qs("input", $(which));
   if (first) first.focus();
 }
-/* success screen, then the portal */
-function showDone(role, who, name) {
-  $("doneTitle").textContent = "Welcome" + (name ? ", " + name.trim().split(" ")[0] : "");
-  $("doneSub").textContent = role + " access is ready";
-  $("doneWho").textContent = who || "your institute ID";
-  $("doneMeta").textContent = "UTKARSH COACHING INSTITUTE · " + role.toLowerCase() + " portal";
-  showPane("paneDone");
-}
-qsa(".auth-tabs button").forEach((b) => b.addEventListener("click", () => {
-  showPane(b.dataset.tab === "signup" ? "paneSignup" : "paneLogin");
-}));
-qsa(".socials button").forEach((b) => b.addEventListener("click", () => {
-  toast(b.dataset.social + " sign-in needs a connected auth provider — demo build.", "coral");
-}));
-$("enterPortal").addEventListener("click", () => enterApp(currentRole));
 $("toSignup").addEventListener("click", () => showPane("paneSignup"));
 $("toLogin").addEventListener("click", () => showPane("paneLogin"));
 $("backLogin").addEventListener("click", () => {
@@ -292,14 +271,14 @@ $("loginBtn").addEventListener("click", () => {
   if (password.length < 4) { $("loginError").textContent = "Password must be at least 4 characters in this demo."; return; }
 
   const btn = $("loginBtn");
-  btn.classList.add("loading");
-  btn.setAttribute("aria-busy", "true");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span><span>Signing in…</span>';
   setTimeout(() => {
-    btn.classList.remove("loading");
-    btn.removeAttribute("aria-busy");
-    $("otpSub").textContent = "Code sent to " + identity + " · " + currentRole.toLowerCase();
+    btn.disabled = false;
+    btn.innerHTML = "<span>Sign In</span><span>&rarr;</span>";
+    $("otpSub").textContent = "Code sent to " + identity + " · login as " + currentRole;
     showPane("paneOtp");
-  }, 700);
+  }, 620);
 });
 
 $("verifyBtn").addEventListener("click", () => {
@@ -309,17 +288,14 @@ $("verifyBtn").addEventListener("click", () => {
   $("otpError").textContent = "";
   if ($("remember").checked) store.set("utk_session", { role: currentRole, identity: $("identity").value.trim() });
   else store.set("utk_session", null);
-  const vb = $("verifyBtn");
-  vb.classList.add("loading");
-  setTimeout(() => {
-    vb.classList.remove("loading");
-    showDone(currentRole, $("identity").value.trim());
-  }, 420);
+  enterApp(currentRole);
 });
 
 /* --- student signup with verification --- */
 $("suSend").addEventListener("click", () => {
   const name = $("suName").value.trim();
+  if (!$("suConsent").checked) { $("suError").textContent = "A parent or guardian must tick the DPDP consent before an account can be created."; return; }
+  if ($("suFather").value.trim().length < 3 || $("suMother").value.trim().length < 3) { $("suError").textContent = "Enter both parents' names — the institute needs a guardian on record."; return; }
   const email = $("suEmail").value.trim();
   const mobile = $("suMobile").value.trim();
   const pass = $("suPass").value;
@@ -330,7 +306,9 @@ $("suSend").addEventListener("click", () => {
   if (pass.length < 6) { $("suError").textContent = "Password must be at least 6 characters."; return; }
   if (!$("suAgree").checked) { $("suError").textContent = "Please accept the institute rules to continue."; return; }
 
-  signupDraft = { name, email, mobile, cls: $("suClass").value };
+  signupDraft = { name, email, mobile, cls: $("suClass").value,
+    board: $("suBoard").value, medium: $("suMedium").value,
+    father: $("suFather").value.trim(), mother: $("suMother").value.trim() };
   $("suTarget").textContent = email;
   $("signupForm").classList.add("hidden");
   $("signupOtp").classList.remove("hidden");
@@ -349,13 +327,16 @@ $("suVerify").addEventListener("click", () => {
   const s = {
     id: "UTK-STU-26-" + String(101 + STUDENTS.length),
     name: signupDraft.name, cls: signupDraft.cls, mobile: signupDraft.mobile,
-    att: 100, score: 0, status: "Active", selfSignup: true
+    att: 100, score: 0, status: "Active", selfSignup: true,
+    board: signupDraft.board, medium: signupDraft.medium,
+    father: signupDraft.father, mother: signupDraft.mother,
+    fee: { total: FEE_TOTAL[signupDraft.cls] || 14000, paid: 0, due: FEE_TOTAL[signupDraft.cls] || 14000,
+           dueDate: addDays(TODAY_ISO, 14), status: "Due" }
   };
   STUDENTS.push(s);
   $("suOtpError").textContent = "";
-  currentRole = "Student";
   toast("Verified. Your ID is " + s.id);
-  showDone("Student", s.id, s.name);
+  enterApp("Student");
 });
 
 /* --- otp box behaviour --- */
@@ -633,6 +614,7 @@ function renderAll() {
   renderSubjects();
   renderSubmissions();
   renderCreated();
+  if (typeof renderFees === "function") renderFees();
   $("navStudents").textContent = STUDENTS.length;
   $("navTeachers").textContent = TEACHERS.length;
 }
@@ -709,8 +691,7 @@ $("cCreate").addEventListener("click", () => {
   if (!/^\d{10}$/.test(mobile)) { $("cError").textContent = "Mobile number must be 10 digits."; return; }
 
   const created = store.get("utk_created", []);
-  const seq = 101 + created.filter((c) => c.type === pendingMode).length + (pendingMode === "Student" ? STUDENTS.length : TEACHERS.length);
-  const id = (pendingMode === "Student" ? "UTK-STU-26-" : "UTK-TCH-26-") + String(seq);
+  const id = nextId(pendingMode);
   const when = new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
   const rec = { id: id, name: name, type: pendingMode, when: when };
@@ -718,7 +699,13 @@ $("cCreate").addEventListener("click", () => {
   store.set("utk_created", created);
 
   if (pendingMode === "Student") {
-    STUDENTS.push({ id: id, name: name, cls: $("cClass").value || CLASSES[0], mobile: mobile, att: 100, score: 0, status: "Active", issued: true });
+    const cls0 = $("cClass").value || CLASSES[0];
+    const total0 = FEE_TOTAL[cls0] || 14000;
+    STUDENTS.push({ id: id, name: name, cls: cls0, mobile: mobile, att: 100, score: 0, status: "Active", issued: true,
+      board: store.get("utk_board", "CBSE"), medium: store.get("utk_medium", "English"),
+      father: (window.__autoParents && window.__autoParents.father) || "—",
+      mother: (window.__autoParents && window.__autoParents.mother) || "—",
+      fee: { total: total0, paid: 0, due: total0, dueDate: addDays(TODAY_ISO, 14), status: "Due" } });
   } else {
     TEACHERS.push({ id: id, name: name, subjects: $("cSubject").value || "General", classes: 0, students: 0, tests: 0, joined: "13 Dec 2026", status: "Active" });
   }
@@ -787,7 +774,526 @@ $("today").textContent = new Date().toLocaleDateString("en-IN", { day: "2-digit"
   toast("Session restored for " + sess.role);
 })();
 
+/* ============================================================
+   v3 MODULE — real dates, fees, board/medium, DPDP consent,
+   auto names, test generator, language, WhatsApp, smoothness
+   ============================================================ */
+
+/* ---------- 1. names (student / father / mother) ---------- */
+const NAME_POOL = {
+  first: ["Aarav","Isha","Rohan","Ananya","Kabir","Meera","Aditya","Sneha","Vivaan","Diya","Arjun","Riya","Nikhil","Tara","Yash","Anika","Dev","Kiara","Omkar","Saanvi","Rahul","Naina","Ved","Zoya","Aryan","Pooja","Harsh","Ishita","Manav","Sanya"],
+  last: ["Sharma","Patel","Verma","Iyer","Nair","Joshi","Rao","Kulkarni","Gupta","Menon","Deshmukh","Bhatt","Chavan","Pillai","Thakur","Sen","Malhotra","Reddy","Patil","Bose","Mishra","Kapoor","Khan","Yadav","Sahu","Tiwari","Dubey","Chandrakar","Netam","Markam"],
+  male: ["Rakesh","Suresh","Mohan","Dinesh","Rajesh","Anil","Vijay","Sanjay","Deepak","Prakash","Ashok","Ramesh"],
+  female: ["Sunita","Kavita","Meena","Rekha","Sharda","Anita","Pooja","Neelam","Sarita","Geeta","Lata","Usha"]
+};
+function genPerson(sex) {
+  const f = NAME_POOL.first[Math.floor(Math.random()*NAME_POOL.first.length)];
+  const l = NAME_POOL.last[Math.floor(Math.random()*NAME_POOL.last.length)];
+  const pool = sex === "female" ? NAME_POOL.female : NAME_POOL.male;
+  const p = pool[Math.floor(Math.random()*pool.length)];
+  return { student: f + " " + l, father: p + " " + l, mother: NAME_POOL.female[Math.floor(Math.random()*NAME_POOL.female.length)] + " " + l };
+}
+
+/* ---------- 2. real dates ---------- */
+const NOW = new Date();
+const TODAY_ISO = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()).toISOString().slice(0,10);
+const THIS_MONTH = TODAY_ISO.slice(0,7);
+function addDays(iso, n) {
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0,10);
+}
+
+/* ---------- 3. enrich students: board, medium, parents, fees ---------- */
+const BOARDS = ["CBSE", "CGBSE"];
+const MEDIUMS = ["English", "Hindi"];
+const FEE_TOTAL = { "Class 9": 12000, "Class 10": 14000, "Class 11 Commerce": 16000, "Class 11 Science": 18000, "Class 12 Commerce": 18000, "Class 12 Science": 20000 };
+
+STUDENTS.forEach((s, i) => {
+  const p = genPerson(i % 3 === 0 ? "female" : "male");
+  s.board = i % 2 === 0 ? "CBSE" : "CGBSE";
+  s.medium = i % 5 === 0 ? "Hindi" : "English";
+  s.father = s.father || p.father;
+  s.mother = s.mother || p.mother;
+  const total = FEE_TOTAL[s.cls] || 14000;
+  const paidRatio = [1, 0.6, 1, 0.35, 0.85, 1, 0.5][i % 7];
+  const paid = Math.round(total * paidRatio / 500) * 500;
+  s.fee = {
+    total: total,
+    paid: paid,
+    due: total - paid,
+    dueDate: addDays(TODAY_ISO, [14, -6, 20, -12, 9, 25, -3][i % 7]),
+    status: paid >= total ? "Paid" : paid > 0 ? "Partial" : "Due"
+  };
+});
+
+/* ---------- 3b. move the test calendar onto real dates ---------- */
+TESTS.forEach((t, i) => {
+  t.date = t.status === "Completed" ? addDays(TODAY_ISO, -(3 + i * 2)) : addDays(TODAY_ISO, 1 + i);
+});
+MARKS.forEach((m) => {
+  const t = TESTS.find((x) => x.name === m.test && x.subject === m.subject);
+  if (t) m.date = t.date;
+});
+
+/* ---------- 4. fees ledger ---------- */
+const FEES = [];
+STUDENTS.forEach((s, i) => {
+  const n = s.fee.paid >= s.fee.total ? 3 : s.fee.paid > 0 ? 2 : 1;
+  let left = s.fee.paid;
+  for (let k = 0; k < n; k++) {
+    const amt = k === n - 1 ? left : Math.round(s.fee.paid / n / 100) * 100;
+    left -= amt;
+    if (amt <= 0) continue;
+    FEES.push({
+      receipt: "RCP-" + String(4100 + i * 3 + k),
+      date: addDays(TODAY_ISO, -(4 + i * 2 + k * 11)),
+      student: s.name, cls: s.cls,
+      head: k === 0 ? "Tuition" : k === 1 ? "Tuition" : "Exam fee",
+      mode: ["UPI", "Cash", "Bank transfer"][(i + k) % 3],
+      amount: amt, status: "Paid"
+    });
+  }
+  if (s.fee.due > 0) {
+    FEES.push({
+      receipt: "INV-" + String(7200 + i),
+      date: addDays(TODAY_ISO, -18), student: s.name, cls: s.cls,
+      head: "Balance · due " + fmtDate(s.fee.dueDate), mode: "—", amount: s.fee.due,
+      status: new Date(s.fee.dueDate) < NOW ? "Due" : "Due"
+    });
+  }
+});
+FEES.sort((a, b) => (a.date < b.date ? 1 : -1));
+
+/* ---------- 5. students table with attendance + fees ---------- */
+function renderStudents() {
+  const q = ($("stSearch").value || "").toLowerCase().trim();
+  const cls = $("stClass").value;
+  const sort = $("stSort").value;
+  let list = STUDENTS.filter((s) =>
+    (!cls || s.cls === cls) &&
+    (!q || (s.name + " " + s.id + " " + s.cls + " " + s.mobile + " " + s.board).toLowerCase().includes(q))
+  );
+  if (sort === "att") list = list.slice().sort((a, b) => b.att - a.att);
+  else if (sort === "score") list = list.slice().sort((a, b) => b.score - a.score);
+  else if (sort === "fee") list = list.slice().sort((a, b) => b.fee.due - a.fee.due);
+  else list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
+
+  const subs = (n) => SUBMISSIONS.filter((s) => s.student === n && s.status !== "Pending").length;
+  qs("#tblStudents tbody").innerHTML = list.map((s) => {
+    const initials = s.name.split(" ").map((w) => w[0]).join("").slice(0, 2);
+    const barCls = s.att >= 85 ? "g" : s.att >= 70 ? "" : "c";
+    const feeTag = s.fee.status === "Paid" ? "paid" : s.fee.status === "Partial" ? "part" : "due";
+    return "<tr><td><span class='nm'><span class='av'>" + initials + "</span>" + s.name +
+        "<span class='tag bd' style='margin-left:2px'>" + s.board + "</span></span></td>" +
+      "<td class='muted'>" + s.id + "</td><td>" + s.cls + "</td><td class='muted'>" + s.mobile + "</td>" +
+      "<td><div style='display:flex;align-items:center;gap:9px'><div class='pbar " + barCls + "' style='width:64px'><i style='width:" + s.att + "%'></i></div><span class='num'>" + s.att + "%</span></div></td>" +
+      "<td><div class='fee'><span class='tag " + feeTag + "'>" + s.fee.status + "</span><span class='amt'>₹" + s.fee.due.toLocaleString("en-IN") +
+        "<small>of ₹" + s.fee.total.toLocaleString("en-IN") + "</small></span></div></td>" +
+      "<td class='num'>" + s.score + "%</td><td class='muted'>" + subs(s.name) + (subs(s.name) === 1 ? " file" : " files") + "</td>" +
+      "<td class='right'>" + tagFor(s.status) + "</td></tr>";
+  }).join("") || "<tr><td colspan='9' style='text-align:center;padding:34px;color:var(--pearl-55)'>No students match this search.</td></tr>";
+}
+
+/* ---------- 6. fees panel ---------- */
+function renderFees() {
+  const st = $("feeStatus").value;
+  const list = FEES.filter((f) => !st || f.status === st);
+  qs("#tblFees tbody").innerHTML = list.map((f) =>
+    "<tr><td class='muted'>" + f.receipt + "</td><td class='num'>" + fmtDate(f.date) + "</td>" +
+    "<td><b>" + f.student + "</b></td><td>" + f.cls + "</td><td>" + f.head + "</td>" +
+    "<td class='muted'>" + f.mode + "</td><td class='num'>₹" + f.amount.toLocaleString("en-IN") + "</td>" +
+    "<td class='right'><span class='tag " + (f.status === "Paid" ? "paid" : "due") + "'>" + f.status + "</span></td></tr>"
+  ).join("") || "<tr><td colspan='8' style='text-align:center;padding:34px;color:var(--pearl-55)'>No fee rows for this filter.</td></tr>";
+
+  const collected = STUDENTS.reduce((a, s) => a + s.fee.paid, 0);
+  const due = STUDENTS.reduce((a, s) => a + s.fee.due, 0);
+  const overdue = STUDENTS.filter((s) => s.fee.due > 0 && new Date(s.fee.dueDate) < NOW).length;
+  $("feeCollected").textContent = "₹" + Math.round(collected / 1000) + "k";
+  $("feeDue").textContent = "₹" + Math.round(due / 1000) + "k";
+  $("feeOverdue").textContent = overdue;
+  $("feePct").textContent = Math.round(collected / (collected + due) * 100) + "%";
+}
+$("feeStatus").addEventListener("change", renderFees);
+
+/* ---------- 7. WhatsApp (fee reminder) ---------- */
+const WA_KEY = "utk_wa";
+function waNumber() {
+  const n = (store.get(WA_KEY, "") || "").replace(/\D/g, "");
+  return n.length === 10 ? "91" + n : n || "919999999999";
+}
+function waLink(text) {
+  return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(text);
+}
+function refreshWa() {
+  const msg = "Namaste, this is UTKARSH COACHING INSTITUTE. Fee reminder: please share the pending amount and due date for your child. Reply here and we will send the receipt.";
+  ["waFab", "waFoot"].forEach((id) => { const el = $(id); if (el) el.href = waLink(msg); });
+}
+refreshWa();
+$("feeRemind").addEventListener("click", () => {
+  const pending = STUDENTS.filter((s) => s.fee.due > 0).slice(0, 8)
+    .map((s) => "• " + s.name + " (" + s.cls + ") — ₹" + s.fee.due.toLocaleString("en-IN") + " due " + fmtDate(s.fee.dueDate))
+    .join("\n");
+  window.open(waLink("Fee reminder list — UTKARSH COACHING INSTITUTE\n\n" + pending + "\n\nReply to confirm."), "_blank", "noopener");
+});
+$("setWa").addEventListener("change", (e) => {
+  store.set(WA_KEY, e.target.value.replace(/\D/g, "").slice(0, 10));
+  refreshWa();
+  toast("Fee-reminder number saved");
+});
+(function initWa() { const n = store.get(WA_KEY, ""); if (n) $("setWa").value = n; })();
+
+/* ---------- 8. privacy modal ---------- */
+function openPrivacy() { $("privacyModal").classList.remove("hidden"); }
+function closePrivacy() { $("privacyModal").classList.add("hidden"); }
+$("openPrivacy").addEventListener("click", openPrivacy);
+$("openPrivacy2").addEventListener("click", openPrivacy);
+$("closePrivacy").addEventListener("click", closePrivacy);
+$("acceptPrivacy").addEventListener("click", () => { closePrivacy(); toast("Privacy policy acknowledged"); });
+$("privacyModal").addEventListener("click", (e) => { if (e.target.id === "privacyModal") closePrivacy(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closePrivacy();
+    $("rail").classList.remove("open");
+    $("railScrim").classList.add("hidden");
+  }
+});
+
+/* ---------- 9. signup: parents, board, DPDP consent ---------- */
+$("suName").addEventListener("blur", () => {
+  if ($("suName").value.trim().length < 3) return;
+  const p = genPerson("male");
+  if (!$("suFather").value) $("suFather").value = p.father;
+  if (!$("suMother").value) $("suMother").value = p.mother;
+});
+
+/* DPDP checks live in the signup handler itself (patched above) */
+
+/* ---------- 10. create ID: auto details ---------- */
+(function addAutoFill() {
+  const wrap = $("cName").closest(".field");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn xs ghost rp";
+  btn.style.marginTop = "8px";
+  btn.innerHTML = '<span><svg class="i"><use href="#i-sparkle"/></svg> Auto-generate name, father &amp; mother</span>';
+  btn.addEventListener("click", () => {
+    const p = genPerson(Math.random() > 0.5 ? "female" : "male");
+    $("cName").value = p.student;
+    const box = document.createElement("div");
+    box.className = "verify-banner";
+    box.style.margin = "10px 0 0";
+    box.innerHTML = '<span style="color:var(--glacier);display:grid"><svg class="i"><use href="#i-user"/></svg></span><div>Father: <b>' + p.father + '</b><br>Mother: <b>' + p.mother + "</b></div>";
+    const old = $("cName").closest(".form-grid").querySelector(".autogen");
+    if (old) old.remove();
+    box.classList.add("autogen");
+    $("cName").closest(".field").appendChild(box);
+    window.__autoParents = p;
+  });
+  wrap.appendChild(btn);
+})();
+
+/* ---------- 11. fix the ID sequence (no reissue after reload) ---------- */
+function nextId(type) {
+  const seq = store.get("utk_seq_" + type, null) || (type === "Student" ? 101 + STUDENTS.length : 11 + TEACHERS.length);
+  store.set("utk_seq_" + type, seq + 1);
+  return (type === "Student" ? "UTK-STU-26-" : "UTK-TCH-26-") + String(seq);
+}
+
+/* ---------- 12. live clock ---------- */
+(function clock() {
+  const el = document.createElement("span");
+  el.className = "chip hide-sm";
+  el.id = "clockChip";
+  el.innerHTML = '<svg class="i"><use href="#i-calendar"/></svg><span class="clock"><b id="clockTime">--:--</b><small id="clockDate">—</small></span>';
+  const badge = $("roleBadge");
+  badge.parentNode.insertBefore(el, badge);
+  const tick = () => {
+    const d = new Date();
+    $("clockTime").textContent = d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+    $("clockDate").textContent = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  };
+  tick(); setInterval(tick, 20000);
+})();
+
+/* ---------- 13. language (EN / हिंदी) ---------- */
+const I18N = {
+  en: { overview:"Overview", record:"Record Room", tests:"Test Generator", students:"Students", teachers:"Teachers", create:"Create ID", settings:"Settings",
+        h_overview:"Good to see you", h_record:"Record Room", h_tests:"Test Generator", h_students:"Students", h_teachers:"Teachers", h_create:"Create New ID", h_settings:"Settings",
+        d_record:"Separate history ledgers for attendance, marks, test dates, subjects, submissions and fees.",
+        t_attendance:"Attendance", t_marks:"Marks", t_tests:"Test Dates", t_subjects:"Subjects", t_submissions:"Submissions", t_fees:"Fees",
+        b_export:"Export CSV", b_create:"Create student ID", b_newpaper:"Generate paper", b_submit:"Submit test",
+        th_student:"STUDENT", th_att:"ATTENDANCE", th_fees:"FEES", th_status:"STATUS",
+        lang:"हिंदी", wa:"Fee reminder", paid:"Paid", partial:"Partial", due:"Due" },
+  hi: { overview:"अवलोकन", record:"रिकॉर्ड रूम", tests:"टेस्ट जनरेटर", students:"विद्यार्थी", teachers:"शिक्षक", create:"आईडी बनाएँ", settings:"सेटिंग्स",
+        h_overview:"आपका स्वागत है", h_record:"रिकॉर्ड रूम", h_tests:"टेस्ट जनरेटर", h_students:"विद्यार्थी", h_teachers:"शिक्षक", h_create:"नई आईडी बनाएँ", h_settings:"सेटिंग्स",
+        d_record:"उपस्थिति, अंक, परीक्षा तिथि, विषय, जमा कार्य और फीस के अलग-अलग रिकॉर्ड।",
+        t_attendance:"उपस्थिति", t_marks:"अंक", t_tests:"परीक्षा तिथि", t_subjects:"विषय", t_submissions:"जमा कार्य", t_fees:"फीस",
+        b_export:"CSV डाउनलोड", b_create:"विद्यार्थी आईडी बनाएँ", b_newpaper:"पेपर बनाएँ", b_submit:"टेस्ट जमा करें",
+        th_student:"विद्यार्थी", th_att:"उपस्थिति", th_fees:"फीस", th_status:"स्थिति",
+        lang:"English", wa:"फीस याद दिलाएँ", paid:"भुगतान", partial:"आंशिक", due:"बाकी" }
+};
+function applyLang() {
+  const L = hindi ? I18N.hi : I18N.en;
+  qsa(".nav").forEach((b) => { const s = b.querySelector(".lbl"); if (s && L[b.dataset.page]) s.textContent = L[b.dataset.page]; });
+  const DOCK = hindi
+    ? { overview:"होम", record:"रिकॉर्ड", tests:"टेस्ट", students:"छात्र", create:"नया", settings:"सेटिंग" }
+    : { overview:"HOME", record:"RECORDS", tests:"TESTS", students:"STUDENTS", create:"NEW ID", settings:"SETUP" };
+  qsa(".dock-btn").forEach((b) => { const s = b.querySelector(".dl"); if (s && DOCK[b.dataset.page]) s.textContent = DOCK[b.dataset.page]; });
+  const setT = (sel, val) => { const el = qs(sel); if (el && val) el.textContent = val; };
+  setT("#pg-overview .page-head h2", L.h_overview + (currentRole ? ", " + currentRole : ""));
+  setT("#pg-record .page-head h2", L.h_record);
+  setT("#pg-record .page-head p", L.d_record);
+  setT("#pg-tests .page-head h2", L.h_tests);
+  setT("#pg-students .page-head h2", L.h_students);
+  setT("#pg-teachers .page-head h2", L.h_teachers);
+  setT("#pg-create .page-head h2", L.h_create);
+  setT("#pg-settings .page-head h2", L.h_settings);
+  qsa("#recTabs button").forEach((b) => {
+    const key = { attendance:"t_attendance", marks:"t_marks", tests:"t_tests", subjects:"t_subjects", submissions:"t_submissions", fees:"t_fees" }[b.dataset.panel];
+    const svg = b.querySelector("svg"); if (svg && L[key]) b.innerHTML = svg.outerHTML + " " + L[key];
+  });
+  const langBtn = $("langBtn");
+  if (langBtn) langBtn.innerHTML = '<svg class="i"><use href="#i-globe"/></svg> ' + L.lang;
+  const wa = qs("#waFab span"); if (wa) wa.textContent = L.wa;
+  document.documentElement.lang = hindi ? "hi" : "en";
+}
+$("langBtn").addEventListener("click", () => { applyLang(); });
+
+/* ---------- 14. smoothness ---------- */
+function applySmooth(v) {
+  document.body.classList.remove("smooth-off", "smooth-high");
+  if (v.indexOf("Off") === 0) { document.body.classList.add("smooth-off"); document.documentElement.style.setProperty("--smooth", "0"); }
+  else if (v.indexOf("high") > -1) { document.body.classList.add("smooth-high"); document.documentElement.style.setProperty("--smooth", "1.6"); }
+  else document.documentElement.style.setProperty("--smooth", "1");
+  store.set("utk_smooth", v);
+}
+$("setSmooth").addEventListener("change", (e) => { applySmooth(e.target.value); toast("Scrolling: " + e.target.value); });
+(function restoreSmooth() {
+  const v = store.get("utk_smooth", "Smooth — medium");
+  $("setSmooth").value = v; applySmooth(v);
+})();
+
+/* ---------- 15. board / medium defaults ---------- */
+$("setBoard").addEventListener("change", (e) => { store.set("utk_board", e.target.value); syncGenChip(); toast("Default board: " + e.target.value); });
+$("setMedium").addEventListener("change", (e) => { store.set("utk_medium", e.target.value); syncGenChip(); toast("Default medium: " + e.target.value); });
+(function restoreBM() {
+  const b = store.get("utk_board", "CBSE"), m = store.get("utk_medium", "English");
+  $("setBoard").value = b; $("setMedium").value = m;
+})();
+
+/* ============================================================
+   16. TEST GENERATOR
+   ============================================================ */
+const BANK = [
+  { id:"M1", subject:"Mathematics", cls:"Class 10", chapter:"Polynomials", chHi:"बहुपद",
+    q:"The degree of the polynomial 4x³ − 2x² + 7 is", qHi:"बहुपद 4x³ − 2x² + 7 की घात है",
+    o:["1","2","3","4"], a:2, src:"NCERT Class 10 · Ch. 2 Polynomials" },
+  { id:"M2", subject:"Mathematics", cls:"Class 10", chapter:"Quadratic Equations", chHi:"द्विघात समीकरण",
+    q:"The roots of x² − 5x + 6 = 0 are", qHi:"x² − 5x + 6 = 0 के मूल हैं",
+    o:["1 and 2","2 and 3","−2 and −3","3 and 4"], a:1, src:"NCERT Class 10 · Ch. 4 Quadratic Equations" },
+  { id:"M3", subject:"Mathematics", cls:"Class 10", chapter:"Real Numbers", chHi:"वास्तविक संख्याएँ",
+    q:"The HCF of 12 and 18 is", qHi:"12 और 18 का म.स.प. है",
+    o:["2","3","6","36"], a:2, src:"NCERT Class 10 · Ch. 1 Real Numbers" },
+  { id:"M4", subject:"Mathematics", cls:"Class 10", chapter:"Trigonometry", chHi:"त्रिकोणमिति",
+    q:"The value of sin 30° is", qHi:"sin 30° का मान है",
+    o:["1/2","√3/2","1","0"], a:0, src:"NCERT Class 10 · Ch. 8 Trigonometry" },
+  { id:"M5", subject:"Mathematics", cls:"Class 10", chapter:"Areas Related to Circles", chHi:"वृत्तों से संबंधित क्षेत्रफल",
+    q:"The area of a circle of radius 7 cm (π = 22/7) is", qHi:"7 सेमी त्रिज्या के वृत्त का क्षेत्रफल (π = 22/7) है",
+    o:["44 cm²","154 cm²","308 cm²","49 cm²"], a:1, src:"NCERT Class 10 · Ch. 12 Areas Related to Circles" },
+
+  { id:"P1", subject:"Physics", cls:"Class 10", chapter:"Force and Laws of Motion", chHi:"बल और गति के नियम",
+    q:"The SI unit of force is", qHi:"बल का SI मात्रक है",
+    o:["joule","newton","watt","pascal"], a:1, src:"NCERT Class 9 · Ch. 9 Force and Laws of Motion" },
+  { id:"P2", subject:"Physics", cls:"Class 10", chapter:"Light", chHi:"प्रकाश",
+    q:"The speed of light in vacuum is about", qHi:"निर्वात में प्रकाश की चाल लगभग है",
+    o:["3 × 10⁶ m/s","3 × 10⁸ m/s","3 × 10¹⁰ m/s","3 × 10⁵ m/s"], a:1, src:"NCERT Class 10 · Ch. 10 Light" },
+  { id:"P3", subject:"Physics", cls:"Class 10", chapter:"Electricity", chHi:"विद्युत",
+    q:"Ohm's law is written as", qHi:"ओम का नियम लिखा जाता है",
+    o:["V = IR","V = I/R","V = R/I","I = VR"], a:0, src:"NCERT Class 10 · Ch. 12 Electricity" },
+  { id:"P4", subject:"Physics", cls:"Class 10", chapter:"Laws of Motion", chHi:"गति के नियम",
+    q:"A body at rest stays at rest unless acted on by a force. This is Newton's", qHi:"कोई वस्तु बिना बल के विराम में रहती है। यह न्यूटन का कौन-सा नियम है",
+    o:["first law","second law","third law","law of gravitation"], a:0, src:"NCERT Class 9 · Ch. 9 Force and Laws of Motion" },
+  { id:"P5", subject:"Physics", cls:"Class 10", chapter:"Work and Energy", chHi:"कार्य और ऊर्जा",
+    q:"The SI unit of power is", qHi:"शक्ति का SI मात्रक है",
+    o:["newton","joule","watt","ampere"], a:2, src:"NCERT Class 9 · Ch. 11 Work and Energy" },
+
+  { id:"C1", subject:"Chemistry", cls:"Class 10", chapter:"Acids, Bases and Salts", chHi:"अम्ल, क्षार और लवण",
+    q:"The chemical formula of common salt is", qHi:"साधारण नमक का रासायनिक सूत्र है",
+    o:["KCl","NaCl","CaCO₃","NaOH"], a:1, src:"NCERT Class 10 · Ch. 2 Acids, Bases and Salts" },
+  { id:"C2", subject:"Chemistry", cls:"Class 10", chapter:"Acids, Bases and Salts", chHi:"अम्ल, क्षार और लवण",
+    q:"The pH of a neutral solution at 25 °C is", qHi:"25 °C पर उदासीन विलयन का pH है",
+    o:["0","7","14","1"], a:1, src:"NCERT Class 10 · Ch. 2 Acids, Bases and Salts" },
+  { id:"C3", subject:"Chemistry", cls:"Class 10", chapter:"Metals and Non-metals", chHi:"धातु और अधातु",
+    q:"Zinc with dilute hydrochloric acid gives", qHi:"जिंक और तनु हाइड्रोक्लोरिक अम्ल से बनती है",
+    o:["oxygen","hydrogen","chlorine","carbon dioxide"], a:1, src:"NCERT Class 10 · Ch. 3 Metals and Non-metals" },
+  { id:"C4", subject:"Chemistry", cls:"Class 10", chapter:"Carbon and its Compounds", chHi:"कार्बन और उसके यौगिक",
+    q:"The atomic number of carbon is", qHi:"कार्बन का परमाणु क्रमांक है",
+    o:["6","12","14","8"], a:0, src:"NCERT Class 10 · Ch. 4 Carbon and its Compounds" },
+  { id:"C5", subject:"Chemistry", cls:"Class 10", chapter:"Periodic Classification", chHi:"आवर्त सारणी",
+    q:"Which of these is a noble gas?", qHi:"इनमें से कौन उत्कृष्ट गैस है",
+    o:["oxygen","nitrogen","argon","chlorine"], a:2, src:"NCERT Class 10 · Ch. 5 Periodic Classification" },
+
+  { id:"E1", subject:"English", cls:"Class 10", chapter:"Tenses", chHi:"काल",
+    q:"The past tense of 'go' is", qHi:"'go' का भूतकाल है",
+    o:["goed","gone","went","going"], a:2, src:"NCERT Class 10 · Grammar: Tenses" },
+  { id:"E2", subject:"English", cls:"Class 10", chapter:"Vocabulary", chHi:"शब्दावली",
+    q:"The antonym of 'scarce' is", qHi:"'scarce' का विलोम है",
+    o:["rare","abundant","little","thin"], a:1, src:"NCERT Class 10 · Vocabulary" },
+  { id:"E3", subject:"English", cls:"Class 10", chapter:"Parts of Speech", chHi:"शब्द भेद",
+    q:"In 'She sings beautifully', the pronoun is", qHi:"'She sings beautifully' में सर्वनाम है",
+    o:["sings","beautifully","She","none"], a:2, src:"NCERT Class 10 · Grammar: Parts of Speech" },
+  { id:"E4", subject:"English", cls:"Class 10", chapter:"Prepositions", chHi:"संबंधसूचक शब्द",
+    q:"He has been living here ___ 2015.", qHi:"He has been living here ___ 2015.",
+    o:["for","since","from","at"], a:1, src:"NCERT Class 10 · Grammar: Prepositions" },
+  { id:"E5", subject:"English", cls:"Class 10", chapter:"Active and Passive", chHi:"कर्तृवाच्य और कर्मवाच्य",
+    q:"The passive form of 'They built the bridge' is", qHi:"'They built the bridge' का कर्मवाच्य रूप है",
+    o:["The bridge is built.","The bridge was built.","The bridge has built.","The bridge built."], a:1, src:"NCERT Class 10 · Grammar: Voice" },
+
+  { id:"A1", subject:"Accountancy", cls:"Class 11", chapter:"Accounting Equation", chHi:"लेखांकन समीकरण",
+    q:"The accounting equation is", qHi:"लेखांकन समीकरण है",
+    o:["Assets = Liabilities + Capital","Assets = Capital − Liabilities","Capital = Assets + Liabilities","Liabilities = Assets + Capital"], a:0, src:"NCERT Class 11 · Ch. 2 Theory Base of Accounting" },
+  { id:"A2", subject:"Accountancy", cls:"Class 11", chapter:"Current Assets", chHi:"चालू संपत्ति",
+    q:"Which of these is a current asset?", qHi:"इनमें से कौन चालू संपत्ति है",
+    o:["Building","Cash","Machinery","Goodwill"], a:1, src:"NCERT Class 11 · Ch. 2 Theory Base of Accounting" },
+  { id:"A3", subject:"Accountancy", cls:"Class 11", chapter:"Rules of Debit and Credit", chHi:"नाम एवं जमा के नियम",
+    q:"'Debit what comes in, credit what goes out' applies to", qHi:"'जो आए वह नाम, जो जाए वह जमा' किस पर लागू होता है",
+    o:["personal accounts","real accounts","nominal accounts","none"], a:1, src:"NCERT Class 11 · Ch. 3 Recording of Transactions" },
+  { id:"A4", subject:"Accountancy", cls:"Class 11", chapter:"Trial Balance", chHi:"तलपट",
+    q:"A trial balance checks", qHi:"तलपट जाँचता है",
+    o:["profit","arithmetical accuracy","cash balance","tax paid"], a:1, src:"NCERT Class 11 · Ch. 6 Trial Balance" },
+  { id:"A5", subject:"Accountancy", cls:"Class 11", chapter:"Depreciation", chHi:"अवक्षयण",
+    q:"Depreciation is charged on", qHi:"अवक्षयण लगाया जाता है",
+    o:["stock","fixed assets","debtors","cash"], a:1, src:"NCERT Class 11 · Ch. 7 Depreciation" }
+];
+
+const MEDIUM_HI = { English: false, Hindi: true };
+
+function fillGen() {
+  const cls = $("genClass"), sub = $("genSubject");
+  if (!cls.options.length) {
+    cls.innerHTML = CLASSES.map((c) => "<option>" + c + "</option>").join("");
+    const subs = [...new Set(BANK.map((b) => b.subject))];
+    sub.innerHTML = subs.map((s) => "<option>" + s + "</option>").join("");
+  }
+  const b = store.get("utk_board", "CBSE"), m = store.get("utk_medium", "English");
+  $("genBoard").value = b; $("genMedium").value = m;
+  syncGenChip();
+}
+function syncGenChip() {
+  const chip = $("genBoardChip");
+  if (chip) chip.innerHTML = '<span class="dot"></span>' + $("genBoard").value + " · " + $("genMedium").value;
+}
+["genBoard", "genMedium"].forEach((id) => $(id).addEventListener("change", syncGenChip));
+
+let currentPaper = null;
+
+$("genRun").addEventListener("click", () => {
+  const subject = $("genSubject").value, board = $("genBoard").value, medium = $("genMedium").value;
+  const cls = $("genClass").value, want = +$("genCount").value, source = $("genSource").value;
+  $("genError").textContent = "";
+
+  const exact = BANK.filter((q) => q.subject === subject && q.cls === cls);
+  const pool = exact.length >= 3 ? exact : BANK.filter((q) => q.subject === subject);
+  if (!pool.length) { $("genError").textContent = "No questions for " + subject + " yet."; return; }
+  const picked = pool.slice().sort(() => Math.random() - 0.5).slice(0, want);
+  const classNote = (exact.length >= 3 || !exact.length) ? "" : " (bank has " + exact.length + " for " + cls + ", so the paper mixes classes)";
+
+  currentPaper = { subject, board, medium, cls, source, questions: picked, answers: {} };
+  const hi = MEDIUM_HI[medium];
+
+  const head = '<div class="card" style="margin-bottom:12px"><div class="card-h"><div>' +
+    "<h3>" + subject + " — " + cls + '</h3><div class="sub">' + board + " · " + medium + " medium · " +
+    picked.length + " questions · " + (source.indexOf("PDF") > -1 ? "board textbook (PDF)" : "internet reference") + "</div></div>" +
+    '<span class="tag md">' + medium + '</span></div>' +
+    '<p style="margin:0;font-size:11.5px;color:var(--pearl-55);line-height:1.6">' +
+    "Paper generated from the " + board + " syllabus for " + cls + classNote + ". Sources are printed under each question.</p></div>";
+
+  const body = picked.map((q, i) =>
+    '<div class="q-card"><p class="qh">' + (i + 1) + ". " + q.q + (hi ? '<span class="hi">' + q.qHi + "</span>" : "") + "</p>" +
+    '<div class="opts">' + q.o.map((o, k) =>
+      '<label class="opt" data-q="' + i + '" data-k="' + k + '"><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + "</label>"
+    ).join("") + "</div>" +
+    '<p class="src">Source: ' + q.src + (board === "CGBSE" ? " · mapped to CGBSE " + q.chapter : "") + "</p></div>"
+  ).join("");
+
+  const foot = '<button class="btn block rp" id="genSubmit"><span>' + (hindi ? "टेस्ट जमा करें" : "Submit test") + "</span></button>";
+
+  $("genPaper").innerHTML = head + body + foot;
+  $("genPaper").classList.remove("hidden");
+  $("genForm").classList.add("hidden");
+
+  $("genPaper").addEventListener("change", (e) => {
+    if (e.target.type === "radio") currentPaper.answers[e.target.name] = +e.target.value;
+  });
+
+  $("genSubmit").addEventListener("click", submitPaper);
+  $("genPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+function submitPaper() {
+  const paper = currentPaper;
+  const answered = Object.keys(paper.answers).length;
+  if (answered < paper.questions.length) {
+    toast("Answer all " + paper.questions.length + " questions first (" + answered + " done)", "coral");
+    return;
+  }
+  let right = 0;
+  const wrongChapters = {};
+  paper.questions.forEach((q, i) => {
+    const ok = paper.answers["q" + i] === q.a;
+    if (ok) right++;
+    else wrongChapters[q.chapter + " (" + q.chHi + ")"] = (wrongChapters[q.chapter + " (" + q.chHi + ")"] || 0) + 1;
+  });
+  const pct = Math.round(right / paper.questions.length * 100);
+  const grade = pct >= 90 ? "A+" : pct >= 80 ? "A" : pct >= 70 ? "B+" : pct >= 60 ? "B" : pct >= 40 ? "C" : "D";
+
+  const reviewed = paper.questions.map((q, i) => {
+    const chosen = paper.answers["q" + i];
+    const ok = chosen === q.a;
+    return '<div class="q-card"><p class="qh">' + (i + 1) + ". " + q.q +
+      '<span class="hi">' + q.qHi + "</span></p>" +
+      '<div class="opts">' + q.o.map((o, k) =>
+        '<div class="opt ' + (k === q.a ? "right" : k === chosen ? "wrong" : "") + '">' +
+        (k === q.a ? "✓ " : k === chosen ? "✕ " : "") + o + "</div>"
+      ).join("") + "</div>" +
+      '<p class="src">Source: ' + q.src + "</p></div>";
+  }).join("");
+
+  const chapterList = Object.keys(wrongChapters);
+  const tips = [];
+  if (pct >= 90) tips.push('<div class="suggest good"><b>Excellent.</b> Move to a harder chapter or a timed paper for this subject.</div>');
+  else if (pct >= 70) tips.push('<div class="suggest good"><b>Solid.</b> You are close to full marks — revise the chapters below once and retake.</div>');
+  else if (pct >= 40) tips.push('<div class="suggest warn"><b>Needs work.</b> Revise the chapters below from the textbook, then retake this paper.</div>');
+  else tips.push('<div class="suggest warn"><b>Start from the basics.</b> Ask the teacher for the chapter summary before the next test.</div>');
+  chapterList.forEach((c) => tips.push('<div class="suggest"><b>Revise:</b> ' + c + " — read the chapter once, then solve its exercise questions.</div>"));
+  if (!chapterList.length) tips.push('<div class="suggest good">No weak chapter in this paper. Keep the streak with a longer paper.</div>');
+
+  $("genPaper").innerHTML =
+    '<div class="card"><div class="result-head"><div><div class="big-score">' + pct + '<small>%</small></div>' +
+    '<div style="font-size:11px;color:var(--pearl-55);margin-top:4px">' + right + " of " + paper.questions.length + " correct · grade " + grade + "</div></div>" +
+    '<div style="flex:1;min-width:180px"><div class="pbar ' + (pct >= 70 ? "g" : pct >= 40 ? "" : "c") + '" style="height:9px"><i style="width:' + pct + '%"></i></div>' +
+    '<div style="font-size:11.5px;color:var(--pearl-55);margin-top:8px">' + paper.subject + " · " + paper.cls + " · " + paper.board + " · " + paper.medium + " medium</div></div></div>" +
+    "<h3 style='margin:0 0 10px;font-size:14px'>Suggestions</h3>" + tips.join("") +
+    '<div style="display:flex;gap:9px;margin:14px 0 18px;flex-wrap:wrap">' +
+    '<button class="btn sm rp" id="genAgain"><span>New paper</span></button>' +
+    '<button class="btn sm ghost rp" id="genReview"><span>Review answers</span></button></div>' +
+    '<div id="genReviewBox" class="hidden"><h3 style="margin:0 0 10px;font-size:14px">Answer key</h3>' + reviewed + "</div></div>";
+
+  $("genAgain").addEventListener("click", () => { $("genPaper").classList.add("hidden"); $("genForm").classList.remove("hidden"); fillGen(); });
+  $("genReview").addEventListener("click", () => { $("genReviewBox").classList.toggle("hidden"); });
+  store.set("utk_last_test", { subject: paper.subject, pct: pct, when: new Date().toISOString() });
+  $("genPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- 17. boot the additions ---------- */
+fillGen();
+renderFees();
+applyLang();
+$("attMonth").value = THIS_MONTH;
+renderAttendance();
+renderStudents();
+
 /* initial paint */
 renderAll();
-$("attMonth").value = "2026-12";
 renderAttendance();
