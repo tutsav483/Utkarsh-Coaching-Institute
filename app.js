@@ -491,7 +491,7 @@ function renderStudents() {
     const initials = s.name.split(" ").map((w) => w[0]).join("").slice(0, 2);
     const pct = s.att;
     const barCls = pct >= 85 ? "g" : pct >= 70 ? "" : "c";
-    return "<tr><td><span class='nm'><span class='av'>" + initials + "</span>" + s.name + "</span></td>" +
+    return "<tr><td><span class='nm' data-name='" + s.name + "'><span class='av'>" + initials + "</span>" + s.name + "</span></td>" +
       "<td class='muted'>" + s.id + "</td><td>" + s.cls + "</td><td class='muted'>" + s.mobile + "</td>" +
       "<td><div style='display:flex;align-items:center;gap:9px'><div class='pbar " + barCls + "' style='width:64px'><i style='width:" + pct + "%'></i></div><span class='num'>" + pct + "%</span></div></td>" +
       "<td class='num'>" + s.score + "%</td><td class='muted'>" + subs(s.name) + (subs(s.name) === 1 ? " file" : " files") + "</td>" +
@@ -884,7 +884,7 @@ function renderStudents() {
     const initials = s.name.split(" ").map((w) => w[0]).join("").slice(0, 2);
     const barCls = s.att >= 85 ? "g" : s.att >= 70 ? "" : "c";
     const feeTag = s.fee.status === "Paid" ? "paid" : s.fee.status === "Partial" ? "part" : "due";
-    return "<tr><td><span class='nm'><span class='av'>" + initials + "</span>" + s.name +
+    return "<tr><td><span class='nm' data-name='" + s.name + "'><span class='av'>" + initials + "</span>" + s.name +
         "<span class='tag bd' style='margin-left:2px'>" + s.board + "</span></span></td>" +
       "<td class='muted'>" + s.id + "</td><td>" + s.cls + "</td><td class='muted'>" + s.mobile + "</td>" +
       "<td><div style='display:flex;align-items:center;gap:9px'><div class='pbar " + barCls + "' style='width:64px'><i style='width:" + s.att + "%'></i></div><span class='num'>" + s.att + "%</span></div></td>" +
@@ -1037,8 +1037,8 @@ function applyLang() {
   const L = hindi ? I18N.hi : I18N.en;
   qsa(".nav").forEach((b) => { const s = b.querySelector(".lbl"); if (s && L[b.dataset.page]) s.textContent = L[b.dataset.page]; });
   const DOCK = hindi
-    ? { overview:"होम", record:"रिकॉर्ड", tests:"टेस्ट", students:"छात्र", create:"नया", settings:"सेटिंग" }
-    : { overview:"HOME", record:"RECORDS", tests:"TESTS", students:"STUDENTS", create:"NEW ID", settings:"SETUP" };
+    ? { overview:"होम", record:"रिकॉर्ड", tests:"टेस्ट", students:"छात्र", create:"नया", settings:"सेटिंग", agent:"एजेंट" }
+    : { overview:"HOME", record:"RECORDS", tests:"TESTS", students:"STUDENTS", create:"NEW ID", settings:"SETUP", agent:"AGENT" };
   qsa(".dock-btn").forEach((b) => { const s = b.querySelector(".dl"); if (s && DOCK[b.dataset.page]) s.textContent = DOCK[b.dataset.page]; });
   const setT = (sel, val) => { const el = qs(sel); if (el && val) el.textContent = val; };
   setT("#pg-overview .page-head h2", L.h_overview + (currentRole ? ", " + currentRole : ""));
@@ -1285,6 +1285,334 @@ function submitPaper() {
   store.set("utk_last_test", { subject: paper.subject, pct: pct, when: new Date().toISOString() });
   $("genPaper").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+/* ============================================================
+   v4 MODULE — scroll fix, history, settings drawer, Hindi names,
+   AI agent automations
+   ============================================================ */
+
+/* ---------- 1. scroll: empty areas now move the list ---------- */
+document.addEventListener("wheel", (e) => {
+  if (e.ctrlKey) return;
+  if (nearestScroller(e.target)) return;            // handled by the earlier guard
+  const page = e.target.closest ? e.target.closest(".page.on") : null;
+  if (!page) return;
+  const list = page.querySelector(".tscroll");
+  if (list && list.scrollHeight > list.clientHeight + 1) {
+    list.scrollTop += e.deltaY;
+    e.preventDefault();
+    return;
+  }
+  if (page.scrollHeight > page.clientHeight + 1) {
+    page.scrollTop += e.deltaY;
+    e.preventDefault();
+  }
+}, { passive: false });
+
+/* touch: dragging on empty space scrolls the page's list too */
+(function touchFallback() {
+  let startY = null, list = null, page = null;
+  document.addEventListener("touchstart", (e) => {
+    if (nearestScroller(e.target)) { list = null; return; }
+    page = e.target.closest ? e.target.closest(".page.on") : null;
+    list = page ? page.querySelector(".tscroll") : null;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!list || startY === null) return;
+    const y = e.touches[0].clientY;
+    list.scrollTop += startY - y;
+    startY = y;
+  }, { passive: true });
+  document.addEventListener("touchend", () => { startY = null; }, { passive: true });
+})();
+
+/* ---------- 2. English -> Hindi name (approximate transliteration) ---------- */
+const HI_C = { kh:"ख", gh:"घ", chh:"छ", ch:"च", jh:"झ", th:"थ", dh:"ध", ph:"फ", bh:"भ", sh:"श", tr:"त्र", pr:"प्र", kr:"क्र",
+  k:"क", g:"ग", j:"ज", t:"ट", d:"ड", n:"न", p:"प", f:"फ़", b:"ब", m:"म", y:"य", r:"र", l:"ल", v:"व", w:"व",
+  s:"स", z:"ज़", h:"ह", x:"क्स", q:"क", c:"क" };
+const HI_V = { aa:"ा", ai:"ै", au:"ौ", ee:"ी", ii:"ी", oo:"ू", uu:"ू", a:"", i:"ि", u:"ु", e:"े", o:"ो" };
+const HI_VI = { aa:"आ", ai:"ऐ", au:"औ", ee:"ई", ii:"ई", oo:"ऊ", uu:"ऊ", a:"अ", i:"इ", u:"उ", e:"ए", o:"ओ" };
+function toHindi(input) {
+  const s = (input || "").toLowerCase().trim();
+  if (!s) return "";
+  let out = "", i = 0;
+  const keys2 = Object.keys(HI_C).filter((k) => k.length === 2);
+  const keys1 = Object.keys(HI_C).filter((k) => k.length === 1);
+  const v2 = ["aa", "ai", "au", "ee", "ii", "oo", "uu"], v1 = ["a", "i", "u", "e", "o"];
+  while (i < s.length) {
+    const ch = s[i];
+    if (!/[a-z]/.test(ch)) { out += ch === " " ? " " : ""; i++; continue; }
+    let cons = null, clen = 0;
+    for (const k of keys2) if (s.startsWith(k, i)) { cons = HI_C[k]; clen = k.length; break; }
+    if (!cons) for (const k of keys1) if (s.startsWith(k, i)) { cons = HI_C[k]; clen = 1; break; }
+    if (cons) {
+      i += clen;
+      let vow = null, vlen = 0;
+      for (const k of v2) if (s.startsWith(k, i)) { vow = HI_V[k]; vlen = k.length; break; }
+      if (!vow) for (const k of v1) if (s.startsWith(k, i)) { vow = HI_V[k]; vlen = 1; break; }
+      if (vow !== null) {
+        const endOfWord = (i + vlen >= s.length) || s[i + vlen] === " ";
+        if (endOfWord) {                       // names ending in a vowel take the long form
+          if (vow === "") vow = "ा";
+          else if (vow === "ि") vow = "ी";
+          else if (vow === "ु") vow = "ू";
+        }
+        out += cons + vow; i += vlen;
+      }
+      else {
+        const next = s[i];
+        out += cons + (next && /[a-z]/.test(next) ? "्" : "");
+      }
+    } else {
+      let vv = null, vvlen = 0;
+      for (const k of v2) if (s.startsWith(k, i)) { vv = HI_VI[k]; vvlen = k.length; break; }
+      if (!vv) for (const k of v1) if (s.startsWith(k, i)) { vv = HI_VI[k]; vvlen = 1; break; }
+      if (vv) { out += vv; i += vvlen; } else i++;
+    }
+  }
+  return out;
+}
+
+/* add a Hindi field beside the name fields */
+function addHindiField(inputId, label) {
+  const input = $(inputId);
+  if (!input) return;
+  const field = input.closest(".field");
+  if (!field || field.querySelector(".hi-name")) return;
+  const box = document.createElement("div");
+  box.className = "field";
+  box.style.margin = "8px 0 0";
+  box.innerHTML = '<label>Name in Hindi <span style="text-transform:none;letter-spacing:0;opacity:.7">(auto)</span></label>' +
+    '<div class="iw"><span class="ic"><svg class="i"><use href="#i-translate"/></svg></span>' +
+    '<input class="hi-name" id="' + inputId + 'Hi" placeholder="हिंदी में नाम"></div>' +
+    '<p class="hint-mini">Filled automatically as you type the English name. You can edit it.</p>';
+  field.appendChild(box);
+  const hi = box.querySelector("input");
+  let touched = false;
+  hi.addEventListener("input", () => { touched = true; });
+  input.addEventListener("input", () => { if (!touched) hi.value = toHindi(input.value); });
+}
+addHindiField("suName");
+addHindiField("cName");
+
+/* ---------- 3. history modal ---------- */
+function histFill() {
+  const sel = $("histStudent");
+  if (!sel.options.length) sel.innerHTML = STUDENTS.map((s) => "<option>" + s.name + "</option>").join("");
+}
+function histRender(name) {
+  const s = STUDENTS.find((x) => x.name === name) || STUDENTS[0];
+  if (!s) return;
+  const att = ATT.filter((a) => a.student === s.name);
+  const fees = FEES.filter((f) => f.student === s.name);
+  const present = att.filter((a) => a.status === "Present").length;
+  const pct = att.length ? Math.round(present / att.length * 100) : 0;
+
+  $("histSum").innerHTML =
+    '<span>Attendance <b style="color:var(--glacier)">' + pct + "%</b></span>" +
+    '<span>Fee due <b style="color:' + (s.fee.due ? "#FFB4A8" : "var(--mint)") + '">₹' + s.fee.due.toLocaleString("en-IN") + "</b></span>" +
+    '<span>' + s.cls + " · " + s.board + " · " + s.medium + "</span>";
+
+  $("histAtt").innerHTML = att.length ? att.slice(0, 40).map((a) =>
+    '<div class="hist-row"><div class="l"><b>' + fmtDate(a.date) + "</b><small>" + a.subject + " · " + a.slot + "</small></div>" +
+    '<div class="r"><span class="tag ' + (a.status === "Present" ? "paid" : a.status === "Late" ? "part" : "due") + '">' + a.status + "</span></div></div>"
+  ).join("") : '<p style="font-size:12px;color:var(--pearl-55)">No attendance rows.</p>';
+
+  $("histFee").innerHTML = fees.length ? fees.map((f) =>
+    '<div class="hist-row"><div class="l"><b>' + fmtDate(f.date) + "</b><small>" + f.head + " · " + f.mode + "</small></div>" +
+    '<div class="r">₹' + f.amount.toLocaleString("en-IN") + '<br><span class="tag ' + (f.status === "Paid" ? "paid" : "due") + '">' + f.status + "</span></div></div>"
+  ).join("") : '<p style="font-size:12px;color:var(--pearl-55)">No fee rows.</p>';
+
+  $("histWa").onclick = () => {
+    const msg = "Namaste, UTKARSH COACHING INSTITUTE.\n\nStudent: " + s.name + " (" + s.cls + ")\n" +
+      "Attendance: " + pct + "%\nFee balance: ₹" + s.fee.due.toLocaleString("en-IN") + " (due " + fmtDate(s.fee.dueDate) + ")\n\n" +
+      "Please contact the office. Thank you.";
+    window.open(waLink(msg), "_blank", "noopener");
+  };
+}
+function openHistory(name) {
+  histFill();
+  const sel = $("histStudent");
+  if (name) sel.value = name;
+  histRender(sel.value);
+  $("historyModal").classList.remove("hidden");
+}
+$("historyBtn").addEventListener("click", () => openHistory());
+$("closeHistory").addEventListener("click", () => $("historyModal").classList.add("hidden"));
+$("historyModal").addEventListener("click", (e) => { if (e.target.id === "historyModal") $("historyModal").classList.add("hidden"); });
+$("histStudent").addEventListener("change", (e) => histRender(e.target.value));
+
+/* clicking a student name opens their history */
+document.addEventListener("click", (e) => {
+  const nm = e.target.closest("#tblStudents .nm");
+  if (nm) openHistory(nm.dataset.name || nm.textContent.trim());
+});
+
+/* ---------- 4. settings drawer ---------- */
+function openDrawer() {
+  $("dName").value = store.get("utk_name", "UTKARSH COACHING INSTITUTE");
+  $("dPhone").value = store.get("utk_phone", "");
+  $("dWa").value = store.get(WA_KEY, "");
+  $("dBoard").value = store.get("utk_board", "CBSE");
+  $("dMedium").value = store.get("utk_medium", "English");
+  $("dLang").value = hindi ? "हिंदी" : "English";
+  $("dPalette").value = store.get("utk_palette", "Glacier & Lavender (default)");
+  $("dSmooth").value = store.get("utk_smooth", "Smooth — medium");
+  $("settingsDrawer").classList.add("open");
+  $("drawerScrim").classList.remove("hidden");
+}
+function closeDrawer() {
+  $("settingsDrawer").classList.remove("open");
+  $("drawerScrim").classList.add("hidden");
+}
+$("settingsBtn").addEventListener("click", openDrawer);
+$("closeDrawer").addEventListener("click", closeDrawer);
+$("drawerScrim").addEventListener("click", closeDrawer);
+$("saveDrawer").addEventListener("click", () => {
+  const name = $("dName").value.trim() || "UTKARSH COACHING INSTITUTE";
+  store.set("utk_name", name);
+  store.set("utk_phone", $("dPhone").value.trim());
+  store.set(WA_KEY, $("dWa").value.replace(/\D/g, "").slice(0, 10));
+  store.set("utk_board", $("dBoard").value);
+  store.set("utk_medium", $("dMedium").value);
+  store.set("utk_palette", $("dPalette").value);
+  store.set("utk_smooth", $("dSmooth").value);
+
+  qsa(".brand strong").forEach((el) => { el.textContent = name; });
+  refreshWa();
+  setPalette($("dPalette").value);
+  applySmooth($("dSmooth").value);
+  $("setBoard").value = $("dBoard").value;
+  $("setMedium").value = $("dMedium").value;
+  $("setPalette").value = $("dPalette").value;
+  $("setSmooth").value = $("dSmooth").value;
+  if (($("dLang").value === "हिंदी") !== hindi) $("langBtn").click();
+  toast("Webpage settings saved");
+  closeDrawer();
+});
+(function restoreName() {
+  const n = store.get("utk_name", "");
+  if (n) qsa(".brand strong").forEach((el) => { el.textContent = n; });
+})();
+
+/* ---------- 5. AI agent ---------- */
+const agentJobs = { attendance: true, fees: true, invoice: true, digest: false };
+qsa("#agentJobs .agent-card").forEach((card) => card.addEventListener("click", () => {
+  const j = card.dataset.job;
+  agentJobs[j] = !agentJobs[j];
+  card.classList.toggle("on", agentJobs[j]);
+}));
+
+function agentLogLine(text, cls) {
+  const log = $("agentLog");
+  if (log.dataset.fresh !== "1") { log.textContent = ""; log.dataset.fresh = "1"; }
+  const span = document.createElement("div");
+  span.className = cls || "";
+  span.textContent = text;
+  log.appendChild(span);
+  log.scrollTop = log.scrollHeight;
+}
+function stamp() { return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+
+let agentQueue = [];
+$("agentClear").addEventListener("click", () => {
+  $("agentLog").textContent = "Agent idle. Choose the jobs above and press Run agent.";
+  $("agentLog").dataset.fresh = "0";
+  $("agentCount").textContent = "0 actions";
+  agentQueue = [];
+});
+$("agentWa").addEventListener("click", () => {
+  if (!agentQueue.length) { toast("Run the agent first", "coral"); return; }
+  window.open(waLink("UTKARSH COACHING INSTITUTE — reminders\n\n" + agentQueue.join("\n")), "_blank", "noopener");
+});
+
+$("agentRun").addEventListener("click", async () => {
+  const jobs = Object.keys(agentJobs).filter((k) => agentJobs[k]);
+  if (!jobs.length) { toast("Pick at least one job", "coral"); return; }
+  $("agentState").innerHTML = '<span class="dot"></span>Running';
+  $("agentLog").dataset.fresh = "0";
+  $("agentLog").textContent = "";
+  $("agentLog").dataset.fresh = "1";
+  agentQueue = [];
+  let actions = 0;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  agentLogLine("[" + stamp() + "] agent started · " + jobs.length + " job(s)", "hl");
+  await wait(220);
+
+  if (agentJobs.attendance) {
+    agentLogLine("[" + stamp() + "] scanning attendance…");
+    await wait(260);
+    const low = STUDENTS.filter((s) => s.att < 75);
+    agentLogLine("  checked " + STUDENTS.length + " students · " + low.length + " below 75%", low.length ? "warn" : "ok");
+    low.forEach((s) => {
+      actions++;
+      agentLogLine("  → " + s.name + " (" + s.cls + ") " + s.att + "% — reminder drafted", "warn");
+      agentQueue.push("• " + s.name + " (" + s.cls + ") — attendance " + s.att + "%, please ensure regular attendance.");
+    });
+    await wait(200);
+  }
+
+  if (agentJobs.fees) {
+    agentLogLine("[" + stamp() + "] checking fee balances…");
+    await wait(240);
+    const overdue = STUDENTS.filter((s) => s.fee.due > 0 && new Date(s.fee.dueDate) < NOW);
+    agentLogLine("  " + overdue.length + " overdue · ₹" + overdue.reduce((a, s) => a + s.fee.due, 0).toLocaleString("en-IN") + " outstanding", overdue.length ? "warn" : "ok");
+    overdue.forEach((s) => {
+      actions++;
+      agentLogLine("  → " + s.name + " ₹" + s.fee.due.toLocaleString("en-IN") + " due " + fmtDate(s.fee.dueDate), "warn");
+      agentQueue.push("• " + s.name + " (" + s.cls + ") — ₹" + s.fee.due.toLocaleString("en-IN") + " due since " + fmtDate(s.fee.dueDate) + ".");
+    });
+    await wait(200);
+  }
+
+  if (agentJobs.invoice) {
+    agentLogLine("[" + stamp() + "] generating invoices…");
+    await wait(260);
+    const due = STUDENTS.filter((s) => s.fee.due > 0);
+    const month = THIS_MONTH.replace("-", "");
+    due.slice(0, 6).forEach((s, i) => {
+      actions++;
+      agentLogLine("  → INV-" + month + "-" + String(101 + i) + " · " + s.name + " · ₹" + s.fee.due.toLocaleString("en-IN"), "ok");
+    });
+    if (due.length > 6) agentLogLine("  … " + (due.length - 6) + " more invoices queued");
+    agentLogLine("  " + due.length + " invoices ready", "ok");
+    await wait(200);
+  }
+
+  if (agentJobs.digest) {
+    agentLogLine("[" + stamp() + "] building daily digest…");
+    await wait(220);
+    const absentToday = ATT.filter((a) => a.date === TODAY_ISO && a.status === "Absent").length;
+    const due = STUDENTS.filter((s) => s.fee.due > 0).length;
+    agentLogLine("  absent today: " + absentToday + " · fee defaulters: " + due + " · tests this week: " +
+      TESTS.filter((t) => t.status !== "Completed").length, "ok");
+  }
+
+  agentLogLine("[" + stamp() + "] done · " + actions + " action(s) queued", "hl");
+  $("agentCount").textContent = actions + " actions";
+  $("agentState").innerHTML = '<span class="dot"></span>Done';
+  toast(actions + " action(s) prepared — open WhatsApp to send", actions ? "" : "coral");
+});
+
+/* ---------- 6. i18n additions ---------- */
+I18N.en.agent = "AI Agent";
+I18N.hi.agent = "एआई एजेंट";
+I18N.en.h_agent = "AI Agent";
+I18N.hi.h_agent = "एआई एजेंट";
+
+/* ---------- 6b. keep the footer at the very bottom of the stage ---------- */
+(function moveFooter() {
+  const stage = document.querySelector(".stage");
+  const foot = stage && stage.querySelector(":scope > .wrap");
+  if (stage && foot) stage.appendChild(foot);
+})();
+
+/* ---------- 7. boot ---------- */
+histFill();
+histRender(STUDENTS[0].name);
+$("historyModal").classList.add("hidden");
 
 /* ---------- 17. boot the additions ---------- */
 fillGen();

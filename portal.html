@@ -13,6 +13,11 @@
 
 <!-- ---------- icon sprite (inline SVG: renders identically on every device) ---------- -->
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 2.6-6.1"/><path d="M3.2 4.4v4.2h4.2"/><path d="M12 8.2V12l2.8 1.8"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="7.5" width="16" height="12" rx="3.4"/><path d="M12 3.6v3.9"/><circle cx="12" cy="2.6" r="1.2"/><path d="M9 12.6v1.6M15 12.6v1.6"/><path d="M9.6 16.4h4.8"/></symbol>
+  <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M6 3.4h9.4L19 7v13.6l-2.6-1.5-2.6 1.5-2.6-1.5-2.6 1.5L6 19.1z"/><path d="M9 8.4h6M9 12h6M9 15.6h3.4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.8v5"/><path d="M12 16.2h.01"/></symbol>
+  <symbol id="i-translate" viewBox="0 0 24 24"><path d="M3.6 5.4h8.2"/><path d="M7.7 3.4v2"/><path d="M10.6 5.4c0 4.2-3 7.6-7 9.2"/><path d="M5.2 9.4c1 2.6 3.2 4.4 6 5.2"/><path d="M13 20.4l3.6-8.8 3.6 8.8"/><path d="M14.4 17.2h4.6"/></symbol>
   <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="6.6" rx="7.4" ry="3.2"/><path d="M4.6 6.6v5.2c0 1.8 3.3 3.2 7.4 3.2s7.4-1.4 7.4-3.2V6.6"/><path d="M4.6 11.8v5.2c0 1.8 3.3 3.2 7.4 3.2s7.4-1.4 7.4-3.2v-5.2"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.2 3v6c0 4.4-3 7.9-7.2 9.4C7.8 19.9 4.8 16.4 4.8 12V6z"/><path d="M9.2 12.2l2 2 3.6-4"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3h5"/><path d="M10.5 3v6L5.6 18a2 2 0 0 0 1.7 3h9.4a2 2 0 0 0 1.7-3L13.5 9V3"/><path d="M7.6 15h8.8"/></symbol>
@@ -88,7 +93,7 @@
 
       <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
       <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
-      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v3.0.0 &middot; 16 DEC 2026</p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v4.0.0 &middot; 17 DEC 2026</p>
     </div>
 
     <!-- ---------- OTP ---------- -->
@@ -188,6 +193,8 @@
       <button class="chip hide-sm rp" id="langBtn"><svg class="i"><use href="#i-globe"/></svg> हिंदी</button>
       <span class="chip solid" id="roleBadge"><span class="dot"></span>Student</span>
       <div class="avatar" id="avatar">S</div>
+      <button class="icon-btn rp" id="historyBtn" aria-label="Attendance and fee history" title="History"><svg class="i"><use href="#i-history"/></svg></button>
+      <button class="icon-btn rp" id="settingsBtn" aria-label="Webpage settings" title="Webpage settings"><svg class="i"><use href="#i-gear"/></svg></button>
       <button class="icon-btn rp" id="logoutBtn" aria-label="Logout" title="Logout"><svg class="i"><use href="#i-logout"/></svg></button>
     </div>
   </header>
@@ -204,6 +211,7 @@
 
       <button class="nav rp" data-page="tests"><span class="ico"><svg class="i"><use href="#i-flask"/></svg></span><span class="lbl">Test Generator</span></button>
       <div class="rail-label">MANAGEMENT</div>
+      <button class="nav rp" data-page="agent"><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><span class="lbl">AI Agent</span></button>
       <button class="nav rp" data-page="create"><span class="ico"><svg class="i"><use href="#i-plus"/></svg></span><span class="lbl">Create ID</span></button>
       <button class="nav rp" data-page="settings"><span class="ico"><svg class="i"><use href="#i-gear"/></svg></span><span class="lbl">Settings</span></button>
 
@@ -577,7 +585,7 @@
           <div class="card" style="margin-top:14px">
             <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
             <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
-              Version <b style="color:var(--pearl)">3.0.0</b> &middot; fees, board, DPDP consent, test generator &middot; 16 Dec 2026.<br>
+              Version <b style="color:var(--pearl)">4.0.0</b> &middot; 3D icons, history, settings drawer, AI agent &middot; 17 Dec 2026.<br>
               Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
             </p>
           </div>
@@ -622,6 +630,56 @@
           <span><a id="waFoot" href="#" target="_blank" rel="noopener">Fee reminder on WhatsApp</a> · <button class="link" id="openPrivacy2" type="button">Privacy policy (DPDP)</button></span>
         </div>
       </div>
+
+      <!-- ---------- AI AGENT ---------- -->
+      <section class="page" id="pg-agent">
+        <div class="wrap">
+          <div class="page-head">
+            <div>
+              <h2>AI Agent</h2>
+              <p>Automation for the daily admin work: attendance reminders, fee reminders and invoice generation.</p>
+            </div>
+            <div class="actions"><span class="chip solid" id="agentState"><span class="dot"></span>Idle</span></div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-h">
+              <div><h3>What should the agent run?</h3><div class="sub">Pick the jobs, then run once or leave it on</div></div>
+            </div>
+            <div class="agent-grid" id="agentJobs">
+              <div class="agent-card on" data-job="attendance">
+                <span class="ai"><svg class="i"><use href="#i-calendar"/></svg></span>
+                <div><b>Attendance reminders</b><small>Find students under 75% this month and draft a WhatsApp message to their guardian.</small></div>
+              </div>
+              <div class="agent-card on" data-job="fees">
+                <span class="ai"><svg class="i"><use href="#i-coin"/></svg></span>
+                <div><b>Fee reminders</b><small>Students with a balance past the due date get a reminder with the exact amount.</small></div>
+              </div>
+              <div class="agent-card on" data-job="invoice">
+                <span class="ai"><svg class="i"><use href="#i-invoice"/></svg></span>
+                <div><b>Invoice generation</b><small>Create the monthly invoice for every student who has a balance and number it.</small></div>
+              </div>
+              <div class="agent-card" data-job="digest">
+                <span class="ai"><svg class="i"><use href="#i-file"/></svg></span>
+                <div><b>Daily digest</b><small>One summary line for the office: absentees, defaulters and papers due.</small></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+              <button class="btn rp" id="agentRun"><span class="agent-run"><span class="agent-pulse"></span> Run agent</span></button>
+              <button class="btn ghost rp" id="agentClear"><span>Clear log</span></button>
+              <button class="btn ghost rp" id="agentWa"><span><svg class="i"><use href="#i-wa"/></svg> Open WhatsApp</span></button>
+            </div>
+            <p class="hint" style="margin:14px 0 0;font-size:11px">This agent runs on rules inside the page — it reads the student records already here and drafts the messages. It does not send WhatsApp messages by itself and it does not call an outside AI service. A live version needs a server, the WhatsApp Business API and a scheduled job.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><div><h3>Agent log</h3><div class="sub">What it did, in order</div></div>
+              <span class="tag b" id="agentCount">0 actions</span></div>
+            <div class="agent-log" id="agentLog">Agent idle. Choose the jobs above and press Run agent.</div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -631,11 +689,61 @@
     <button class="dock-btn rp" data-page="record"><span class="di"><svg class="i"><use href="#i-book"/></svg></span><span class="dl">RECORD</span></button>
     <button class="dock-btn rp" data-page="tests"><span class="di"><svg class="i"><use href="#i-flask"/></svg></span><span class="dl">TESTS</span></button>
     <button class="dock-btn rp" data-page="students"><span class="di"><svg class="i"><use href="#i-users"/></svg></span><span class="dl">STUDENTS</span></button>
+    <button class="dock-btn rp" data-page="agent"><span class="di"><svg class="i"><use href="#i-robot"/></svg></span><span class="dl">AGENT</span></button>
     <button class="dock-btn rp" data-page="create"><span class="di"><svg class="i"><use href="#i-plus"/></svg></span><span class="dl">NEW ID</span></button>
-    <span class="dock-sep"></span>
-    <button class="dock-btn rp" data-page="settings"><span class="di"><svg class="i"><use href="#i-gear"/></svg></span><span class="dl">SETUP</span></button>
+
   </nav>
 
+
+
+  <div class="modal hidden" id="historyModal">
+    <div class="modal-card">
+      <button class="icon-btn modal-x" id="closeHistory" aria-label="Close">✕</button>
+      <h3>Student history</h3>
+      <p class="sub">Attendance and fee record together</p>
+      <div class="field" style="margin-top:0">
+        <select class="plain" id="histStudent"></select>
+      </div>
+      <div class="hist-sum" id="histSum"></div>
+      <div class="hist-grid">
+        <div class="hist-col">
+          <h4>Attendance</h4>
+          <div class="hist-list" id="histAtt"></div>
+        </div>
+        <div class="hist-col">
+          <h4>Fees</h4>
+          <div class="hist-list" id="histFee"></div>
+        </div>
+      </div>
+      <button class="btn block rp" id="histWa" style="margin-top:16px"><span><svg class="i"><use href="#i-wa"/></svg> Send reminder on WhatsApp</span></button>
+    </div>
+  </div>
+
+  <div class="drawer-scrim hidden" id="drawerScrim"></div>
+  <aside class="drawer" id="settingsDrawer" aria-label="Webpage settings">
+    <div class="drawer-head">
+      <h3>Webpage settings</h3>
+      <button class="icon-btn" id="closeDrawer" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="sec-title">Institute</div>
+      <div class="field"><label for="dName">Institute name</label><div class="iw"><input id="dName" value="UTKARSH COACHING INSTITUTE"></div></div>
+      <div class="field"><label for="dPhone">Office phone</label><div class="iw"><input id="dPhone" placeholder="+91"></div></div>
+      <div class="field"><label for="dWa">WhatsApp for reminders</label><div class="iw"><input id="dWa" placeholder="10-digit mobile" inputmode="numeric"></div></div>
+
+      <div class="sec-title">Defaults</div>
+      <div class="field"><label for="dBoard">Board</label><select class="plain" id="dBoard"><option>CBSE</option><option>CGBSE</option></select></div>
+      <div class="field"><label for="dMedium">Medium</label><select class="plain" id="dMedium"><option>English</option><option>Hindi</option></select></div>
+      <div class="field"><label for="dLang">Language</label><select class="plain" id="dLang"><option>English</option><option>हिंदी</option></select></div>
+
+      <div class="sec-title">Look</div>
+      <div class="field"><label for="dPalette">Palette</label><select class="plain" id="dPalette"><option>Glacier &amp; Lavender (default)</option><option>Midnight Neon</option><option>Ink &amp; Coral</option></select></div>
+      <div class="field"><label for="dSmooth">Scrolling</label><select class="plain" id="dSmooth"><option>Smooth — medium</option><option>Smooth — high</option><option>Off</option></select></div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn block rp" id="saveDrawer"><span>Save settings</span></button>
+    </div>
+  </aside>
 
   <a class="wa-fab" id="waFab" href="#" target="_blank" rel="noopener" aria-label="Fee reminder on WhatsApp">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wa"/></svg>

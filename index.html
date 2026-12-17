@@ -783,12 +783,128 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
   #tblStudents .nm .av{width:26px;height:26px;font-size:10px}
   #tblStudents .fee .amt small{font-size:9px}
 }
+/* ============================================================
+   v4 — 3D icons, history, settings drawer, AI agent, scroll fix
+   ============================================================ */
+
+/* ---------- 3D icon plates ---------- */
+.nav .ico,.dock-btn .di{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(160deg,rgba(64,86,142,.95) 0%,rgba(26,38,72,.98) 52%,rgba(14,22,44,.98) 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.26) inset, 0 -2px 5px rgba(0,0,0,.55) inset,
+             0 5px 12px rgba(2,5,14,.55), 0 0 0 1px rgba(143,211,244,.10);
+  transform:perspective(220px) rotateX(8deg);
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .28s,background .28s;
+}
+.nav .ico .i,.dock-btn .di .i{width:16px;height:16px;stroke-width:1.9;
+  filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.65)) drop-shadow(0 0 5px rgba(143,211,244,.35))}
+.nav:hover .ico,.dock-btn:hover .di{transform:perspective(220px) rotateX(8deg) translateY(-2px);
+  box-shadow:0 1px 0 rgba(255,255,255,.34) inset,0 -2px 5px rgba(0,0,0,.5) inset,
+             0 9px 20px rgba(2,5,14,.6),0 0 0 1px rgba(143,211,244,.24)}
+.nav.active .ico{
+  background:linear-gradient(160deg,var(--glacier) 0%,#9FDCFF 40%,var(--lavender) 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -2px 5px rgba(0,0,0,.35) inset,
+             0 8px 20px rgba(79,168,220,.45),0 0 22px rgba(143,211,244,.45)
+}
+.nav.active .ico .i{color:#07101F;filter:drop-shadow(0 1px 0 rgba(255,255,255,.5))}
+.dock-btn.on .di{
+  background:linear-gradient(160deg,var(--glacier) 0%,#CFE9FA 45%,var(--lavender) 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.65) inset,0 -2px 5px rgba(0,0,0,.3) inset,0 8px 18px rgba(79,168,220,.45)
+}
+.dock-btn.on .di .i{color:#07101F;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55))}
+
+/* 3D round icon buttons in the top bar */
+.icon-btn{width:40px;height:40px;border-radius:13px;
+  background:linear-gradient(160deg,rgba(58,78,130,.9),rgba(16,24,48,.98));
+  box-shadow:0 1px 0 rgba(255,255,255,.24) inset,0 -2px 5px rgba(0,0,0,.5) inset,0 5px 14px rgba(2,5,14,.5);
+  transform:perspective(220px) rotateX(8deg);transition:.25s}
+.icon-btn:hover{transform:perspective(220px) rotateX(8deg) translateY(-2px);color:var(--glacier)}
+.icon-btn .i{filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.6))}
+.th-i .i{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+
+/* ---------- history modal ---------- */
+.hist-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hist-col h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pearl-55)}
+.hist-list{max-height:300px;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+.hist-row{display:flex;justify-content:space-between;gap:10px;align-items:center;
+  padding:9px 12px;border-radius:11px;background:rgba(7,11,24,.5);border:1px solid var(--line-soft);margin-bottom:6px;font-size:12px}
+.hist-row .l{min-width:0}
+.hist-row b{display:block;font-size:12px}
+.hist-row small{color:var(--pearl-55);font-size:10.5px}
+.hist-row .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.hist-sum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.hist-sum span{font-size:11px;padding:5px 11px;border-radius:99px;background:rgba(247,245,240,.06);
+  border:1px solid var(--line-soft);color:var(--pearl-70)}
+
+/* ---------- settings drawer ---------- */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(100%,420px);z-index:95;
+  background:linear-gradient(170deg,#101A34,#080D1C);border-left:1px solid rgba(143,211,244,.24);
+  box-shadow:-30px 0 80px rgba(2,5,14,.7);transform:translateX(102%);transition:transform .34s cubic-bezier(.22,.9,.28,1);
+  display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer-head h3{margin:0;font-size:15px}
+.drawer-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 26px}
+.drawer-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:9px}
+.drawer-scrim{position:fixed;inset:0;background:rgba(3,6,14,.6);backdrop-filter:blur(3px);z-index:94}
+.drawer .field{margin:12px 0}
+.drawer .field>label{margin-left:14px}
+.sec-title{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--pearl-35);
+  font-weight:800;margin:20px 0 8px}
+.sec-title:first-child{margin-top:0}
+
+/* ---------- AI agent ---------- */
+.agent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.agent-card{padding:15px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--line);
+  display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:.24s}
+.agent-card:hover{border-color:rgba(143,211,244,.34);transform:translateY(-2px)}
+.agent-card.on{border-color:rgba(143,211,244,.55);background:linear-gradient(150deg,rgba(143,211,244,.14),rgba(192,176,255,.10))}
+.agent-card .ai{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(160deg,rgba(123,92,255,.9),rgba(60,110,255,.85));
+  box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 16px rgba(60,90,255,.4)}
+.agent-card .ai .i{width:18px;height:18px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.agent-card b{display:block;font-size:12.5px}
+.agent-card small{display:block;font-size:11px;color:var(--pearl-55);margin-top:2px;line-height:1.5}
+.agent-log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.75;
+  padding:14px 16px;border-radius:14px;background:rgba(4,8,18,.75);border:1px solid var(--line-soft);
+  max-height:280px;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;color:var(--pearl-70)}
+.agent-log .ok{color:#8CF0CE}
+.agent-log .warn{color:#FFB4A8}
+.agent-log .hl{color:var(--glacier)}
+.agent-run{display:inline-flex;align-items:center;gap:9px}
+.agent-pulse{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);
+  animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+
+/* ---------- hindi name field ---------- */
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hi-name{font-family:"Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
+.hint-mini{font-size:10px;color:var(--pearl-35);margin:6px 0 0 14px}
+
+/* ---------- phone: one scroller only ---------- */
+@media(max-width:760px){
+  .page.fixed{overflow-y:auto;overflow-x:hidden}
+  .page.fixed .card{flex:none;min-height:0;overflow:visible}
+  .page.fixed .tscroll{overflow:visible;max-height:none}
+  .page.fixed .tscroll::before,.page.fixed .tscroll::after{display:none}
+  .hist-grid{grid-template-columns:1fr}
+  .agent-grid{grid-template-columns:1fr}
+  .dual{grid-template-columns:1fr}
+  .drawer{width:100%}
+}
+
 </style>
 </head>
 <body>
 
 <!-- ---------- icon sprite (inline SVG: renders identically on every device) ---------- -->
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 2.6-6.1"/><path d="M3.2 4.4v4.2h4.2"/><path d="M12 8.2V12l2.8 1.8"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="7.5" width="16" height="12" rx="3.4"/><path d="M12 3.6v3.9"/><circle cx="12" cy="2.6" r="1.2"/><path d="M9 12.6v1.6M15 12.6v1.6"/><path d="M9.6 16.4h4.8"/></symbol>
+  <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M6 3.4h9.4L19 7v13.6l-2.6-1.5-2.6 1.5-2.6-1.5-2.6 1.5L6 19.1z"/><path d="M9 8.4h6M9 12h6M9 15.6h3.4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.8v5"/><path d="M12 16.2h.01"/></symbol>
+  <symbol id="i-translate" viewBox="0 0 24 24"><path d="M3.6 5.4h8.2"/><path d="M7.7 3.4v2"/><path d="M10.6 5.4c0 4.2-3 7.6-7 9.2"/><path d="M5.2 9.4c1 2.6 3.2 4.4 6 5.2"/><path d="M13 20.4l3.6-8.8 3.6 8.8"/><path d="M14.4 17.2h4.6"/></symbol>
   <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="6.6" rx="7.4" ry="3.2"/><path d="M4.6 6.6v5.2c0 1.8 3.3 3.2 7.4 3.2s7.4-1.4 7.4-3.2V6.6"/><path d="M4.6 11.8v5.2c0 1.8 3.3 3.2 7.4 3.2s7.4-1.4 7.4-3.2v-5.2"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.2 3v6c0 4.4-3 7.9-7.2 9.4C7.8 19.9 4.8 16.4 4.8 12V6z"/><path d="M9.2 12.2l2 2 3.6-4"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3h5"/><path d="M10.5 3v6L5.6 18a2 2 0 0 0 1.7 3h9.4a2 2 0 0 0 1.7-3L13.5 9V3"/><path d="M7.6 15h8.8"/></symbol>
@@ -864,7 +980,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
 
       <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
       <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
-      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v3.0.0 &middot; 16 DEC 2026</p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v4.0.0 &middot; 17 DEC 2026</p>
     </div>
 
     <!-- ---------- OTP ---------- -->
@@ -964,6 +1080,8 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
       <button class="chip hide-sm rp" id="langBtn"><svg class="i"><use href="#i-globe"/></svg> हिंदी</button>
       <span class="chip solid" id="roleBadge"><span class="dot"></span>Student</span>
       <div class="avatar" id="avatar">S</div>
+      <button class="icon-btn rp" id="historyBtn" aria-label="Attendance and fee history" title="History"><svg class="i"><use href="#i-history"/></svg></button>
+      <button class="icon-btn rp" id="settingsBtn" aria-label="Webpage settings" title="Webpage settings"><svg class="i"><use href="#i-gear"/></svg></button>
       <button class="icon-btn rp" id="logoutBtn" aria-label="Logout" title="Logout"><svg class="i"><use href="#i-logout"/></svg></button>
     </div>
   </header>
@@ -980,6 +1098,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
 
       <button class="nav rp" data-page="tests"><span class="ico"><svg class="i"><use href="#i-flask"/></svg></span><span class="lbl">Test Generator</span></button>
       <div class="rail-label">MANAGEMENT</div>
+      <button class="nav rp" data-page="agent"><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><span class="lbl">AI Agent</span></button>
       <button class="nav rp" data-page="create"><span class="ico"><svg class="i"><use href="#i-plus"/></svg></span><span class="lbl">Create ID</span></button>
       <button class="nav rp" data-page="settings"><span class="ico"><svg class="i"><use href="#i-gear"/></svg></span><span class="lbl">Settings</span></button>
 
@@ -1353,7 +1472,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
           <div class="card" style="margin-top:14px">
             <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
             <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
-              Version <b style="color:var(--pearl)">3.0.0</b> &middot; fees, board, DPDP consent, test generator &middot; 16 Dec 2026.<br>
+              Version <b style="color:var(--pearl)">4.0.0</b> &middot; 3D icons, history, settings drawer, AI agent &middot; 17 Dec 2026.<br>
               Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
             </p>
           </div>
@@ -1398,6 +1517,56 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
           <span><a id="waFoot" href="#" target="_blank" rel="noopener">Fee reminder on WhatsApp</a> · <button class="link" id="openPrivacy2" type="button">Privacy policy (DPDP)</button></span>
         </div>
       </div>
+
+      <!-- ---------- AI AGENT ---------- -->
+      <section class="page" id="pg-agent">
+        <div class="wrap">
+          <div class="page-head">
+            <div>
+              <h2>AI Agent</h2>
+              <p>Automation for the daily admin work: attendance reminders, fee reminders and invoice generation.</p>
+            </div>
+            <div class="actions"><span class="chip solid" id="agentState"><span class="dot"></span>Idle</span></div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-h">
+              <div><h3>What should the agent run?</h3><div class="sub">Pick the jobs, then run once or leave it on</div></div>
+            </div>
+            <div class="agent-grid" id="agentJobs">
+              <div class="agent-card on" data-job="attendance">
+                <span class="ai"><svg class="i"><use href="#i-calendar"/></svg></span>
+                <div><b>Attendance reminders</b><small>Find students under 75% this month and draft a WhatsApp message to their guardian.</small></div>
+              </div>
+              <div class="agent-card on" data-job="fees">
+                <span class="ai"><svg class="i"><use href="#i-coin"/></svg></span>
+                <div><b>Fee reminders</b><small>Students with a balance past the due date get a reminder with the exact amount.</small></div>
+              </div>
+              <div class="agent-card on" data-job="invoice">
+                <span class="ai"><svg class="i"><use href="#i-invoice"/></svg></span>
+                <div><b>Invoice generation</b><small>Create the monthly invoice for every student who has a balance and number it.</small></div>
+              </div>
+              <div class="agent-card" data-job="digest">
+                <span class="ai"><svg class="i"><use href="#i-file"/></svg></span>
+                <div><b>Daily digest</b><small>One summary line for the office: absentees, defaulters and papers due.</small></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+              <button class="btn rp" id="agentRun"><span class="agent-run"><span class="agent-pulse"></span> Run agent</span></button>
+              <button class="btn ghost rp" id="agentClear"><span>Clear log</span></button>
+              <button class="btn ghost rp" id="agentWa"><span><svg class="i"><use href="#i-wa"/></svg> Open WhatsApp</span></button>
+            </div>
+            <p class="hint" style="margin:14px 0 0;font-size:11px">This agent runs on rules inside the page — it reads the student records already here and drafts the messages. It does not send WhatsApp messages by itself and it does not call an outside AI service. A live version needs a server, the WhatsApp Business API and a scheduled job.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><div><h3>Agent log</h3><div class="sub">What it did, in order</div></div>
+              <span class="tag b" id="agentCount">0 actions</span></div>
+            <div class="agent-log" id="agentLog">Agent idle. Choose the jobs above and press Run agent.</div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1407,11 +1576,61 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
     <button class="dock-btn rp" data-page="record"><span class="di"><svg class="i"><use href="#i-book"/></svg></span><span class="dl">RECORD</span></button>
     <button class="dock-btn rp" data-page="tests"><span class="di"><svg class="i"><use href="#i-flask"/></svg></span><span class="dl">TESTS</span></button>
     <button class="dock-btn rp" data-page="students"><span class="di"><svg class="i"><use href="#i-users"/></svg></span><span class="dl">STUDENTS</span></button>
+    <button class="dock-btn rp" data-page="agent"><span class="di"><svg class="i"><use href="#i-robot"/></svg></span><span class="dl">AGENT</span></button>
     <button class="dock-btn rp" data-page="create"><span class="di"><svg class="i"><use href="#i-plus"/></svg></span><span class="dl">NEW ID</span></button>
-    <span class="dock-sep"></span>
-    <button class="dock-btn rp" data-page="settings"><span class="di"><svg class="i"><use href="#i-gear"/></svg></span><span class="dl">SETUP</span></button>
+
   </nav>
 
+
+
+  <div class="modal hidden" id="historyModal">
+    <div class="modal-card">
+      <button class="icon-btn modal-x" id="closeHistory" aria-label="Close">✕</button>
+      <h3>Student history</h3>
+      <p class="sub">Attendance and fee record together</p>
+      <div class="field" style="margin-top:0">
+        <select class="plain" id="histStudent"></select>
+      </div>
+      <div class="hist-sum" id="histSum"></div>
+      <div class="hist-grid">
+        <div class="hist-col">
+          <h4>Attendance</h4>
+          <div class="hist-list" id="histAtt"></div>
+        </div>
+        <div class="hist-col">
+          <h4>Fees</h4>
+          <div class="hist-list" id="histFee"></div>
+        </div>
+      </div>
+      <button class="btn block rp" id="histWa" style="margin-top:16px"><span><svg class="i"><use href="#i-wa"/></svg> Send reminder on WhatsApp</span></button>
+    </div>
+  </div>
+
+  <div class="drawer-scrim hidden" id="drawerScrim"></div>
+  <aside class="drawer" id="settingsDrawer" aria-label="Webpage settings">
+    <div class="drawer-head">
+      <h3>Webpage settings</h3>
+      <button class="icon-btn" id="closeDrawer" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="sec-title">Institute</div>
+      <div class="field"><label for="dName">Institute name</label><div class="iw"><input id="dName" value="UTKARSH COACHING INSTITUTE"></div></div>
+      <div class="field"><label for="dPhone">Office phone</label><div class="iw"><input id="dPhone" placeholder="+91"></div></div>
+      <div class="field"><label for="dWa">WhatsApp for reminders</label><div class="iw"><input id="dWa" placeholder="10-digit mobile" inputmode="numeric"></div></div>
+
+      <div class="sec-title">Defaults</div>
+      <div class="field"><label for="dBoard">Board</label><select class="plain" id="dBoard"><option>CBSE</option><option>CGBSE</option></select></div>
+      <div class="field"><label for="dMedium">Medium</label><select class="plain" id="dMedium"><option>English</option><option>Hindi</option></select></div>
+      <div class="field"><label for="dLang">Language</label><select class="plain" id="dLang"><option>English</option><option>हिंदी</option></select></div>
+
+      <div class="sec-title">Look</div>
+      <div class="field"><label for="dPalette">Palette</label><select class="plain" id="dPalette"><option>Glacier &amp; Lavender (default)</option><option>Midnight Neon</option><option>Ink &amp; Coral</option></select></div>
+      <div class="field"><label for="dSmooth">Scrolling</label><select class="plain" id="dSmooth"><option>Smooth — medium</option><option>Smooth — high</option><option>Off</option></select></div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn block rp" id="saveDrawer"><span>Save settings</span></button>
+    </div>
+  </aside>
 
   <a class="wa-fab" id="waFab" href="#" target="_blank" rel="noopener" aria-label="Fee reminder on WhatsApp">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wa"/></svg>
@@ -1945,7 +2164,7 @@ function renderStudents() {
     const initials = s.name.split(" ").map((w) => w[0]).join("").slice(0, 2);
     const pct = s.att;
     const barCls = pct >= 85 ? "g" : pct >= 70 ? "" : "c";
-    return "<tr><td><span class='nm'><span class='av'>" + initials + "</span>" + s.name + "</span></td>" +
+    return "<tr><td><span class='nm' data-name='" + s.name + "'><span class='av'>" + initials + "</span>" + s.name + "</span></td>" +
       "<td class='muted'>" + s.id + "</td><td>" + s.cls + "</td><td class='muted'>" + s.mobile + "</td>" +
       "<td><div style='display:flex;align-items:center;gap:9px'><div class='pbar " + barCls + "' style='width:64px'><i style='width:" + pct + "%'></i></div><span class='num'>" + pct + "%</span></div></td>" +
       "<td class='num'>" + s.score + "%</td><td class='muted'>" + subs(s.name) + (subs(s.name) === 1 ? " file" : " files") + "</td>" +
@@ -2338,7 +2557,7 @@ function renderStudents() {
     const initials = s.name.split(" ").map((w) => w[0]).join("").slice(0, 2);
     const barCls = s.att >= 85 ? "g" : s.att >= 70 ? "" : "c";
     const feeTag = s.fee.status === "Paid" ? "paid" : s.fee.status === "Partial" ? "part" : "due";
-    return "<tr><td><span class='nm'><span class='av'>" + initials + "</span>" + s.name +
+    return "<tr><td><span class='nm' data-name='" + s.name + "'><span class='av'>" + initials + "</span>" + s.name +
         "<span class='tag bd' style='margin-left:2px'>" + s.board + "</span></span></td>" +
       "<td class='muted'>" + s.id + "</td><td>" + s.cls + "</td><td class='muted'>" + s.mobile + "</td>" +
       "<td><div style='display:flex;align-items:center;gap:9px'><div class='pbar " + barCls + "' style='width:64px'><i style='width:" + s.att + "%'></i></div><span class='num'>" + s.att + "%</span></div></td>" +
@@ -2491,8 +2710,8 @@ function applyLang() {
   const L = hindi ? I18N.hi : I18N.en;
   qsa(".nav").forEach((b) => { const s = b.querySelector(".lbl"); if (s && L[b.dataset.page]) s.textContent = L[b.dataset.page]; });
   const DOCK = hindi
-    ? { overview:"होम", record:"रिकॉर्ड", tests:"टेस्ट", students:"छात्र", create:"नया", settings:"सेटिंग" }
-    : { overview:"HOME", record:"RECORDS", tests:"TESTS", students:"STUDENTS", create:"NEW ID", settings:"SETUP" };
+    ? { overview:"होम", record:"रिकॉर्ड", tests:"टेस्ट", students:"छात्र", create:"नया", settings:"सेटिंग", agent:"एजेंट" }
+    : { overview:"HOME", record:"RECORDS", tests:"TESTS", students:"STUDENTS", create:"NEW ID", settings:"SETUP", agent:"AGENT" };
   qsa(".dock-btn").forEach((b) => { const s = b.querySelector(".dl"); if (s && DOCK[b.dataset.page]) s.textContent = DOCK[b.dataset.page]; });
   const setT = (sel, val) => { const el = qs(sel); if (el && val) el.textContent = val; };
   setT("#pg-overview .page-head h2", L.h_overview + (currentRole ? ", " + currentRole : ""));
@@ -2739,6 +2958,334 @@ function submitPaper() {
   store.set("utk_last_test", { subject: paper.subject, pct: pct, when: new Date().toISOString() });
   $("genPaper").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+/* ============================================================
+   v4 MODULE — scroll fix, history, settings drawer, Hindi names,
+   AI agent automations
+   ============================================================ */
+
+/* ---------- 1. scroll: empty areas now move the list ---------- */
+document.addEventListener("wheel", (e) => {
+  if (e.ctrlKey) return;
+  if (nearestScroller(e.target)) return;            // handled by the earlier guard
+  const page = e.target.closest ? e.target.closest(".page.on") : null;
+  if (!page) return;
+  const list = page.querySelector(".tscroll");
+  if (list && list.scrollHeight > list.clientHeight + 1) {
+    list.scrollTop += e.deltaY;
+    e.preventDefault();
+    return;
+  }
+  if (page.scrollHeight > page.clientHeight + 1) {
+    page.scrollTop += e.deltaY;
+    e.preventDefault();
+  }
+}, { passive: false });
+
+/* touch: dragging on empty space scrolls the page's list too */
+(function touchFallback() {
+  let startY = null, list = null, page = null;
+  document.addEventListener("touchstart", (e) => {
+    if (nearestScroller(e.target)) { list = null; return; }
+    page = e.target.closest ? e.target.closest(".page.on") : null;
+    list = page ? page.querySelector(".tscroll") : null;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!list || startY === null) return;
+    const y = e.touches[0].clientY;
+    list.scrollTop += startY - y;
+    startY = y;
+  }, { passive: true });
+  document.addEventListener("touchend", () => { startY = null; }, { passive: true });
+})();
+
+/* ---------- 2. English -> Hindi name (approximate transliteration) ---------- */
+const HI_C = { kh:"ख", gh:"घ", chh:"छ", ch:"च", jh:"झ", th:"थ", dh:"ध", ph:"फ", bh:"भ", sh:"श", tr:"त्र", pr:"प्र", kr:"क्र",
+  k:"क", g:"ग", j:"ज", t:"ट", d:"ड", n:"न", p:"प", f:"फ़", b:"ब", m:"म", y:"य", r:"र", l:"ल", v:"व", w:"व",
+  s:"स", z:"ज़", h:"ह", x:"क्स", q:"क", c:"क" };
+const HI_V = { aa:"ा", ai:"ै", au:"ौ", ee:"ी", ii:"ी", oo:"ू", uu:"ू", a:"", i:"ि", u:"ु", e:"े", o:"ो" };
+const HI_VI = { aa:"आ", ai:"ऐ", au:"औ", ee:"ई", ii:"ई", oo:"ऊ", uu:"ऊ", a:"अ", i:"इ", u:"उ", e:"ए", o:"ओ" };
+function toHindi(input) {
+  const s = (input || "").toLowerCase().trim();
+  if (!s) return "";
+  let out = "", i = 0;
+  const keys2 = Object.keys(HI_C).filter((k) => k.length === 2);
+  const keys1 = Object.keys(HI_C).filter((k) => k.length === 1);
+  const v2 = ["aa", "ai", "au", "ee", "ii", "oo", "uu"], v1 = ["a", "i", "u", "e", "o"];
+  while (i < s.length) {
+    const ch = s[i];
+    if (!/[a-z]/.test(ch)) { out += ch === " " ? " " : ""; i++; continue; }
+    let cons = null, clen = 0;
+    for (const k of keys2) if (s.startsWith(k, i)) { cons = HI_C[k]; clen = k.length; break; }
+    if (!cons) for (const k of keys1) if (s.startsWith(k, i)) { cons = HI_C[k]; clen = 1; break; }
+    if (cons) {
+      i += clen;
+      let vow = null, vlen = 0;
+      for (const k of v2) if (s.startsWith(k, i)) { vow = HI_V[k]; vlen = k.length; break; }
+      if (!vow) for (const k of v1) if (s.startsWith(k, i)) { vow = HI_V[k]; vlen = 1; break; }
+      if (vow !== null) {
+        const endOfWord = (i + vlen >= s.length) || s[i + vlen] === " ";
+        if (endOfWord) {                       // names ending in a vowel take the long form
+          if (vow === "") vow = "ा";
+          else if (vow === "ि") vow = "ी";
+          else if (vow === "ु") vow = "ू";
+        }
+        out += cons + vow; i += vlen;
+      }
+      else {
+        const next = s[i];
+        out += cons + (next && /[a-z]/.test(next) ? "्" : "");
+      }
+    } else {
+      let vv = null, vvlen = 0;
+      for (const k of v2) if (s.startsWith(k, i)) { vv = HI_VI[k]; vvlen = k.length; break; }
+      if (!vv) for (const k of v1) if (s.startsWith(k, i)) { vv = HI_VI[k]; vvlen = 1; break; }
+      if (vv) { out += vv; i += vvlen; } else i++;
+    }
+  }
+  return out;
+}
+
+/* add a Hindi field beside the name fields */
+function addHindiField(inputId, label) {
+  const input = $(inputId);
+  if (!input) return;
+  const field = input.closest(".field");
+  if (!field || field.querySelector(".hi-name")) return;
+  const box = document.createElement("div");
+  box.className = "field";
+  box.style.margin = "8px 0 0";
+  box.innerHTML = '<label>Name in Hindi <span style="text-transform:none;letter-spacing:0;opacity:.7">(auto)</span></label>' +
+    '<div class="iw"><span class="ic"><svg class="i"><use href="#i-translate"/></svg></span>' +
+    '<input class="hi-name" id="' + inputId + 'Hi" placeholder="हिंदी में नाम"></div>' +
+    '<p class="hint-mini">Filled automatically as you type the English name. You can edit it.</p>';
+  field.appendChild(box);
+  const hi = box.querySelector("input");
+  let touched = false;
+  hi.addEventListener("input", () => { touched = true; });
+  input.addEventListener("input", () => { if (!touched) hi.value = toHindi(input.value); });
+}
+addHindiField("suName");
+addHindiField("cName");
+
+/* ---------- 3. history modal ---------- */
+function histFill() {
+  const sel = $("histStudent");
+  if (!sel.options.length) sel.innerHTML = STUDENTS.map((s) => "<option>" + s.name + "</option>").join("");
+}
+function histRender(name) {
+  const s = STUDENTS.find((x) => x.name === name) || STUDENTS[0];
+  if (!s) return;
+  const att = ATT.filter((a) => a.student === s.name);
+  const fees = FEES.filter((f) => f.student === s.name);
+  const present = att.filter((a) => a.status === "Present").length;
+  const pct = att.length ? Math.round(present / att.length * 100) : 0;
+
+  $("histSum").innerHTML =
+    '<span>Attendance <b style="color:var(--glacier)">' + pct + "%</b></span>" +
+    '<span>Fee due <b style="color:' + (s.fee.due ? "#FFB4A8" : "var(--mint)") + '">₹' + s.fee.due.toLocaleString("en-IN") + "</b></span>" +
+    '<span>' + s.cls + " · " + s.board + " · " + s.medium + "</span>";
+
+  $("histAtt").innerHTML = att.length ? att.slice(0, 40).map((a) =>
+    '<div class="hist-row"><div class="l"><b>' + fmtDate(a.date) + "</b><small>" + a.subject + " · " + a.slot + "</small></div>" +
+    '<div class="r"><span class="tag ' + (a.status === "Present" ? "paid" : a.status === "Late" ? "part" : "due") + '">' + a.status + "</span></div></div>"
+  ).join("") : '<p style="font-size:12px;color:var(--pearl-55)">No attendance rows.</p>';
+
+  $("histFee").innerHTML = fees.length ? fees.map((f) =>
+    '<div class="hist-row"><div class="l"><b>' + fmtDate(f.date) + "</b><small>" + f.head + " · " + f.mode + "</small></div>" +
+    '<div class="r">₹' + f.amount.toLocaleString("en-IN") + '<br><span class="tag ' + (f.status === "Paid" ? "paid" : "due") + '">' + f.status + "</span></div></div>"
+  ).join("") : '<p style="font-size:12px;color:var(--pearl-55)">No fee rows.</p>';
+
+  $("histWa").onclick = () => {
+    const msg = "Namaste, UTKARSH COACHING INSTITUTE.\n\nStudent: " + s.name + " (" + s.cls + ")\n" +
+      "Attendance: " + pct + "%\nFee balance: ₹" + s.fee.due.toLocaleString("en-IN") + " (due " + fmtDate(s.fee.dueDate) + ")\n\n" +
+      "Please contact the office. Thank you.";
+    window.open(waLink(msg), "_blank", "noopener");
+  };
+}
+function openHistory(name) {
+  histFill();
+  const sel = $("histStudent");
+  if (name) sel.value = name;
+  histRender(sel.value);
+  $("historyModal").classList.remove("hidden");
+}
+$("historyBtn").addEventListener("click", () => openHistory());
+$("closeHistory").addEventListener("click", () => $("historyModal").classList.add("hidden"));
+$("historyModal").addEventListener("click", (e) => { if (e.target.id === "historyModal") $("historyModal").classList.add("hidden"); });
+$("histStudent").addEventListener("change", (e) => histRender(e.target.value));
+
+/* clicking a student name opens their history */
+document.addEventListener("click", (e) => {
+  const nm = e.target.closest("#tblStudents .nm");
+  if (nm) openHistory(nm.dataset.name || nm.textContent.trim());
+});
+
+/* ---------- 4. settings drawer ---------- */
+function openDrawer() {
+  $("dName").value = store.get("utk_name", "UTKARSH COACHING INSTITUTE");
+  $("dPhone").value = store.get("utk_phone", "");
+  $("dWa").value = store.get(WA_KEY, "");
+  $("dBoard").value = store.get("utk_board", "CBSE");
+  $("dMedium").value = store.get("utk_medium", "English");
+  $("dLang").value = hindi ? "हिंदी" : "English";
+  $("dPalette").value = store.get("utk_palette", "Glacier & Lavender (default)");
+  $("dSmooth").value = store.get("utk_smooth", "Smooth — medium");
+  $("settingsDrawer").classList.add("open");
+  $("drawerScrim").classList.remove("hidden");
+}
+function closeDrawer() {
+  $("settingsDrawer").classList.remove("open");
+  $("drawerScrim").classList.add("hidden");
+}
+$("settingsBtn").addEventListener("click", openDrawer);
+$("closeDrawer").addEventListener("click", closeDrawer);
+$("drawerScrim").addEventListener("click", closeDrawer);
+$("saveDrawer").addEventListener("click", () => {
+  const name = $("dName").value.trim() || "UTKARSH COACHING INSTITUTE";
+  store.set("utk_name", name);
+  store.set("utk_phone", $("dPhone").value.trim());
+  store.set(WA_KEY, $("dWa").value.replace(/\D/g, "").slice(0, 10));
+  store.set("utk_board", $("dBoard").value);
+  store.set("utk_medium", $("dMedium").value);
+  store.set("utk_palette", $("dPalette").value);
+  store.set("utk_smooth", $("dSmooth").value);
+
+  qsa(".brand strong").forEach((el) => { el.textContent = name; });
+  refreshWa();
+  setPalette($("dPalette").value);
+  applySmooth($("dSmooth").value);
+  $("setBoard").value = $("dBoard").value;
+  $("setMedium").value = $("dMedium").value;
+  $("setPalette").value = $("dPalette").value;
+  $("setSmooth").value = $("dSmooth").value;
+  if (($("dLang").value === "हिंदी") !== hindi) $("langBtn").click();
+  toast("Webpage settings saved");
+  closeDrawer();
+});
+(function restoreName() {
+  const n = store.get("utk_name", "");
+  if (n) qsa(".brand strong").forEach((el) => { el.textContent = n; });
+})();
+
+/* ---------- 5. AI agent ---------- */
+const agentJobs = { attendance: true, fees: true, invoice: true, digest: false };
+qsa("#agentJobs .agent-card").forEach((card) => card.addEventListener("click", () => {
+  const j = card.dataset.job;
+  agentJobs[j] = !agentJobs[j];
+  card.classList.toggle("on", agentJobs[j]);
+}));
+
+function agentLogLine(text, cls) {
+  const log = $("agentLog");
+  if (log.dataset.fresh !== "1") { log.textContent = ""; log.dataset.fresh = "1"; }
+  const span = document.createElement("div");
+  span.className = cls || "";
+  span.textContent = text;
+  log.appendChild(span);
+  log.scrollTop = log.scrollHeight;
+}
+function stamp() { return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+
+let agentQueue = [];
+$("agentClear").addEventListener("click", () => {
+  $("agentLog").textContent = "Agent idle. Choose the jobs above and press Run agent.";
+  $("agentLog").dataset.fresh = "0";
+  $("agentCount").textContent = "0 actions";
+  agentQueue = [];
+});
+$("agentWa").addEventListener("click", () => {
+  if (!agentQueue.length) { toast("Run the agent first", "coral"); return; }
+  window.open(waLink("UTKARSH COACHING INSTITUTE — reminders\n\n" + agentQueue.join("\n")), "_blank", "noopener");
+});
+
+$("agentRun").addEventListener("click", async () => {
+  const jobs = Object.keys(agentJobs).filter((k) => agentJobs[k]);
+  if (!jobs.length) { toast("Pick at least one job", "coral"); return; }
+  $("agentState").innerHTML = '<span class="dot"></span>Running';
+  $("agentLog").dataset.fresh = "0";
+  $("agentLog").textContent = "";
+  $("agentLog").dataset.fresh = "1";
+  agentQueue = [];
+  let actions = 0;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  agentLogLine("[" + stamp() + "] agent started · " + jobs.length + " job(s)", "hl");
+  await wait(220);
+
+  if (agentJobs.attendance) {
+    agentLogLine("[" + stamp() + "] scanning attendance…");
+    await wait(260);
+    const low = STUDENTS.filter((s) => s.att < 75);
+    agentLogLine("  checked " + STUDENTS.length + " students · " + low.length + " below 75%", low.length ? "warn" : "ok");
+    low.forEach((s) => {
+      actions++;
+      agentLogLine("  → " + s.name + " (" + s.cls + ") " + s.att + "% — reminder drafted", "warn");
+      agentQueue.push("• " + s.name + " (" + s.cls + ") — attendance " + s.att + "%, please ensure regular attendance.");
+    });
+    await wait(200);
+  }
+
+  if (agentJobs.fees) {
+    agentLogLine("[" + stamp() + "] checking fee balances…");
+    await wait(240);
+    const overdue = STUDENTS.filter((s) => s.fee.due > 0 && new Date(s.fee.dueDate) < NOW);
+    agentLogLine("  " + overdue.length + " overdue · ₹" + overdue.reduce((a, s) => a + s.fee.due, 0).toLocaleString("en-IN") + " outstanding", overdue.length ? "warn" : "ok");
+    overdue.forEach((s) => {
+      actions++;
+      agentLogLine("  → " + s.name + " ₹" + s.fee.due.toLocaleString("en-IN") + " due " + fmtDate(s.fee.dueDate), "warn");
+      agentQueue.push("• " + s.name + " (" + s.cls + ") — ₹" + s.fee.due.toLocaleString("en-IN") + " due since " + fmtDate(s.fee.dueDate) + ".");
+    });
+    await wait(200);
+  }
+
+  if (agentJobs.invoice) {
+    agentLogLine("[" + stamp() + "] generating invoices…");
+    await wait(260);
+    const due = STUDENTS.filter((s) => s.fee.due > 0);
+    const month = THIS_MONTH.replace("-", "");
+    due.slice(0, 6).forEach((s, i) => {
+      actions++;
+      agentLogLine("  → INV-" + month + "-" + String(101 + i) + " · " + s.name + " · ₹" + s.fee.due.toLocaleString("en-IN"), "ok");
+    });
+    if (due.length > 6) agentLogLine("  … " + (due.length - 6) + " more invoices queued");
+    agentLogLine("  " + due.length + " invoices ready", "ok");
+    await wait(200);
+  }
+
+  if (agentJobs.digest) {
+    agentLogLine("[" + stamp() + "] building daily digest…");
+    await wait(220);
+    const absentToday = ATT.filter((a) => a.date === TODAY_ISO && a.status === "Absent").length;
+    const due = STUDENTS.filter((s) => s.fee.due > 0).length;
+    agentLogLine("  absent today: " + absentToday + " · fee defaulters: " + due + " · tests this week: " +
+      TESTS.filter((t) => t.status !== "Completed").length, "ok");
+  }
+
+  agentLogLine("[" + stamp() + "] done · " + actions + " action(s) queued", "hl");
+  $("agentCount").textContent = actions + " actions";
+  $("agentState").innerHTML = '<span class="dot"></span>Done';
+  toast(actions + " action(s) prepared — open WhatsApp to send", actions ? "" : "coral");
+});
+
+/* ---------- 6. i18n additions ---------- */
+I18N.en.agent = "AI Agent";
+I18N.hi.agent = "एआई एजेंट";
+I18N.en.h_agent = "AI Agent";
+I18N.hi.h_agent = "एआई एजेंट";
+
+/* ---------- 6b. keep the footer at the very bottom of the stage ---------- */
+(function moveFooter() {
+  const stage = document.querySelector(".stage");
+  const foot = stage && stage.querySelector(":scope > .wrap");
+  if (stage && foot) stage.appendChild(foot);
+})();
+
+/* ---------- 7. boot ---------- */
+histFill();
+histRender(STUDENTS[0].name);
+$("historyModal").classList.add("hidden");
 
 /* ---------- 17. boot the additions ---------- */
 fillGen();
