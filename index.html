@@ -1005,7 +1005,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
 
       <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
       <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
-      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v6.0.0 &middot; 17 DEC 2026</p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v6.0.1 &middot; 17 DEC 2026</p>
     </div>
 
     <!-- ---------- OTP ---------- -->
@@ -1520,7 +1520,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
           <div class="card" style="margin-top:14px">
             <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
             <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
-              Version <b style="color:var(--pearl)">6.0.0</b> &middot; history, documents, auto IDs for every student &middot; 17 Dec 2026.<br>
+              Version <b style="color:var(--pearl)">6.0.1</b> &middot; new records now appear everywhere immediately &middot; 17 Dec 2026.<br>
               Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
             </p>
           </div>
@@ -1765,8 +1765,9 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
       <div class="field"><label for="dPalette">Palette</label><select class="plain" id="dPalette"><option>Glacier &amp; Lavender (default)</option><option>Midnight Neon</option><option>Ink &amp; Coral</option></select></div>
       <div class="field"><label for="dSmooth">Scrolling</label><select class="plain" id="dSmooth"><option>Smooth — medium</option><option>Smooth — high</option><option>Off</option></select></div>
     </div>
-    <div class="drawer-foot">
+    <div class="drawer-foot" style="display:grid;grid-template-columns:1fr;gap:8px">
       <button class="btn block rp" id="saveDrawer"><span>Save settings</span></button>
+      <button class="btn ghost block rp" id="resetData" style="font-size:12px"><span>Reset demo data &amp; reload</span></button>
     </div>
   </aside>
 
@@ -2246,6 +2247,19 @@ function applyRole() {
 /* ============================================================
    NAVIGATION
    ============================================================ */
+const goBase = go;
+go = function (page) {
+  goBase(page);
+  try {
+    if (page === "students") renderStudents();
+    if (page === "teachers") renderTeachers();
+    if (page === "docs") { if (typeof renderDocs === "function") renderDocs(); }
+    if (page === "history") { if (typeof renderHistoryPage === "function") renderHistoryPage(); }
+    if (page === "record") { renderAttendance(); renderMarks(); renderFees(); }
+    if (page === "agent") { if (typeof renderTraining === "function") renderTraining(); }
+    if (page === "overview") { renderSchedule(); renderAll(); }
+  } catch (e) { /* a page renderer must never block navigation */ }
+};
 function go(page) {
   qsa(".page").forEach((p) => p.classList.remove("on"));
   const el = $("pg-" + page);
@@ -3286,6 +3300,11 @@ function closeDrawer() {
 $("settingsBtn").addEventListener("click", openDrawer);
 $("closeDrawer").addEventListener("click", closeDrawer);
 $("drawerScrim").addEventListener("click", closeDrawer);
+$("resetData").addEventListener("click", () => {
+  if (!confirm("Clear the demo data stored in this browser (IDs, passwords, settings, agent training) and reload?")) return;
+  try { Object.keys(localStorage).filter((k) => k.indexOf("utk_") === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+  location.reload();
+});
 $("saveDrawer").addEventListener("click", () => {
   const name = $("dName").value.trim() || "UTKARSH COACHING INSTITUTE";
   store.set("utk_name", name);
@@ -3558,11 +3577,16 @@ function finishCreds(name) {
   const creds = store.get(CRED_KEY, []);
   creds.push({
     id: c.id, pass: c.pass, name: name, role: role,
-    cls: role === "Student" ? ($("cClass").value || "") : "",
+    cls: role === "Student" ? ($("cClass").value || CLASSES[0]) : "Faculty",
     when: new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
   });
   store.set(CRED_KEY, creds);
+  if ($("attFilter")) fillSelect($("attFilter"), STUDENTS.map((x) => x.name), "All students");
+  if ($("mkStudent")) fillSelect($("mkStudent"), STUDENTS.map((x) => x.name), "All students");
+  if ($("mkAddStudent")) $("mkAddStudent").innerHTML = STUDENTS.map((x) => "<option>" + x.name + "</option>").join("");
+  if ($("histPageStudent")) { $("histPageStudent").innerHTML = STUDENTS.map((x) => "<option>" + x.name + "</option>").join(""); }
   renderCreds();
+  if (typeof renderDocs === "function") renderDocs();
   refreshPreview();
   toast("ID " + c.id + " · password " + c.pass + " — ready to log in");
 }
@@ -3706,7 +3730,7 @@ function renderDocs() {
   qs("#tblDocs tbody").innerHTML = list.map((c) =>
     "<tr><td><span class='nm'><span class='av'>" + c.name.split(" ").map((w) => w[0]).join("").slice(0, 2) + "</span>" + c.name + "</span></td>" +
     "<td><span class='tag " + (c.role === "Student" ? "b" : "l") + "'>" + c.role + "</span></td>" +
-    "<td class='muted'>" + (c.cls || "—") + "</td>" +
+    "<td class='muted'>" + (c.cls || (STUDENTS.find((x) => x.name === c.name) || {}).cls || "—") + "</td>" +
     "<td class='num' style='color:var(--glacier);letter-spacing:.05em'>" + c.id + "</td>" +
     "<td class='num' style='color:var(--mint);letter-spacing:.05em'>" + c.pass + "</td>" +
     "<td class='right'><button class='copy rp' data-copy='" + c.id + " / " + c.pass + "'>Copy</button></td></tr>"

@@ -435,6 +435,19 @@ function applyRole() {
 /* ============================================================
    NAVIGATION
    ============================================================ */
+const goBase = go;
+go = function (page) {
+  goBase(page);
+  try {
+    if (page === "students") renderStudents();
+    if (page === "teachers") renderTeachers();
+    if (page === "docs") { if (typeof renderDocs === "function") renderDocs(); }
+    if (page === "history") { if (typeof renderHistoryPage === "function") renderHistoryPage(); }
+    if (page === "record") { renderAttendance(); renderMarks(); renderFees(); }
+    if (page === "agent") { if (typeof renderTraining === "function") renderTraining(); }
+    if (page === "overview") { renderSchedule(); renderAll(); }
+  } catch (e) { /* a page renderer must never block navigation */ }
+};
 function go(page) {
   qsa(".page").forEach((p) => p.classList.remove("on"));
   const el = $("pg-" + page);
@@ -1475,6 +1488,11 @@ function closeDrawer() {
 $("settingsBtn").addEventListener("click", openDrawer);
 $("closeDrawer").addEventListener("click", closeDrawer);
 $("drawerScrim").addEventListener("click", closeDrawer);
+$("resetData").addEventListener("click", () => {
+  if (!confirm("Clear the demo data stored in this browser (IDs, passwords, settings, agent training) and reload?")) return;
+  try { Object.keys(localStorage).filter((k) => k.indexOf("utk_") === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+  location.reload();
+});
 $("saveDrawer").addEventListener("click", () => {
   const name = $("dName").value.trim() || "UTKARSH COACHING INSTITUTE";
   store.set("utk_name", name);
@@ -1747,11 +1765,16 @@ function finishCreds(name) {
   const creds = store.get(CRED_KEY, []);
   creds.push({
     id: c.id, pass: c.pass, name: name, role: role,
-    cls: role === "Student" ? ($("cClass").value || "") : "",
+    cls: role === "Student" ? ($("cClass").value || CLASSES[0]) : "Faculty",
     when: new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
   });
   store.set(CRED_KEY, creds);
+  if ($("attFilter")) fillSelect($("attFilter"), STUDENTS.map((x) => x.name), "All students");
+  if ($("mkStudent")) fillSelect($("mkStudent"), STUDENTS.map((x) => x.name), "All students");
+  if ($("mkAddStudent")) $("mkAddStudent").innerHTML = STUDENTS.map((x) => "<option>" + x.name + "</option>").join("");
+  if ($("histPageStudent")) { $("histPageStudent").innerHTML = STUDENTS.map((x) => "<option>" + x.name + "</option>").join(""); }
   renderCreds();
+  if (typeof renderDocs === "function") renderDocs();
   refreshPreview();
   toast("ID " + c.id + " · password " + c.pass + " — ready to log in");
 }
@@ -1895,7 +1918,7 @@ function renderDocs() {
   qs("#tblDocs tbody").innerHTML = list.map((c) =>
     "<tr><td><span class='nm'><span class='av'>" + c.name.split(" ").map((w) => w[0]).join("").slice(0, 2) + "</span>" + c.name + "</span></td>" +
     "<td><span class='tag " + (c.role === "Student" ? "b" : "l") + "'>" + c.role + "</span></td>" +
-    "<td class='muted'>" + (c.cls || "—") + "</td>" +
+    "<td class='muted'>" + (c.cls || (STUDENTS.find((x) => x.name === c.name) || {}).cls || "—") + "</td>" +
     "<td class='num' style='color:var(--glacier);letter-spacing:.05em'>" + c.id + "</td>" +
     "<td class='num' style='color:var(--mint);letter-spacing:.05em'>" + c.pass + "</td>" +
     "<td class='right'><button class='copy rp' data-copy='" + c.id + " / " + c.pass + "'>Copy</button></td></tr>"

@@ -93,7 +93,7 @@
 
       <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
       <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
-      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v6.0.0 &middot; 17 DEC 2026</p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v6.0.1 &middot; 17 DEC 2026</p>
     </div>
 
     <!-- ---------- OTP ---------- -->
@@ -608,7 +608,7 @@
           <div class="card" style="margin-top:14px">
             <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
             <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
-              Version <b style="color:var(--pearl)">6.0.0</b> &middot; history, documents, auto IDs for every student &middot; 17 Dec 2026.<br>
+              Version <b style="color:var(--pearl)">6.0.1</b> &middot; new records now appear everywhere immediately &middot; 17 Dec 2026.<br>
               Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
             </p>
           </div>
@@ -853,8 +853,9 @@
       <div class="field"><label for="dPalette">Palette</label><select class="plain" id="dPalette"><option>Glacier &amp; Lavender (default)</option><option>Midnight Neon</option><option>Ink &amp; Coral</option></select></div>
       <div class="field"><label for="dSmooth">Scrolling</label><select class="plain" id="dSmooth"><option>Smooth — medium</option><option>Smooth — high</option><option>Off</option></select></div>
     </div>
-    <div class="drawer-foot">
+    <div class="drawer-foot" style="display:grid;grid-template-columns:1fr;gap:8px">
       <button class="btn block rp" id="saveDrawer"><span>Save settings</span></button>
+      <button class="btn ghost block rp" id="resetData" style="font-size:12px"><span>Reset demo data &amp; reload</span></button>
     </div>
   </aside>
 
