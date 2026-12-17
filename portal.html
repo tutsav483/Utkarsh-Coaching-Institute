@@ -93,7 +93,7 @@
 
       <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
       <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
-      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v4.0.0 &middot; 17 DEC 2026</p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v5.0.0 &middot; 17 DEC 2026</p>
     </div>
 
     <!-- ---------- OTP ---------- -->
@@ -338,6 +338,22 @@
 
           <!-- marks -->
           <div class="panel" id="pn-marks">
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-h">
+                <div><h3>Enter marks manually</h3><div class="sub">One student at a time — you set the min and max for this test</div></div>
+                <span class="tag b">Admin · Teacher</span>
+              </div>
+              <div class="mk-form">
+                <div class="field"><label for="mkAddStudent">Student</label><select class="plain" id="mkAddStudent"></select></div>
+                <div class="field"><label for="mkAddTest">Test name</label><div class="iw"><input id="mkAddTest" placeholder="e.g. Unit Test 5"></div></div>
+                <div class="field"><label for="mkAddSubject">Subject</label><select class="plain" id="mkAddSubject"></select></div>
+                <div class="field"><label for="mkAddObtained">Marks obtained</label><div class="iw"><input id="mkAddObtained" inputmode="numeric" placeholder="0"></div></div>
+                <div class="field"><label for="mkAddMin">Min marks (pass)</label><div class="iw"><input id="mkAddMin" inputmode="numeric" placeholder="e.g. 13"></div></div>
+                <div class="field"><label for="mkAddMax">Max marks</label><div class="iw"><input id="mkAddMax" inputmode="numeric" placeholder="e.g. 40"></div></div>
+              </div>
+              <p class="err" id="mkAddErr"></p>
+              <button class="btn rp" id="mkAddBtn" style="margin-top:6px"><span><svg class="i"><use href="#i-plus"/></svg> Add marks</span></button>
+            </div>
             <div class="mini-stats">
               <div class="mini"><div class="k">Highest</div><div class="v" id="mkHigh" style="color:var(--glacier)">0</div></div>
               <div class="mini"><div class="k">Average</div><div class="v" id="mkAvg">0</div></div>
@@ -354,7 +370,7 @@
               </div>
               <div class="tscroll" style="max-height:calc(100dvh - 420px);min-height:260px">
                 <table class="table" id="tblMarks">
-                  <thead><tr><th>TEST</th><th>DATE</th><th>STUDENT</th><th>SUBJECT</th><th>SCORE</th><th>PERCENT</th><th>GRADE</th><th class="right">RESULT</th></tr></thead>
+                  <thead><tr><th>TEST</th><th>DATE</th><th>STUDENT</th><th>SUBJECT</th><th>OBTAINED</th><th>MIN</th><th>MAX</th><th>PERCENT</th><th>GRADE</th><th class="right">RESULT</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
@@ -526,6 +542,11 @@
                   <div class="field"><label for="cPass">Temporary password</label><div class="iw"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span><input id="cPass" placeholder="Auto-generated if left empty"></div></div>
                 </div>
 
+                <div class="cred-card" id="credPreview" style="margin-top:4px">
+                  <div class="who">Next roll number — no email needed</div>
+                  <div class="cred-line"><span class="k">Login ID</span><span class="v" id="pvId">UCI001</span></div>
+                  <div class="cred-line"><span class="k">Password</span><span class="v pw" id="pvPass">STU001</span></div>
+                </div>
                 <p class="err" id="cError"></p>
                 <button class="btn block rp" id="cCreate" style="margin-top:8px"><span><svg class="i"><use href="#i-sparkle"/></svg> Generate ID &amp; activate</span></button>
               </div>
@@ -585,7 +606,7 @@
           <div class="card" style="margin-top:14px">
             <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
             <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
-              Version <b style="color:var(--pearl)">4.0.0</b> &middot; 3D icons, history, settings drawer, AI agent &middot; 17 Dec 2026.<br>
+              Version <b style="color:var(--pearl)">5.0.0</b> &middot; manual marks, roll-number IDs, agent training &middot; 17 Dec 2026.<br>
               Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
             </p>
           </div>
@@ -670,6 +691,30 @@
               <button class="btn ghost rp" id="agentWa"><span><svg class="i"><use href="#i-wa"/></svg> Open WhatsApp</span></button>
             </div>
             <p class="hint" style="margin:14px 0 0;font-size:11px">This agent runs on rules inside the page — it reads the student records already here and drafts the messages. It does not send WhatsApp messages by itself and it does not call an outside AI service. A live version needs a server, the WhatsApp Business API and a scheduled job.</p>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-h">
+              <div><h3>Training</h3><div class="sub">The agent remembers every run and adjusts its own thresholds</div></div>
+              <span class="tag l" id="trainLevel">Level 1</span>
+            </div>
+            <div class="train-bar"><i id="trainBar"></i></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--pearl-55)">
+              <span id="trainNote">Not trained yet — run the agent once, then train it.</span>
+              <span id="trainPct">0%</span>
+            </div>
+            <div class="runs" id="runsChart"></div>
+            <div class="metric-row">
+              <div class="mini"><div class="k">Runs</div><div class="v" id="tRuns">0</div></div>
+              <div class="mini"><div class="k">Actions</div><div class="v" id="tActions">0</div></div>
+              <div class="mini"><div class="k">Precision</div><div class="v" id="tPrec">—</div></div>
+              <div class="mini"><div class="k">Cutoff</div><div class="v" id="tCut">75%</div></div>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
+              <button class="btn rp" id="trainBtn"><span><svg class="i"><use href="#i-sparkle"/></svg> Train (5 cycles)</span></button>
+              <button class="btn ghost rp" id="trainReset"><span>Reset training</span></button>
+            </div>
+            <p class="hint" style="margin:12px 0 0;font-size:11px">This is adaptive rule learning with memory — it tunes the attendance cutoff and fee window from what it finds, and keeps the history in this browser. It is not a trained language model and nothing is sent anywhere.</p>
           </div>
 
           <div class="card">

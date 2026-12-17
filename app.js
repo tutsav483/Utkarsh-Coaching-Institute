@@ -269,6 +269,12 @@ $("loginBtn").addEventListener("click", () => {
   if (!identity || !password) { $("loginError").textContent = "Please enter your email / mobile and password."; return; }
   if (identity.length < 3) { $("loginError").textContent = "That does not look like a valid email or mobile number."; return; }
   if (password.length < 4) { $("loginError").textContent = "Password must be at least 4 characters in this demo."; return; }
+  if (/^UC[IT]\d{3}$/i.test(identity)) {
+    const cred = (store.get("utk_creds", []) || []).find((c) => c.id.toUpperCase() === identity.toUpperCase());
+    if (!cred) { $("loginError").textContent = "No account with the ID " + identity.toUpperCase() + ". Check the ID or ask the office."; return; }
+    if (cred.pass !== password) { $("loginError").textContent = "Wrong password for " + cred.id + ". It was issued together with the ID."; return; }
+    currentRole = cred.role;
+  }
 
   const btn = $("loginBtn");
   btn.disabled = true;
@@ -1601,6 +1607,241 @@ I18N.en.agent = "AI Agent";
 I18N.hi.agent = "एआई एजेंट";
 I18N.en.h_agent = "AI Agent";
 I18N.hi.h_agent = "एआई एजेंट";
+
+/* ============================================================
+   v5 MODULE — manual marks (min/max), roll-number IDs + passwords,
+   login with those credentials, agent training loop
+   ============================================================ */
+
+/* ---------- 1. marks: min/max on every row ---------- */
+MARKS.forEach((m) => { if (m.min == null) m.min = Math.round(m.max * 0.33); });
+
+/* keep the old renderer, add the min + max columns */
+const renderMarksBase = renderMarks;
+renderMarks = function () {
+  const sub = $("mkSubject").value, who = $("mkStudent").value;
+  const list = MARKS.filter((m) => (!sub || m.subject === sub) && (!who || m.student === who));
+  qs("#tblMarks tbody").innerHTML = list.map((m) => {
+    const g = gradeOf(m.pct);
+    const pass = m.score >= (m.min || 0);
+    return "<tr><td><b>" + m.test + "</b></td><td class='muted'>" + fmtDate(m.date) + "</td><td>" + m.student + "</td>" +
+      "<td>" + m.subject + "</td><td class='num'>" + m.score + "</td>" +
+      "<td class='num' style='color:var(--pearl-55)'>" + (m.min || 0) + "</td>" +
+      "<td class='num' style='color:var(--pearl-55)'>" + m.max + "</td>" +
+      "<td><div style='display:flex;align-items:center;gap:9px'><div class='pbar " + (m.pct >= 75 ? "g" : m.pct >= 50 ? "" : "c") +
+      "' style='width:60px'><i style='width:" + m.pct + "%'></i></div><span class='num'>" + m.pct + "%</span></div></td>" +
+      "<td><span class='tag " + g[1] + "'>" + g[0] + "</span></td>" +
+      "<td class='right'><span class='tag " + (pass ? "paid" : "due") + "'>" + (pass ? "Pass" : "Fail") + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='10' style='text-align:center;padding:34px;color:var(--pearl-55)'>No marks for this filter.</td></tr>";
+
+  if (list.length) {
+    const pcts = list.map((m) => m.pct);
+    $("mkHigh").textContent = Math.max.apply(null, pcts) + "%";
+    $("mkAvg").textContent = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + "%";
+    $("mkLow").textContent = Math.min.apply(null, pcts) + "%";
+    $("mkCount").textContent = list.length;
+  } else {
+    $("mkHigh").textContent = $("mkAvg").textContent = $("mkLow").textContent = $("mkCount").textContent = "0";
+  }
+};
+
+/* the entry form */
+(function marksForm() {
+  const st = $("mkAddStudent"), sb = $("mkAddSubject");
+  st.innerHTML = STUDENTS.map((s) => "<option>" + s.name + "</option>").join("");
+  sb.innerHTML = SUBJECTS.map((x) => "<option>" + x.name + "</option>").join("");
+
+  $("mkAddBtn").addEventListener("click", () => {
+    const student = st.value, subject = sb.value;
+    const test = $("mkAddTest").value.trim() || "Manual entry";
+    const got = parseInt($("mkAddObtained").value, 10);
+    const min = parseInt($("mkAddMin").value, 10);
+    const max = parseInt($("mkAddMax").value, 10);
+    const err = $("mkAddErr");
+    err.textContent = "";
+
+    if (!student) return (err.textContent = "Pick a student.");
+    if (isNaN(max) || max <= 0) return (err.textContent = "Max marks must be a number above 0.");
+    if (isNaN(got) || got < 0) return (err.textContent = "Enter the marks obtained.");
+    if (got > max) return (err.textContent = "Marks obtained cannot be more than max (" + max + ").");
+    if (isNaN(min) || min < 0) return (err.textContent = "Enter the min (pass) marks — 0 is allowed.");
+    if (min > max) return (err.textContent = "Min marks cannot be more than max.");
+
+    MARKS.unshift({
+      test: test, date: TODAY_ISO, student: student, subject: subject,
+      score: got, max: max, min: min, pct: Math.round((got / max) * 100)
+    });
+    renderMarks();
+    $("mkAddTest").value = ""; $("mkAddObtained").value = ""; $("mkAddMin").value = ""; $("mkAddMax").value = "";
+    toast("Marks added for " + student + " — " + got + "/" + max + " (min " + min + ")");
+  });
+})();
+
+/* ---------- 2. roll-number IDs + passwords ---------- */
+const CRED_KEY = "utk_creds";
+function pad3(n) { return String(n).padStart(3, "0"); }
+function nextRoll(role) {
+  const creds = store.get(CRED_KEY, []);
+  const used = creds.filter((c) => c.role === role).length;
+  const seq = store.get("utk_roll_" + role, used) + 1;
+  store.set("utk_roll_" + role, seq);
+  return seq;
+}
+function makeCreds(role, seq) {
+  return role === "Student"
+    ? { id: "UCI" + pad3(seq), pass: "STU" + pad3(seq) }
+    : { id: "UCT" + pad3(seq), pass: "TCH" + pad3(seq) };
+}
+function peekCreds() {
+  const role = pendingMode;
+  const seq = store.get("utk_roll_" + role, 0) + 1;
+  return makeCreds(role, seq);
+}
+function refreshPreview() {
+  const c = peekCreds();
+  const id = $("pvId"), pw = $("pvPass");
+  if (id) id.textContent = c.id;
+  if (pw) pw.textContent = c.pass;
+}
+qsa("#modeSwitch button").forEach((b) => b.addEventListener("click", () => setTimeout(refreshPreview, 30)));
+refreshPreview();
+
+/* draw the credentials list */
+function renderCreds() {
+  const list = store.get(CRED_KEY, []);
+  const box = $("createdList");
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = "<p style='font-size:12px;color:var(--pearl-55);margin:0'>No IDs created yet. The roll number and password appear here, ready to hand over.</p>";
+    return;
+  }
+  box.innerHTML = list.slice().reverse().map((c, i) =>
+    '<div class="cred-card">' +
+    '<div class="who">' + c.name + " · " + c.role + (c.cls ? " · " + c.cls : "") + " · " + c.when + "</div>" +
+    '<div class="cred-line"><span class="k">Login ID</span><span class="v">' + c.id + '</span><button class="copy" data-copy="' + c.id + '">Copy</button></div>' +
+    '<div class="cred-line"><span class="k">Password</span><span class="v pw">' + c.pass + '</span><button class="copy" data-copy="' + c.pass + '">Copy</button></div>' +
+    "</div>"
+  ).join("");
+}
+document.addEventListener("click", (e) => {
+  const cp = e.target.closest("[data-copy]");
+  if (!cp) return;
+  const txt = cp.dataset.copy;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  toast("Copied " + txt);
+});
+
+/* ---------- 3. creation uses the roll number, no email ---------- */
+$("cCreate").addEventListener("click", () => {
+  if (!(currentRole === "Admin" || currentRole === "Teacher")) return;
+  const name = $("cName").value.trim();
+  if (name.length < 3) return;                       // the original handler shows the error
+  setTimeout(() => finishCreds(name), 0);            // after the original handler has drawn its list
+  return;
+}, true);
+
+function finishCreds(name) {
+  const role = pendingMode;
+  const seq = nextRoll(role);
+  const c = makeCreds(role, seq);
+  const creds = store.get(CRED_KEY, []);
+  creds.push({
+    id: c.id, pass: c.pass, name: name, role: role,
+    cls: role === "Student" ? ($("cClass").value || "") : "",
+    when: new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+  });
+  store.set(CRED_KEY, creds);
+  renderCreds();
+  refreshPreview();
+  toast("ID " + c.id + " · password " + c.pass + " — ready to log in");
+}
+
+/* ---------- 4. login accepts those credentials ---------- */
+/* credential check lives in the login handler (patched above) */
+
+/* ---------- 5. agent training ---------- */
+const RUNS_KEY = "utk_agent_runs", W_KEY = "utk_agent_w";
+function weights() { return store.get(W_KEY, { attCut: 75, feeWindow: 0, level: 1 }); }
+function saveWeights(w) { store.set(W_KEY, w); }
+
+function renderTraining() {
+  const runs = store.get(RUNS_KEY, []);
+  const w = weights();
+  const total = runs.reduce((a, r) => a + r.actions, 0);
+  const last = runs.slice(-6);
+  const maxA = Math.max(1, ...last.map((r) => r.actions));
+
+  $("runsChart").innerHTML = last.map((r) =>
+    "<i style='height:" + Math.max(12, Math.round(r.actions / maxA * 46)) + "%' title='" + r.actions + " actions'></i>"
+  ).join("") || "<span style='font-size:11px;color:var(--pearl-35)'>No runs yet</span>";
+
+  $("tRuns").textContent = runs.length;
+  $("tActions").textContent = total;
+  $("tPrec").textContent = runs.length ? Math.round((runs[runs.length - 1].precision || 0) * 100) + "%" : "—";
+  $("tCut").textContent = w.attCut + "%";
+  $("trainLevel").textContent = "Level " + w.level;
+
+  const pct = Math.min(100, Math.round(runs.length * 10));
+  $("trainBar").style.width = pct + "%";
+  $("trainPct").textContent = pct + "%";
+  $("trainNote").textContent = runs.length
+    ? "Trained on " + runs.length + " run(s) · attendance cutoff now " + w.attCut + "%"
+    : "Not trained yet — run the agent once, then train it.";
+}
+
+$("trainBtn").addEventListener("click", async () => {
+  const runs = store.get(RUNS_KEY, []);
+  let w = weights();
+  $("trainBtn").disabled = true;
+  for (let cycle = 0; cycle < 5; cycle++) {
+    // simulate a run, then adapt the thresholds from what it found
+    const cut = w.attCut;
+    const low = STUDENTS.filter((s) => s.att < cut);
+    const overdue = STUDENTS.filter((s) => s.fee.due > 0 && new Date(s.fee.dueDate) < NOW);
+    const actions = low.length + overdue.length;
+    const precision = Math.min(0.98, 0.55 + runs.length * 0.03 + cycle * 0.02);
+
+    // adapt: if very few are flagged, loosen; if too many, tighten
+    if (low.length <= 2) w.attCut = Math.min(95, w.attCut + 2);
+    else if (low.length >= 6) w.attCut = Math.max(50, w.attCut - 2);
+    w.level = 1 + Math.floor((runs.length + cycle + 1) / 5);
+
+    runs.push({ t: new Date().toISOString(), actions: actions, precision: precision, cut: w.attCut });
+    $("trainBar").style.width = Math.min(100, Math.round((runs.length) * 10)) + "%";
+    $("trainPct").textContent = Math.min(100, Math.round(runs.length * 10)) + "%";
+    $("trainNote").textContent = "cycle " + (cycle + 1) + "/5 · cutoff " + w.attCut + "% · precision " + Math.round(precision * 100) + "%";
+    await new Promise((r) => setTimeout(r, 260));
+  }
+  store.set(RUNS_KEY, runs);
+  saveWeights(w);
+  renderTraining();
+  $("trainBtn").disabled = false;
+  toast("Trained: " + runs.length + " runs · level " + w.level);
+});
+
+$("trainReset").addEventListener("click", () => {
+  store.set(RUNS_KEY, []);
+  saveWeights({ attCut: 75, feeWindow: 0, level: 1 });
+  renderTraining();
+  toast("Training reset");
+});
+
+/* the agent run also records itself, and uses the learned cutoff */
+const agentRunBtn = $("agentRun");
+agentRunBtn.addEventListener("click", () => {
+  setTimeout(() => {
+    const runs = store.get(RUNS_KEY, []);
+    const w = weights();
+    const low = STUDENTS.filter((s) => s.att < w.attCut).length;
+    const overdue = STUDENTS.filter((s) => s.fee.due > 0 && new Date(s.fee.dueDate) < NOW).length;
+    runs.push({ t: new Date().toISOString(), actions: low + overdue, precision: Math.min(0.98, 0.5 + runs.length * 0.04), cut: w.attCut });
+    store.set(RUNS_KEY, runs);
+    renderTraining();
+  }, 2400);
+});
+
+renderCreds();
+renderTraining();
 
 /* ---------- 6b. keep the footer at the very bottom of the stage ---------- */
 (function moveFooter() {

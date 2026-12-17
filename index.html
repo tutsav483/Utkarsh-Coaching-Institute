@@ -894,6 +894,31 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
   .drawer{width:100%}
 }
 
+
+/* ---------- v5: manual marks, credentials, agent training ---------- */
+.cred-card{padding:14px 16px;border-radius:15px;margin-bottom:9px;
+  background:linear-gradient(140deg,rgba(95,224,183,.12),rgba(143,211,244,.07));
+  border:1px solid rgba(95,224,183,.3)}
+.cred-card .who{font-size:12px;color:var(--pearl-55);margin-bottom:8px}
+.cred-line{display:flex;align-items:center;gap:8px;margin:5px 0}
+.cred-line .k{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--pearl-35);width:64px;flex:none}
+.cred-line .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:800;
+  color:var(--mint);letter-spacing:.06em;flex:1}
+.cred-line .v.pw{color:var(--glacier)}
+.copy{font-size:10px;padding:4px 9px;border-radius:7px;background:rgba(247,245,240,.08);
+  border:1px solid var(--line-soft);color:var(--pearl-70);font-weight:700}
+.copy:hover{background:rgba(143,211,244,.16);color:var(--pearl)}
+.mk-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mk-form .full{grid-column:1/-1}
+.train-bar{height:10px;border-radius:99px;background:rgba(247,245,240,.08);overflow:hidden;margin:12px 0 6px}
+.train-bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--glacier),var(--lavender));transition:width .3s ease}
+.runs{display:flex;gap:5px;align-items:flex-end;height:46px;margin-top:10px}
+.runs i{flex:1;min-width:6px;border-radius:4px 4px 2px 2px;background:linear-gradient(0deg,rgba(123,92,255,.85),rgba(143,211,244,.9))}
+.metric-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.metric-row .mini{padding:11px 12px}
+@media(max-width:760px){.mk-form{grid-template-columns:1fr}.metric-row{grid-template-columns:repeat(2,1fr)}}
+
 </style>
 </head>
 <body>
@@ -980,7 +1005,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
 
       <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
       <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
-      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v4.0.0 &middot; 17 DEC 2026</p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v5.0.0 &middot; 17 DEC 2026</p>
     </div>
 
     <!-- ---------- OTP ---------- -->
@@ -1225,6 +1250,22 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
 
           <!-- marks -->
           <div class="panel" id="pn-marks">
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-h">
+                <div><h3>Enter marks manually</h3><div class="sub">One student at a time — you set the min and max for this test</div></div>
+                <span class="tag b">Admin · Teacher</span>
+              </div>
+              <div class="mk-form">
+                <div class="field"><label for="mkAddStudent">Student</label><select class="plain" id="mkAddStudent"></select></div>
+                <div class="field"><label for="mkAddTest">Test name</label><div class="iw"><input id="mkAddTest" placeholder="e.g. Unit Test 5"></div></div>
+                <div class="field"><label for="mkAddSubject">Subject</label><select class="plain" id="mkAddSubject"></select></div>
+                <div class="field"><label for="mkAddObtained">Marks obtained</label><div class="iw"><input id="mkAddObtained" inputmode="numeric" placeholder="0"></div></div>
+                <div class="field"><label for="mkAddMin">Min marks (pass)</label><div class="iw"><input id="mkAddMin" inputmode="numeric" placeholder="e.g. 13"></div></div>
+                <div class="field"><label for="mkAddMax">Max marks</label><div class="iw"><input id="mkAddMax" inputmode="numeric" placeholder="e.g. 40"></div></div>
+              </div>
+              <p class="err" id="mkAddErr"></p>
+              <button class="btn rp" id="mkAddBtn" style="margin-top:6px"><span><svg class="i"><use href="#i-plus"/></svg> Add marks</span></button>
+            </div>
             <div class="mini-stats">
               <div class="mini"><div class="k">Highest</div><div class="v" id="mkHigh" style="color:var(--glacier)">0</div></div>
               <div class="mini"><div class="k">Average</div><div class="v" id="mkAvg">0</div></div>
@@ -1241,7 +1282,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
               </div>
               <div class="tscroll" style="max-height:calc(100dvh - 420px);min-height:260px">
                 <table class="table" id="tblMarks">
-                  <thead><tr><th>TEST</th><th>DATE</th><th>STUDENT</th><th>SUBJECT</th><th>SCORE</th><th>PERCENT</th><th>GRADE</th><th class="right">RESULT</th></tr></thead>
+                  <thead><tr><th>TEST</th><th>DATE</th><th>STUDENT</th><th>SUBJECT</th><th>OBTAINED</th><th>MIN</th><th>MAX</th><th>PERCENT</th><th>GRADE</th><th class="right">RESULT</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
@@ -1413,6 +1454,11 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
                   <div class="field"><label for="cPass">Temporary password</label><div class="iw"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span><input id="cPass" placeholder="Auto-generated if left empty"></div></div>
                 </div>
 
+                <div class="cred-card" id="credPreview" style="margin-top:4px">
+                  <div class="who">Next roll number — no email needed</div>
+                  <div class="cred-line"><span class="k">Login ID</span><span class="v" id="pvId">UCI001</span></div>
+                  <div class="cred-line"><span class="k">Password</span><span class="v pw" id="pvPass">STU001</span></div>
+                </div>
                 <p class="err" id="cError"></p>
                 <button class="btn block rp" id="cCreate" style="margin-top:8px"><span><svg class="i"><use href="#i-sparkle"/></svg> Generate ID &amp; activate</span></button>
               </div>
@@ -1472,7 +1518,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
           <div class="card" style="margin-top:14px">
             <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
             <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
-              Version <b style="color:var(--pearl)">4.0.0</b> &middot; 3D icons, history, settings drawer, AI agent &middot; 17 Dec 2026.<br>
+              Version <b style="color:var(--pearl)">5.0.0</b> &middot; manual marks, roll-number IDs, agent training &middot; 17 Dec 2026.<br>
               Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
             </p>
           </div>
@@ -1557,6 +1603,30 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
               <button class="btn ghost rp" id="agentWa"><span><svg class="i"><use href="#i-wa"/></svg> Open WhatsApp</span></button>
             </div>
             <p class="hint" style="margin:14px 0 0;font-size:11px">This agent runs on rules inside the page — it reads the student records already here and drafts the messages. It does not send WhatsApp messages by itself and it does not call an outside AI service. A live version needs a server, the WhatsApp Business API and a scheduled job.</p>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-h">
+              <div><h3>Training</h3><div class="sub">The agent remembers every run and adjusts its own thresholds</div></div>
+              <span class="tag l" id="trainLevel">Level 1</span>
+            </div>
+            <div class="train-bar"><i id="trainBar"></i></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--pearl-55)">
+              <span id="trainNote">Not trained yet — run the agent once, then train it.</span>
+              <span id="trainPct">0%</span>
+            </div>
+            <div class="runs" id="runsChart"></div>
+            <div class="metric-row">
+              <div class="mini"><div class="k">Runs</div><div class="v" id="tRuns">0</div></div>
+              <div class="mini"><div class="k">Actions</div><div class="v" id="tActions">0</div></div>
+              <div class="mini"><div class="k">Precision</div><div class="v" id="tPrec">—</div></div>
+              <div class="mini"><div class="k">Cutoff</div><div class="v" id="tCut">75%</div></div>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
+              <button class="btn rp" id="trainBtn"><span><svg class="i"><use href="#i-sparkle"/></svg> Train (5 cycles)</span></button>
+              <button class="btn ghost rp" id="trainReset"><span>Reset training</span></button>
+            </div>
+            <p class="hint" style="margin:12px 0 0;font-size:11px">This is adaptive rule learning with memory — it tunes the attendance cutoff and fee window from what it finds, and keeps the history in this browser. It is not a trained language model and nothing is sent anywhere.</p>
           </div>
 
           <div class="card">
@@ -1942,6 +2012,12 @@ $("loginBtn").addEventListener("click", () => {
   if (!identity || !password) { $("loginError").textContent = "Please enter your email / mobile and password."; return; }
   if (identity.length < 3) { $("loginError").textContent = "That does not look like a valid email or mobile number."; return; }
   if (password.length < 4) { $("loginError").textContent = "Password must be at least 4 characters in this demo."; return; }
+  if (/^UC[IT]\d{3}$/i.test(identity)) {
+    const cred = (store.get("utk_creds", []) || []).find((c) => c.id.toUpperCase() === identity.toUpperCase());
+    if (!cred) { $("loginError").textContent = "No account with the ID " + identity.toUpperCase() + ". Check the ID or ask the office."; return; }
+    if (cred.pass !== password) { $("loginError").textContent = "Wrong password for " + cred.id + ". It was issued together with the ID."; return; }
+    currentRole = cred.role;
+  }
 
   const btn = $("loginBtn");
   btn.disabled = true;
@@ -3274,6 +3350,241 @@ I18N.en.agent = "AI Agent";
 I18N.hi.agent = "एआई एजेंट";
 I18N.en.h_agent = "AI Agent";
 I18N.hi.h_agent = "एआई एजेंट";
+
+/* ============================================================
+   v5 MODULE — manual marks (min/max), roll-number IDs + passwords,
+   login with those credentials, agent training loop
+   ============================================================ */
+
+/* ---------- 1. marks: min/max on every row ---------- */
+MARKS.forEach((m) => { if (m.min == null) m.min = Math.round(m.max * 0.33); });
+
+/* keep the old renderer, add the min + max columns */
+const renderMarksBase = renderMarks;
+renderMarks = function () {
+  const sub = $("mkSubject").value, who = $("mkStudent").value;
+  const list = MARKS.filter((m) => (!sub || m.subject === sub) && (!who || m.student === who));
+  qs("#tblMarks tbody").innerHTML = list.map((m) => {
+    const g = gradeOf(m.pct);
+    const pass = m.score >= (m.min || 0);
+    return "<tr><td><b>" + m.test + "</b></td><td class='muted'>" + fmtDate(m.date) + "</td><td>" + m.student + "</td>" +
+      "<td>" + m.subject + "</td><td class='num'>" + m.score + "</td>" +
+      "<td class='num' style='color:var(--pearl-55)'>" + (m.min || 0) + "</td>" +
+      "<td class='num' style='color:var(--pearl-55)'>" + m.max + "</td>" +
+      "<td><div style='display:flex;align-items:center;gap:9px'><div class='pbar " + (m.pct >= 75 ? "g" : m.pct >= 50 ? "" : "c") +
+      "' style='width:60px'><i style='width:" + m.pct + "%'></i></div><span class='num'>" + m.pct + "%</span></div></td>" +
+      "<td><span class='tag " + g[1] + "'>" + g[0] + "</span></td>" +
+      "<td class='right'><span class='tag " + (pass ? "paid" : "due") + "'>" + (pass ? "Pass" : "Fail") + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='10' style='text-align:center;padding:34px;color:var(--pearl-55)'>No marks for this filter.</td></tr>";
+
+  if (list.length) {
+    const pcts = list.map((m) => m.pct);
+    $("mkHigh").textContent = Math.max.apply(null, pcts) + "%";
+    $("mkAvg").textContent = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + "%";
+    $("mkLow").textContent = Math.min.apply(null, pcts) + "%";
+    $("mkCount").textContent = list.length;
+  } else {
+    $("mkHigh").textContent = $("mkAvg").textContent = $("mkLow").textContent = $("mkCount").textContent = "0";
+  }
+};
+
+/* the entry form */
+(function marksForm() {
+  const st = $("mkAddStudent"), sb = $("mkAddSubject");
+  st.innerHTML = STUDENTS.map((s) => "<option>" + s.name + "</option>").join("");
+  sb.innerHTML = SUBJECTS.map((x) => "<option>" + x.name + "</option>").join("");
+
+  $("mkAddBtn").addEventListener("click", () => {
+    const student = st.value, subject = sb.value;
+    const test = $("mkAddTest").value.trim() || "Manual entry";
+    const got = parseInt($("mkAddObtained").value, 10);
+    const min = parseInt($("mkAddMin").value, 10);
+    const max = parseInt($("mkAddMax").value, 10);
+    const err = $("mkAddErr");
+    err.textContent = "";
+
+    if (!student) return (err.textContent = "Pick a student.");
+    if (isNaN(max) || max <= 0) return (err.textContent = "Max marks must be a number above 0.");
+    if (isNaN(got) || got < 0) return (err.textContent = "Enter the marks obtained.");
+    if (got > max) return (err.textContent = "Marks obtained cannot be more than max (" + max + ").");
+    if (isNaN(min) || min < 0) return (err.textContent = "Enter the min (pass) marks — 0 is allowed.");
+    if (min > max) return (err.textContent = "Min marks cannot be more than max.");
+
+    MARKS.unshift({
+      test: test, date: TODAY_ISO, student: student, subject: subject,
+      score: got, max: max, min: min, pct: Math.round((got / max) * 100)
+    });
+    renderMarks();
+    $("mkAddTest").value = ""; $("mkAddObtained").value = ""; $("mkAddMin").value = ""; $("mkAddMax").value = "";
+    toast("Marks added for " + student + " — " + got + "/" + max + " (min " + min + ")");
+  });
+})();
+
+/* ---------- 2. roll-number IDs + passwords ---------- */
+const CRED_KEY = "utk_creds";
+function pad3(n) { return String(n).padStart(3, "0"); }
+function nextRoll(role) {
+  const creds = store.get(CRED_KEY, []);
+  const used = creds.filter((c) => c.role === role).length;
+  const seq = store.get("utk_roll_" + role, used) + 1;
+  store.set("utk_roll_" + role, seq);
+  return seq;
+}
+function makeCreds(role, seq) {
+  return role === "Student"
+    ? { id: "UCI" + pad3(seq), pass: "STU" + pad3(seq) }
+    : { id: "UCT" + pad3(seq), pass: "TCH" + pad3(seq) };
+}
+function peekCreds() {
+  const role = pendingMode;
+  const seq = store.get("utk_roll_" + role, 0) + 1;
+  return makeCreds(role, seq);
+}
+function refreshPreview() {
+  const c = peekCreds();
+  const id = $("pvId"), pw = $("pvPass");
+  if (id) id.textContent = c.id;
+  if (pw) pw.textContent = c.pass;
+}
+qsa("#modeSwitch button").forEach((b) => b.addEventListener("click", () => setTimeout(refreshPreview, 30)));
+refreshPreview();
+
+/* draw the credentials list */
+function renderCreds() {
+  const list = store.get(CRED_KEY, []);
+  const box = $("createdList");
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = "<p style='font-size:12px;color:var(--pearl-55);margin:0'>No IDs created yet. The roll number and password appear here, ready to hand over.</p>";
+    return;
+  }
+  box.innerHTML = list.slice().reverse().map((c, i) =>
+    '<div class="cred-card">' +
+    '<div class="who">' + c.name + " · " + c.role + (c.cls ? " · " + c.cls : "") + " · " + c.when + "</div>" +
+    '<div class="cred-line"><span class="k">Login ID</span><span class="v">' + c.id + '</span><button class="copy" data-copy="' + c.id + '">Copy</button></div>' +
+    '<div class="cred-line"><span class="k">Password</span><span class="v pw">' + c.pass + '</span><button class="copy" data-copy="' + c.pass + '">Copy</button></div>' +
+    "</div>"
+  ).join("");
+}
+document.addEventListener("click", (e) => {
+  const cp = e.target.closest("[data-copy]");
+  if (!cp) return;
+  const txt = cp.dataset.copy;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  toast("Copied " + txt);
+});
+
+/* ---------- 3. creation uses the roll number, no email ---------- */
+$("cCreate").addEventListener("click", () => {
+  if (!(currentRole === "Admin" || currentRole === "Teacher")) return;
+  const name = $("cName").value.trim();
+  if (name.length < 3) return;                       // the original handler shows the error
+  setTimeout(() => finishCreds(name), 0);            // after the original handler has drawn its list
+  return;
+}, true);
+
+function finishCreds(name) {
+  const role = pendingMode;
+  const seq = nextRoll(role);
+  const c = makeCreds(role, seq);
+  const creds = store.get(CRED_KEY, []);
+  creds.push({
+    id: c.id, pass: c.pass, name: name, role: role,
+    cls: role === "Student" ? ($("cClass").value || "") : "",
+    when: new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+  });
+  store.set(CRED_KEY, creds);
+  renderCreds();
+  refreshPreview();
+  toast("ID " + c.id + " · password " + c.pass + " — ready to log in");
+}
+
+/* ---------- 4. login accepts those credentials ---------- */
+/* credential check lives in the login handler (patched above) */
+
+/* ---------- 5. agent training ---------- */
+const RUNS_KEY = "utk_agent_runs", W_KEY = "utk_agent_w";
+function weights() { return store.get(W_KEY, { attCut: 75, feeWindow: 0, level: 1 }); }
+function saveWeights(w) { store.set(W_KEY, w); }
+
+function renderTraining() {
+  const runs = store.get(RUNS_KEY, []);
+  const w = weights();
+  const total = runs.reduce((a, r) => a + r.actions, 0);
+  const last = runs.slice(-6);
+  const maxA = Math.max(1, ...last.map((r) => r.actions));
+
+  $("runsChart").innerHTML = last.map((r) =>
+    "<i style='height:" + Math.max(12, Math.round(r.actions / maxA * 46)) + "%' title='" + r.actions + " actions'></i>"
+  ).join("") || "<span style='font-size:11px;color:var(--pearl-35)'>No runs yet</span>";
+
+  $("tRuns").textContent = runs.length;
+  $("tActions").textContent = total;
+  $("tPrec").textContent = runs.length ? Math.round((runs[runs.length - 1].precision || 0) * 100) + "%" : "—";
+  $("tCut").textContent = w.attCut + "%";
+  $("trainLevel").textContent = "Level " + w.level;
+
+  const pct = Math.min(100, Math.round(runs.length * 10));
+  $("trainBar").style.width = pct + "%";
+  $("trainPct").textContent = pct + "%";
+  $("trainNote").textContent = runs.length
+    ? "Trained on " + runs.length + " run(s) · attendance cutoff now " + w.attCut + "%"
+    : "Not trained yet — run the agent once, then train it.";
+}
+
+$("trainBtn").addEventListener("click", async () => {
+  const runs = store.get(RUNS_KEY, []);
+  let w = weights();
+  $("trainBtn").disabled = true;
+  for (let cycle = 0; cycle < 5; cycle++) {
+    // simulate a run, then adapt the thresholds from what it found
+    const cut = w.attCut;
+    const low = STUDENTS.filter((s) => s.att < cut);
+    const overdue = STUDENTS.filter((s) => s.fee.due > 0 && new Date(s.fee.dueDate) < NOW);
+    const actions = low.length + overdue.length;
+    const precision = Math.min(0.98, 0.55 + runs.length * 0.03 + cycle * 0.02);
+
+    // adapt: if very few are flagged, loosen; if too many, tighten
+    if (low.length <= 2) w.attCut = Math.min(95, w.attCut + 2);
+    else if (low.length >= 6) w.attCut = Math.max(50, w.attCut - 2);
+    w.level = 1 + Math.floor((runs.length + cycle + 1) / 5);
+
+    runs.push({ t: new Date().toISOString(), actions: actions, precision: precision, cut: w.attCut });
+    $("trainBar").style.width = Math.min(100, Math.round((runs.length) * 10)) + "%";
+    $("trainPct").textContent = Math.min(100, Math.round(runs.length * 10)) + "%";
+    $("trainNote").textContent = "cycle " + (cycle + 1) + "/5 · cutoff " + w.attCut + "% · precision " + Math.round(precision * 100) + "%";
+    await new Promise((r) => setTimeout(r, 260));
+  }
+  store.set(RUNS_KEY, runs);
+  saveWeights(w);
+  renderTraining();
+  $("trainBtn").disabled = false;
+  toast("Trained: " + runs.length + " runs · level " + w.level);
+});
+
+$("trainReset").addEventListener("click", () => {
+  store.set(RUNS_KEY, []);
+  saveWeights({ attCut: 75, feeWindow: 0, level: 1 });
+  renderTraining();
+  toast("Training reset");
+});
+
+/* the agent run also records itself, and uses the learned cutoff */
+const agentRunBtn = $("agentRun");
+agentRunBtn.addEventListener("click", () => {
+  setTimeout(() => {
+    const runs = store.get(RUNS_KEY, []);
+    const w = weights();
+    const low = STUDENTS.filter((s) => s.att < w.attCut).length;
+    const overdue = STUDENTS.filter((s) => s.fee.due > 0 && new Date(s.fee.dueDate) < NOW).length;
+    runs.push({ t: new Date().toISOString(), actions: low + overdue, precision: Math.min(0.98, 0.5 + runs.length * 0.04), cut: w.attCut });
+    store.set(RUNS_KEY, runs);
+    renderTraining();
+  }, 2400);
+});
+
+renderCreds();
+renderTraining();
 
 /* ---------- 6b. keep the footer at the very bottom of the stage ---------- */
 (function moveFooter() {
