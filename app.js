@@ -1843,6 +1843,190 @@ agentRunBtn.addEventListener("click", () => {
 renderCreds();
 renderTraining();
 
+/* ============================================================
+   v6 MODULE — History page (attendance + fees), Documents page
+   with an ID + password for every student, old students included
+   ============================================================ */
+
+/* ---------- 1. issue credentials for everybody who is already enrolled ---------- */
+function ensureAllCreds() {
+  const creds = store.get(CRED_KEY, []);
+  const key = (n, r) => n.toLowerCase() + "|" + r;
+
+  function issue(list, role, prefix, passPrefix, nameOf, clsOf, internalOf) {
+    let seq = store.get("utk_roll_" + role, 0);
+    list.forEach((row) => {
+      const name = nameOf(row);
+      const found = creds.find((c) => key(c.name, c.role) === key(name, role));
+      if (found) { row.credId = found.id; row.credPass = found.pass; return; }
+      seq++;
+      creds.push({
+        id: prefix + String(seq).padStart(3, "0"),
+        pass: passPrefix + String(seq).padStart(3, "0"),
+        name: name, role: role, cls: clsOf(row),
+        internal: internalOf(row),
+        when: "issued at setup"
+      });
+      row.credId = prefix + String(seq).padStart(3, "0");
+      row.credPass = passPrefix + String(seq).padStart(3, "0");
+    });
+    store.set("utk_roll_" + role, seq);
+  }
+
+  issue(STUDENTS, "Student", "UCI", "STU", (s) => s.name, (s) => s.cls, (s) => s.id);
+  issue(TEACHERS, "Teacher", "UCT", "TCH", (t) => t.name, () => "Faculty", (t) => t.id);
+  store.set(CRED_KEY, creds);
+  return creds;
+}
+ensureAllCreds();
+
+/* ---------- 2. Documents ---------- */
+function docsList() {
+  const creds = store.get(CRED_KEY, []);
+  const q = ($("docsSearch").value || "").toLowerCase().trim();
+  const role = $("docsRole").value;
+  return creds.filter((c) =>
+    (!role || c.role === role) &&
+    (!q || (c.name + " " + (c.cls || "") + " " + c.id).toLowerCase().includes(q))
+  );
+}
+function renderDocs() {
+  const list = docsList();
+  qs("#tblDocs tbody").innerHTML = list.map((c) =>
+    "<tr><td><span class='nm'><span class='av'>" + c.name.split(" ").map((w) => w[0]).join("").slice(0, 2) + "</span>" + c.name + "</span></td>" +
+    "<td><span class='tag " + (c.role === "Student" ? "b" : "l") + "'>" + c.role + "</span></td>" +
+    "<td class='muted'>" + (c.cls || "—") + "</td>" +
+    "<td class='num' style='color:var(--glacier);letter-spacing:.05em'>" + c.id + "</td>" +
+    "<td class='num' style='color:var(--mint);letter-spacing:.05em'>" + c.pass + "</td>" +
+    "<td class='right'><button class='copy rp' data-copy='" + c.id + " / " + c.pass + "'>Copy</button></td></tr>"
+  ).join("") || "<tr><td colspan='6' style='text-align:center;padding:34px;color:var(--pearl-55)'>No accounts match this search.</td></tr>";
+  $("docsCount").textContent = list.length + " account" + (list.length === 1 ? "" : "s");
+}
+["docsSearch", "docsRole"].forEach((id) => {
+  const el = $(id);
+  el.addEventListener(el.tagName === "INPUT" ? "input" : "change", renderDocs);
+});
+
+function docsText() {
+  const rows = docsList().map((c) => [c.name, c.role, c.cls || "", c.id, c.pass].join(" | "));
+  return "UTKARSH COACHING INSTITUTE — login sheet\n\nName | Role | Class | Login ID | Password\n" + rows.join("\n");
+}
+$("docsCopyAll").addEventListener("click", () => {
+  const txt = docsText();
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  toast("Copied " + docsList().length + " accounts");
+});
+$("docsCsv").addEventListener("click", () => {
+  const rows = [["Name", "Role", "Class", "Login ID", "Password"]].concat(
+    docsList().map((c) => [c.name, c.role, c.cls || "", c.id, c.pass])
+  ).map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(","));
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "utkarsh-login-sheet.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Login sheet exported");
+});
+$("docsPrint").addEventListener("click", () => {
+  const w = window.open("", "_blank");
+  if (!w) { toast("Allow pop-ups to print", "coral"); return; }
+  const rows = docsList().map((c) =>
+    "<tr><td>" + c.name + "</td><td>" + c.role + "</td><td>" + (c.cls || "—") + "</td><td><b>" + c.id + "</b></td><td><b>" + c.pass + "</b></td></tr>"
+  ).join("");
+  w.document.write("<html><head><title>Login sheet</title><style>body{font:13px system-ui;padding:24px}" +
+    "h1{font-size:16px}table{width:100%;border-collapse:collapse;margin-top:12px}" +
+    "td,th{border-bottom:1px solid #ccc;padding:7px 9px;text-align:left}th{font-size:11px;text-transform:uppercase}</style></head><body>" +
+    "<h1>UTKARSH COACHING INSTITUTE — login sheet</h1><table><tr><th>Name</th><th>Role</th><th>Class</th><th>Login ID</th><th>Password</th></tr>" +
+    rows + "</table></body></html>");
+  w.document.close();
+  w.print();
+});
+
+/* ---------- 3. History page (attendance + fees only) ---------- */
+function histPageFill() {
+  const sel = $("histPageStudent");
+  if (!sel.options.length) sel.innerHTML = STUDENTS.map((s) => "<option>" + s.name + "</option>").join("");
+  const m = $("histPageMonth");
+  if (!m.options.length) m.innerHTML = '<option value="">All months</option>';
+}
+function renderHistoryPage() {
+  const name = $("histPageStudent").value || (STUDENTS[0] && STUDENTS[0].name);
+  const month = $("histPageMonth").value;
+  const s = STUDENTS.find((x) => x.name === name);
+  if (!s) return;
+
+  const att = ATT.filter((a) => a.student === name && (!month || a.date.startsWith(month)));
+  const fees = FEES.filter((f) => f.student === name);
+  const present = att.filter((a) => a.status === "Present").length;
+  const absent = att.filter((a) => a.status === "Absent").length;
+  const late = att.filter((a) => a.status === "Late").length;
+  const pct = att.length ? Math.round(present / att.length * 100) : 0;
+  const paid = fees.filter((f) => f.status === "Paid").reduce((a, f) => a + f.amount, 0);
+
+  $("hpAtt").textContent = pct + "%";
+  $("hpAtt").style.color = pct >= 75 ? "var(--glacier)" : "#FFB4A8";
+  $("hpPA").textContent = present + " / " + absent + (late ? " · " + late + " late" : "");
+  $("hpPaid").textContent = "₹" + paid.toLocaleString("en-IN");
+  $("hpDue").textContent = "₹" + s.fee.due.toLocaleString("en-IN");
+  $("hpDue").style.color = s.fee.due ? "#FFB4A8" : "var(--mint)";
+
+  $("hpAttList").innerHTML = att.length ? att.map((a) =>
+    '<div class="hist-row"><div class="l"><b>' + fmtDate(a.date) + "</b><small>" + a.subject + " · " + a.slot + "</small></div>" +
+    '<div class="r"><span class="tag ' + (a.status === "Present" ? "paid" : a.status === "Late" ? "part" : "due") + '">' + a.status + "</span></div></div>"
+  ).join("") : '<p style="font-size:12px;color:var(--pearl-55)">No attendance in this month.</p>';
+
+  $("hpFeeList").innerHTML = fees.length ? fees.map((f) =>
+    '<div class="hist-row"><div class="l"><b>' + fmtDate(f.date) + "</b><small>" + f.head + " · " + f.mode + " · " + f.receipt + "</small></div>" +
+    '<div class="r">₹' + f.amount.toLocaleString("en-IN") + '<br><span class="tag ' + (f.status === "Paid" ? "paid" : "due") + '">' + f.status + "</span></div></div>"
+  ).join("") : '<p style="font-size:12px;color:var(--pearl-55)">No fee rows.</p>';
+}
+$("histPageStudent").addEventListener("change", renderHistoryPage);
+$("histPageMonth").addEventListener("change", renderHistoryPage);
+$("histExport").addEventListener("click", () => {
+  const name = $("histPageStudent").value;
+  const att = ATT.filter((a) => a.student === name);
+  const fees = FEES.filter((f) => f.student === name);
+  const rows = [["Type", "Date", "Detail", "Amount/Status"]]
+    .concat(att.map((a) => ["Attendance", a.date, a.subject + " · " + a.slot, a.status]))
+    .concat(fees.map((f) => ["Fee", f.date, f.head + " · " + f.mode, "₹" + f.amount + " " + f.status]));
+  const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "history-" + name.replace(/\s+/g, "-").toLowerCase() + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("History exported for " + name);
+});
+
+/* ---------- 4. refresh the created-ID list so it shows every account ---------- */
+const renderCredsV6 = function () {
+  const creds = store.get(CRED_KEY, []);
+  const box = $("createdList");
+  if (!box) return;
+  const recent = creds.slice(-4).reverse();
+  box.innerHTML = recent.map((c) =>
+    '<div class="cred-card">' +
+    '<div class="who">' + c.name + " · " + c.role + (c.cls ? " · " + c.cls : "") + " · " + c.when + "</div>" +
+    '<div class="cred-line"><span class="k">Login ID</span><span class="v">' + c.id + '</span><button class="copy" data-copy="' + c.id + '">Copy</button></div>' +
+    '<div class="cred-line"><span class="k">Password</span><span class="v pw">' + c.pass + '</span><button class="copy" data-copy="' + c.pass + '">Copy</button></div>' +
+    "</div>"
+  ).join("") + '<p style="font-size:11px;color:var(--pearl-55);margin:8px 0 0">Showing the last 4. All ' + creds.length + ' accounts are in Documents.</p>';
+};
+renderCreds = renderCredsV6;
+
+/* ---------- 5. i18n + boot ---------- */
+I18N.en.history = "History"; I18N.hi.history = "इतिहास";
+I18N.en.docs = "Documents"; I18N.hi.docs = "दस्तावेज़";
+I18N.en.h_history = "History"; I18N.hi.h_history = "इतिहास";
+I18N.en.h_docs = "Documents"; I18N.hi.h_docs = "दस्तावेज़";
+
+histPageFill();
+renderHistoryPage();
+renderDocs();
+renderCredsV6();
+
 /* ---------- 6b. keep the footer at the very bottom of the stage ---------- */
 (function moveFooter() {
   const stage = document.querySelector(".stage");

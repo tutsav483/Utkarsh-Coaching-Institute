@@ -737,7 +737,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
 
 /* whatsapp */
 .wa-fab{
-  position:fixed;left:18px;bottom:18px;z-index:60;display:inline-flex;align-items:center;gap:9px;
+  position:fixed;right:18px;bottom:18px;z-index:60;display:inline-flex;align-items:center;gap:9px;
   padding:11px 16px;border-radius:99px;font-size:12px;font-weight:800;text-decoration:none;
   color:#04231A;background:linear-gradient(135deg,#25D366,#5FE0B7);
   box-shadow:0 14px 34px rgba(37,211,102,.34),0 0 0 1px rgba(255,255,255,.18) inset;
@@ -1005,7 +1005,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
 
       <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
       <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
-      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v5.0.0 &middot; 17 DEC 2026</p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v6.0.0 &middot; 17 DEC 2026</p>
     </div>
 
     <!-- ---------- OTP ---------- -->
@@ -1123,6 +1123,8 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
 
       <button class="nav rp" data-page="tests"><span class="ico"><svg class="i"><use href="#i-flask"/></svg></span><span class="lbl">Test Generator</span></button>
       <div class="rail-label">MANAGEMENT</div>
+      <button class="nav rp" data-page="history"><span class="ico"><svg class="i"><use href="#i-history"/></svg></span><span class="lbl">History</span></button>
+      <button class="nav rp" data-page="docs"><span class="ico"><svg class="i"><use href="#i-shield"/></svg></span><span class="lbl">Documents</span></button>
       <button class="nav rp" data-page="agent"><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><span class="lbl">AI Agent</span></button>
       <button class="nav rp" data-page="create"><span class="ico"><svg class="i"><use href="#i-plus"/></svg></span><span class="lbl">Create ID</span></button>
       <button class="nav rp" data-page="settings"><span class="ico"><svg class="i"><use href="#i-gear"/></svg></span><span class="lbl">Settings</span></button>
@@ -1518,7 +1520,7 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
           <div class="card" style="margin-top:14px">
             <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
             <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
-              Version <b style="color:var(--pearl)">5.0.0</b> &middot; manual marks, roll-number IDs, agent training &middot; 17 Dec 2026.<br>
+              Version <b style="color:var(--pearl)">6.0.0</b> &middot; history, documents, auto IDs for every student &middot; 17 Dec 2026.<br>
               Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
             </p>
           </div>
@@ -1563,6 +1565,72 @@ body.smooth-off .lift,body.smooth-off .card{transition-duration:.001s!important}
           <span><a id="waFoot" href="#" target="_blank" rel="noopener">Fee reminder on WhatsApp</a> · <button class="link" id="openPrivacy2" type="button">Privacy policy (DPDP)</button></span>
         </div>
       </div>
+
+
+      <!-- ---------- HISTORY (attendance + fees only) ---------- -->
+      <section class="page" id="pg-history">
+        <div class="wrap">
+          <div class="page-head">
+            <div><h2>History</h2><p>Attendance and fee submissions only — nothing else on this page.</p></div>
+            <div class="actions">
+              <button class="btn sm ghost rp" id="histExport"><span>&#8681; Export CSV</span></button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <select class="mini-select" id="histPageStudent" style="min-width:230px"></select>
+            <select class="mini-select" id="histPageMonth" type="month"></select>
+          </div>
+
+          <div class="mini-stats" id="histPageStats">
+            <div class="mini"><div class="k">Attendance</div><div class="v" id="hpAtt">—</div></div>
+            <div class="mini"><div class="k">Present / Absent</div><div class="v" id="hpPA">—</div></div>
+            <div class="mini"><div class="k">Fees paid</div><div class="v" id="hpPaid">—</div></div>
+            <div class="mini"><div class="k">Balance</div><div class="v" id="hpDue">—</div></div>
+          </div>
+
+          <div class="hist-grid">
+            <div class="card">
+              <div class="card-h"><div><h3>Attendance history</h3><div class="sub">Every marked day, newest first</div></div></div>
+              <div class="hist-list" id="hpAttList" style="max-height:calc(100dvh - 430px);min-height:240px"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><div><h3>Fee submission history</h3><div class="sub">Every receipt and balance</div></div></div>
+              <div class="hist-list" id="hpFeeList" style="max-height:calc(100dvh - 430px);min-height:240px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- DOCUMENTS: every student's ID + password ---------- -->
+      <section class="page" id="pg-docs">
+        <div class="wrap">
+          <div class="page-head">
+            <div><h2>Documents</h2><p>Login ID and password for every student and teacher — old students included.</p></div>
+            <div class="actions">
+              <button class="btn sm ghost rp" id="docsCopyAll"><span>Copy all</span></button>
+              <button class="btn sm ghost rp" id="docsCsv"><span>&#8681; Export CSV</span></button>
+              <button class="btn sm rp" id="docsPrint"><span>Print sheet</span></button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search"><span style="color:var(--glacier);opacity:.7"><svg class="i"><use href="#i-search"/></svg></span><input id="docsSearch" placeholder="Search name, class, ID"></div>
+            <select class="mini-select" id="docsRole"><option value="">Everyone</option><option>Student</option><option>Teacher</option></select>
+            <span class="chip" id="docsCount">0 accounts</span>
+          </div>
+
+          <div class="card">
+            <div class="tscroll" style="max-height:calc(100dvh - 320px);min-height:280px">
+              <table class="table" id="tblDocs">
+                <thead><tr><th>NAME</th><th>ROLE</th><th>CLASS</th><th>LOGIN ID</th><th>PASSWORD</th><th class="right">COPY</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="hint" style="margin:12px 0 0;font-size:11px">Every account here is generated automatically: login ID UCI001 (students) or UCT001 (teachers) with the password STU001 / TCH001 using the same number. These credentials are kept in this browser only — a live build must store them hashed on a server.</p>
+        </div>
+      </section>
 
       <!-- ---------- AI AGENT ---------- -->
       <section class="page" id="pg-agent">
@@ -3585,6 +3653,190 @@ agentRunBtn.addEventListener("click", () => {
 
 renderCreds();
 renderTraining();
+
+/* ============================================================
+   v6 MODULE — History page (attendance + fees), Documents page
+   with an ID + password for every student, old students included
+   ============================================================ */
+
+/* ---------- 1. issue credentials for everybody who is already enrolled ---------- */
+function ensureAllCreds() {
+  const creds = store.get(CRED_KEY, []);
+  const key = (n, r) => n.toLowerCase() + "|" + r;
+
+  function issue(list, role, prefix, passPrefix, nameOf, clsOf, internalOf) {
+    let seq = store.get("utk_roll_" + role, 0);
+    list.forEach((row) => {
+      const name = nameOf(row);
+      const found = creds.find((c) => key(c.name, c.role) === key(name, role));
+      if (found) { row.credId = found.id; row.credPass = found.pass; return; }
+      seq++;
+      creds.push({
+        id: prefix + String(seq).padStart(3, "0"),
+        pass: passPrefix + String(seq).padStart(3, "0"),
+        name: name, role: role, cls: clsOf(row),
+        internal: internalOf(row),
+        when: "issued at setup"
+      });
+      row.credId = prefix + String(seq).padStart(3, "0");
+      row.credPass = passPrefix + String(seq).padStart(3, "0");
+    });
+    store.set("utk_roll_" + role, seq);
+  }
+
+  issue(STUDENTS, "Student", "UCI", "STU", (s) => s.name, (s) => s.cls, (s) => s.id);
+  issue(TEACHERS, "Teacher", "UCT", "TCH", (t) => t.name, () => "Faculty", (t) => t.id);
+  store.set(CRED_KEY, creds);
+  return creds;
+}
+ensureAllCreds();
+
+/* ---------- 2. Documents ---------- */
+function docsList() {
+  const creds = store.get(CRED_KEY, []);
+  const q = ($("docsSearch").value || "").toLowerCase().trim();
+  const role = $("docsRole").value;
+  return creds.filter((c) =>
+    (!role || c.role === role) &&
+    (!q || (c.name + " " + (c.cls || "") + " " + c.id).toLowerCase().includes(q))
+  );
+}
+function renderDocs() {
+  const list = docsList();
+  qs("#tblDocs tbody").innerHTML = list.map((c) =>
+    "<tr><td><span class='nm'><span class='av'>" + c.name.split(" ").map((w) => w[0]).join("").slice(0, 2) + "</span>" + c.name + "</span></td>" +
+    "<td><span class='tag " + (c.role === "Student" ? "b" : "l") + "'>" + c.role + "</span></td>" +
+    "<td class='muted'>" + (c.cls || "—") + "</td>" +
+    "<td class='num' style='color:var(--glacier);letter-spacing:.05em'>" + c.id + "</td>" +
+    "<td class='num' style='color:var(--mint);letter-spacing:.05em'>" + c.pass + "</td>" +
+    "<td class='right'><button class='copy rp' data-copy='" + c.id + " / " + c.pass + "'>Copy</button></td></tr>"
+  ).join("") || "<tr><td colspan='6' style='text-align:center;padding:34px;color:var(--pearl-55)'>No accounts match this search.</td></tr>";
+  $("docsCount").textContent = list.length + " account" + (list.length === 1 ? "" : "s");
+}
+["docsSearch", "docsRole"].forEach((id) => {
+  const el = $(id);
+  el.addEventListener(el.tagName === "INPUT" ? "input" : "change", renderDocs);
+});
+
+function docsText() {
+  const rows = docsList().map((c) => [c.name, c.role, c.cls || "", c.id, c.pass].join(" | "));
+  return "UTKARSH COACHING INSTITUTE — login sheet\n\nName | Role | Class | Login ID | Password\n" + rows.join("\n");
+}
+$("docsCopyAll").addEventListener("click", () => {
+  const txt = docsText();
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  toast("Copied " + docsList().length + " accounts");
+});
+$("docsCsv").addEventListener("click", () => {
+  const rows = [["Name", "Role", "Class", "Login ID", "Password"]].concat(
+    docsList().map((c) => [c.name, c.role, c.cls || "", c.id, c.pass])
+  ).map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(","));
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "utkarsh-login-sheet.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Login sheet exported");
+});
+$("docsPrint").addEventListener("click", () => {
+  const w = window.open("", "_blank");
+  if (!w) { toast("Allow pop-ups to print", "coral"); return; }
+  const rows = docsList().map((c) =>
+    "<tr><td>" + c.name + "</td><td>" + c.role + "</td><td>" + (c.cls || "—") + "</td><td><b>" + c.id + "</b></td><td><b>" + c.pass + "</b></td></tr>"
+  ).join("");
+  w.document.write("<html><head><title>Login sheet</title><style>body{font:13px system-ui;padding:24px}" +
+    "h1{font-size:16px}table{width:100%;border-collapse:collapse;margin-top:12px}" +
+    "td,th{border-bottom:1px solid #ccc;padding:7px 9px;text-align:left}th{font-size:11px;text-transform:uppercase}</style></head><body>" +
+    "<h1>UTKARSH COACHING INSTITUTE — login sheet</h1><table><tr><th>Name</th><th>Role</th><th>Class</th><th>Login ID</th><th>Password</th></tr>" +
+    rows + "</table></body></html>");
+  w.document.close();
+  w.print();
+});
+
+/* ---------- 3. History page (attendance + fees only) ---------- */
+function histPageFill() {
+  const sel = $("histPageStudent");
+  if (!sel.options.length) sel.innerHTML = STUDENTS.map((s) => "<option>" + s.name + "</option>").join("");
+  const m = $("histPageMonth");
+  if (!m.options.length) m.innerHTML = '<option value="">All months</option>';
+}
+function renderHistoryPage() {
+  const name = $("histPageStudent").value || (STUDENTS[0] && STUDENTS[0].name);
+  const month = $("histPageMonth").value;
+  const s = STUDENTS.find((x) => x.name === name);
+  if (!s) return;
+
+  const att = ATT.filter((a) => a.student === name && (!month || a.date.startsWith(month)));
+  const fees = FEES.filter((f) => f.student === name);
+  const present = att.filter((a) => a.status === "Present").length;
+  const absent = att.filter((a) => a.status === "Absent").length;
+  const late = att.filter((a) => a.status === "Late").length;
+  const pct = att.length ? Math.round(present / att.length * 100) : 0;
+  const paid = fees.filter((f) => f.status === "Paid").reduce((a, f) => a + f.amount, 0);
+
+  $("hpAtt").textContent = pct + "%";
+  $("hpAtt").style.color = pct >= 75 ? "var(--glacier)" : "#FFB4A8";
+  $("hpPA").textContent = present + " / " + absent + (late ? " · " + late + " late" : "");
+  $("hpPaid").textContent = "₹" + paid.toLocaleString("en-IN");
+  $("hpDue").textContent = "₹" + s.fee.due.toLocaleString("en-IN");
+  $("hpDue").style.color = s.fee.due ? "#FFB4A8" : "var(--mint)";
+
+  $("hpAttList").innerHTML = att.length ? att.map((a) =>
+    '<div class="hist-row"><div class="l"><b>' + fmtDate(a.date) + "</b><small>" + a.subject + " · " + a.slot + "</small></div>" +
+    '<div class="r"><span class="tag ' + (a.status === "Present" ? "paid" : a.status === "Late" ? "part" : "due") + '">' + a.status + "</span></div></div>"
+  ).join("") : '<p style="font-size:12px;color:var(--pearl-55)">No attendance in this month.</p>';
+
+  $("hpFeeList").innerHTML = fees.length ? fees.map((f) =>
+    '<div class="hist-row"><div class="l"><b>' + fmtDate(f.date) + "</b><small>" + f.head + " · " + f.mode + " · " + f.receipt + "</small></div>" +
+    '<div class="r">₹' + f.amount.toLocaleString("en-IN") + '<br><span class="tag ' + (f.status === "Paid" ? "paid" : "due") + '">' + f.status + "</span></div></div>"
+  ).join("") : '<p style="font-size:12px;color:var(--pearl-55)">No fee rows.</p>';
+}
+$("histPageStudent").addEventListener("change", renderHistoryPage);
+$("histPageMonth").addEventListener("change", renderHistoryPage);
+$("histExport").addEventListener("click", () => {
+  const name = $("histPageStudent").value;
+  const att = ATT.filter((a) => a.student === name);
+  const fees = FEES.filter((f) => f.student === name);
+  const rows = [["Type", "Date", "Detail", "Amount/Status"]]
+    .concat(att.map((a) => ["Attendance", a.date, a.subject + " · " + a.slot, a.status]))
+    .concat(fees.map((f) => ["Fee", f.date, f.head + " · " + f.mode, "₹" + f.amount + " " + f.status]));
+  const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "history-" + name.replace(/\s+/g, "-").toLowerCase() + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("History exported for " + name);
+});
+
+/* ---------- 4. refresh the created-ID list so it shows every account ---------- */
+const renderCredsV6 = function () {
+  const creds = store.get(CRED_KEY, []);
+  const box = $("createdList");
+  if (!box) return;
+  const recent = creds.slice(-4).reverse();
+  box.innerHTML = recent.map((c) =>
+    '<div class="cred-card">' +
+    '<div class="who">' + c.name + " · " + c.role + (c.cls ? " · " + c.cls : "") + " · " + c.when + "</div>" +
+    '<div class="cred-line"><span class="k">Login ID</span><span class="v">' + c.id + '</span><button class="copy" data-copy="' + c.id + '">Copy</button></div>' +
+    '<div class="cred-line"><span class="k">Password</span><span class="v pw">' + c.pass + '</span><button class="copy" data-copy="' + c.pass + '">Copy</button></div>' +
+    "</div>"
+  ).join("") + '<p style="font-size:11px;color:var(--pearl-55);margin:8px 0 0">Showing the last 4. All ' + creds.length + ' accounts are in Documents.</p>';
+};
+renderCreds = renderCredsV6;
+
+/* ---------- 5. i18n + boot ---------- */
+I18N.en.history = "History"; I18N.hi.history = "इतिहास";
+I18N.en.docs = "Documents"; I18N.hi.docs = "दस्तावेज़";
+I18N.en.h_history = "History"; I18N.hi.h_history = "इतिहास";
+I18N.en.h_docs = "Documents"; I18N.hi.h_docs = "दस्तावेज़";
+
+histPageFill();
+renderHistoryPage();
+renderDocs();
+renderCredsV6();
 
 /* ---------- 6b. keep the footer at the very bottom of the stage ---------- */
 (function moveFooter() {

@@ -93,7 +93,7 @@
 
       <p class="switch-line">New student? <button class="link" id="toSignup" type="button">Create student account</button></p>
       <p class="auth-foot">Institute IDs for teachers &amp; students are issued by the admin desk.<br>Demo interface &middot; <b>OTP 1234</b></p>
-      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v5.0.0 &middot; 17 DEC 2026</p>
+      <p class="auth-foot" id="buildStamp" style="margin-top:6px;font-size:10px;letter-spacing:.08em;opacity:.8">SPATIAL DESIGN BUILD v6.0.0 &middot; 17 DEC 2026</p>
     </div>
 
     <!-- ---------- OTP ---------- -->
@@ -211,6 +211,8 @@
 
       <button class="nav rp" data-page="tests"><span class="ico"><svg class="i"><use href="#i-flask"/></svg></span><span class="lbl">Test Generator</span></button>
       <div class="rail-label">MANAGEMENT</div>
+      <button class="nav rp" data-page="history"><span class="ico"><svg class="i"><use href="#i-history"/></svg></span><span class="lbl">History</span></button>
+      <button class="nav rp" data-page="docs"><span class="ico"><svg class="i"><use href="#i-shield"/></svg></span><span class="lbl">Documents</span></button>
       <button class="nav rp" data-page="agent"><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><span class="lbl">AI Agent</span></button>
       <button class="nav rp" data-page="create"><span class="ico"><svg class="i"><use href="#i-plus"/></svg></span><span class="lbl">Create ID</span></button>
       <button class="nav rp" data-page="settings"><span class="ico"><svg class="i"><use href="#i-gear"/></svg></span><span class="lbl">Settings</span></button>
@@ -606,7 +608,7 @@
           <div class="card" style="margin-top:14px">
             <div class="card-h"><div><h3>Portal build</h3><div class="sub">Demo data only — no real student records are stored on a server.</div></div></div>
             <p style="margin:0;font-size:12px;color:var(--pearl-55);line-height:1.7">
-              Version <b style="color:var(--pearl)">5.0.0</b> &middot; manual marks, roll-number IDs, agent training &middot; 17 Dec 2026.<br>
+              Version <b style="color:var(--pearl)">6.0.0</b> &middot; history, documents, auto IDs for every student &middot; 17 Dec 2026.<br>
               Login, OTP and ID creation are simulated in the browser. For production connect Firebase Authentication or your own backend, enforce roles on the server and store records in a real database.
             </p>
           </div>
@@ -651,6 +653,72 @@
           <span><a id="waFoot" href="#" target="_blank" rel="noopener">Fee reminder on WhatsApp</a> · <button class="link" id="openPrivacy2" type="button">Privacy policy (DPDP)</button></span>
         </div>
       </div>
+
+
+      <!-- ---------- HISTORY (attendance + fees only) ---------- -->
+      <section class="page" id="pg-history">
+        <div class="wrap">
+          <div class="page-head">
+            <div><h2>History</h2><p>Attendance and fee submissions only — nothing else on this page.</p></div>
+            <div class="actions">
+              <button class="btn sm ghost rp" id="histExport"><span>&#8681; Export CSV</span></button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <select class="mini-select" id="histPageStudent" style="min-width:230px"></select>
+            <select class="mini-select" id="histPageMonth" type="month"></select>
+          </div>
+
+          <div class="mini-stats" id="histPageStats">
+            <div class="mini"><div class="k">Attendance</div><div class="v" id="hpAtt">—</div></div>
+            <div class="mini"><div class="k">Present / Absent</div><div class="v" id="hpPA">—</div></div>
+            <div class="mini"><div class="k">Fees paid</div><div class="v" id="hpPaid">—</div></div>
+            <div class="mini"><div class="k">Balance</div><div class="v" id="hpDue">—</div></div>
+          </div>
+
+          <div class="hist-grid">
+            <div class="card">
+              <div class="card-h"><div><h3>Attendance history</h3><div class="sub">Every marked day, newest first</div></div></div>
+              <div class="hist-list" id="hpAttList" style="max-height:calc(100dvh - 430px);min-height:240px"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><div><h3>Fee submission history</h3><div class="sub">Every receipt and balance</div></div></div>
+              <div class="hist-list" id="hpFeeList" style="max-height:calc(100dvh - 430px);min-height:240px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- DOCUMENTS: every student's ID + password ---------- -->
+      <section class="page" id="pg-docs">
+        <div class="wrap">
+          <div class="page-head">
+            <div><h2>Documents</h2><p>Login ID and password for every student and teacher — old students included.</p></div>
+            <div class="actions">
+              <button class="btn sm ghost rp" id="docsCopyAll"><span>Copy all</span></button>
+              <button class="btn sm ghost rp" id="docsCsv"><span>&#8681; Export CSV</span></button>
+              <button class="btn sm rp" id="docsPrint"><span>Print sheet</span></button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search"><span style="color:var(--glacier);opacity:.7"><svg class="i"><use href="#i-search"/></svg></span><input id="docsSearch" placeholder="Search name, class, ID"></div>
+            <select class="mini-select" id="docsRole"><option value="">Everyone</option><option>Student</option><option>Teacher</option></select>
+            <span class="chip" id="docsCount">0 accounts</span>
+          </div>
+
+          <div class="card">
+            <div class="tscroll" style="max-height:calc(100dvh - 320px);min-height:280px">
+              <table class="table" id="tblDocs">
+                <thead><tr><th>NAME</th><th>ROLE</th><th>CLASS</th><th>LOGIN ID</th><th>PASSWORD</th><th class="right">COPY</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="hint" style="margin:12px 0 0;font-size:11px">Every account here is generated automatically: login ID UCI001 (students) or UCT001 (teachers) with the password STU001 / TCH001 using the same number. These credentials are kept in this browser only — a live build must store them hashed on a server.</p>
+        </div>
+      </section>
 
       <!-- ---------- AI AGENT ---------- -->
       <section class="page" id="pg-agent">
